@@ -1,0 +1,61 @@
+import os
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
+from app.application.use_cases import MoleculeUseCases
+from app.infrastructure.postgres_repository import PostgresMoleculeRepository
+from app.infrastructure.rdkit_chemistry import InvalidStructure, RdkitChemistry
+
+router = APIRouter(prefix='/api')
+service = MoleculeUseCases(RdkitChemistry(), PostgresMoleculeRepository() if os.getenv('DATABASE_URL') else None)
+
+
+class SmilesInput(BaseModel):
+    smiles: str = Field(min_length=1, max_length=2000)
+
+
+class SmirksInput(BaseModel):
+    smirks: str = Field(min_length=1, max_length=4000)
+
+
+class MoleculeInput(SmilesInput):
+    name: str = Field(min_length=1, max_length=120)
+    ket: str = Field(min_length=1, max_length=1_000_000)
+
+
+def run(action):
+    try:
+        return action()
+    except InvalidStructure as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@router.get('/health')
+def health():
+    return {'status': 'ok'}
+
+
+@router.post('/molecules/properties')
+def properties(body: SmilesInput):
+    return run(lambda: service.properties(body.smiles))
+
+
+@router.post('/molecules/conformer')
+def conformer(body: SmilesInput):
+    return {'mol_block': run(lambda: service.conformer(body.smiles))}
+
+
+@router.post('/reactions/validate')
+def validate_reaction(body: SmirksInput):
+    return run(lambda: service.validate_reaction(body.smirks))
+
+
+@router.post('/molecules', status_code=201)
+def save(body: MoleculeInput):
+    return run(lambda: service.save(body.name, body.smiles, body.ket))
+
+
+@router.get('/molecules')
+def list_molecules():
+    return run(service.list)
