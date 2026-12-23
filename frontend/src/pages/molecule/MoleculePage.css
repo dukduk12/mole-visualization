@@ -4,3 +4,4 @@
 .feature{width:100%;border:0;background:transparent;cursor:pointer;text-align:left}.feature:hover,.feature:focus-visible{background:#eff2f5}.feature.selected{background:#e5f3f4;color:#167782}.feature.selected span{color:#167782}
 .property-group-title{margin:18px 0 4px;color:#303840;font-size:13px;font-weight:700}
 .feature strong{max-width:55%;overflow-wrap:anywhere}
+.property-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px}.property-group-head .property-group-title{margin:0}.group-toggle{border:0;background:transparent;color:#167782;font-size:12px;font-weight:700;padding:4px;cursor:pointer}.group-toggle:hover{text-decoration:underline}

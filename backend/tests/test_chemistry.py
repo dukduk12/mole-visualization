@@ -50,6 +50,34 @@ class ChemistryApiTests(unittest.TestCase):
         highlight = self.client.post('/api/molecules/highlight', json={'molfile': molfile, 'feature': 'fg_amide'})
         self.assertEqual(highlight.status_code, 200)
         self.assertEqual(highlight.json()['atom_indices'], [1, 2, 3])
+        aspirin = self.client.post('/api/molecules/properties', json={'smiles': 'CC(=O)Oc1ccccc1C(=O)O'}).json()
+        self.assertEqual(aspirin['functional_groups']['fg_ester'], 1)
+        self.assertEqual(aspirin['functional_groups']['fg_carboxylic_acid'], 1)
+        nitro = self.client.post('/api/molecules/properties', json={'smiles': 'O=[N+]([O-])c1ccccc1'}).json()
+        self.assertEqual(nitro['functional_groups']['fg_nitro'], 1)
+        self.assertEqual(nitro['functional_groups']['fg_amine'], 0)
+        phosphate = self.client.post('/api/molecules/properties', json={'smiles': 'COP(=O)(O)O'}).json()
+        self.assertEqual(phosphate['functional_groups']['fg_phosphate'], 1)
+
+    def test_curated_functional_groups_have_matches(self):
+        samples = {
+            'fg_hydroxyl': 'CCO', 'fg_phenol': 'Oc1ccccc1', 'fg_ether': 'COC',
+            'fg_carbonyl': 'CC=O', 'fg_aldehyde': 'CC=O', 'fg_ketone': 'CC(=O)C',
+            'fg_amine': 'CCN', 'fg_amide': 'CC(=O)N', 'fg_carboxylic_acid': 'CC(=O)O',
+            'fg_ester': 'CC(=O)OC', 'fg_nitrile': 'CC#N',
+            'fg_nitro': 'O=[N+]([O-])c1ccccc1', 'fg_halide': 'CCCl',
+            'fg_thiol': 'CCS', 'fg_thioether': 'CSC',
+            'fg_sulfonamide': 'CS(=O)(=O)N', 'fg_sulfone': 'CS(=O)(=O)C',
+            'fg_phosphate': 'COP(=O)(O)O', 'fg_alkene': 'C=CC', 'fg_alkyne': 'CC#C',
+        }
+        for feature, smiles in samples.items():
+            with self.subTest(feature=feature):
+                properties = self.client.post('/api/molecules/properties', json={'smiles': smiles}).json()
+                self.assertEqual(properties['functional_groups'][feature], 1)
+                molfile = Chem.MolToMolBlock(Chem.MolFromSmiles(smiles))
+                result = self.client.post('/api/molecules/highlight',
+                                          json={'molfile': molfile, 'feature': feature}).json()
+                self.assertTrue(result['atom_indices'])
 
     def test_stereocenter_counts_and_highlight(self):
         assigned = 'N[C@@](C)(O)F'
@@ -65,7 +93,7 @@ class ChemistryApiTests(unittest.TestCase):
     def test_ring_types_count_and_highlight(self):
         pyridine = self.client.post('/api/molecules/properties', json={'smiles': 'c1ccncc1'}).json()
         self.assertEqual(pyridine['heterocycle_count'], 1)
-        self.assertEqual(pyridine['six_membered_ring_count'], 1)
+        self.assertEqual(pyridine['ring_count'], 1)
         cyclohexane = 'C1CCCCC1'
         properties = self.client.post('/api/molecules/properties', json={'smiles': cyclohexane}).json()
         self.assertEqual(properties['saturated_ring_count'], 1)

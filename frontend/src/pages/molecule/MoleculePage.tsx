@@ -1,15 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MoleculeEditor, type KetcherInstance } from '../../features/molecule-editor/ui/MoleculeEditor'
 import { SmilesInput } from '../../features/smiles-input/ui/SmilesInput'
-import { chemistryApi, type Properties, type ReactionInfo, type StructureFeature } from '../../shared/api/chemistry'
+import { chemistryApi, type FunctionalGroup, type Properties, type ReactionInfo, type StructureFeature } from '../../shared/api/chemistry'
 import './MoleculePage.css'
 const starter='CC(=O)Oc1ccccc1C(=O)O'
+const functionalGroups: {feature:FunctionalGroup;label:string}[] = [
+ {feature:'fg_hydroxyl',label:'Hydroxyl'},
+ {feature:'fg_phenol',label:'Phenol'},
+ {feature:'fg_ether',label:'Ether'},
+ {feature:'fg_carbonyl',label:'Carbonyl'},
+ {feature:'fg_aldehyde',label:'Aldehyde'},
+ {feature:'fg_ketone',label:'Ketone'},
+ {feature:'fg_amine',label:'Amine'},
+ {feature:'fg_amide',label:'Amide'},
+ {feature:'fg_carboxylic_acid',label:'Carboxylic acid'},
+ {feature:'fg_ester',label:'Ester'},
+ {feature:'fg_nitrile',label:'Nitrile'},
+ {feature:'fg_nitro',label:'Nitro'},
+ {feature:'fg_halide',label:'Organic halide'},
+ {feature:'fg_thiol',label:'Thiol'},
+ {feature:'fg_thioether',label:'Thioether'},
+ {feature:'fg_sulfonamide',label:'Sulfonamide'},
+ {feature:'fg_sulfone',label:'Sulfone'},
+ {feature:'fg_phosphate',label:'Phosphate'},
+ {feature:'fg_alkene',label:'Alkene'},
+ {feature:'fg_alkyne',label:'Alkyne'},
+]
 export function MoleculePage(){
  const [editor,setEditor]=useState<KetcherInstance|null>(null)
  const [smiles,setSmiles]=useState(starter),[input,setInput]=useState(starter)
  const [properties,setProperties]=useState<Properties|null>(null)
  const [infoTab,setInfoTab]=useState<'basic'|'structure'>('basic')
  const [selectedFeature,setSelectedFeature]=useState<StructureFeature|null>(null)
+ const [showAllGroups,setShowAllGroups]=useState(false)
  const [smirks,setSmirks]=useState(''),[reaction,setReaction]=useState<ReactionInfo|null>(null)
  const [error,setError]=useState(''),[busy,setBusy]=useState(false)
  const [mode,setMode]=useState<'molecule'|'reaction'>('molecule')
@@ -89,22 +112,18 @@ export function MoleculePage(){
        </> : <>
         <h3 className="property-group-title">Ring types</h3>
         <Feature label="Aromatic rings" value={String(properties.aromatic_ring_count)} feature="aromatic_rings" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Aromatic atoms" value={String(properties.aromatic_atom_count)} feature="aromatic_atoms" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Total rings" value={String(properties.ring_count)} feature="rings" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Saturated rings" value={String(properties.saturated_ring_count)} feature="saturated_rings" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Heterocycles" value={String(properties.heterocycle_count)} feature="heterocycles" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="5-membered rings" value={String(properties.five_membered_ring_count)} feature="five_membered_rings" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="6-membered rings" value={String(properties.six_membered_ring_count)} feature="six_membered_rings" selected={selectedFeature} onClick={showFeature} />
+        <h3 className="property-group-title">Other structure</h3>
+        <Feature label="Aromatic atoms" value={String(properties.aromatic_atom_count)} feature="aromatic_atoms" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Formal charge" value={String(properties.formal_charge)} feature="formal_charge" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Heteroatoms" value={String(properties.heteroatom_count)} feature="heteroatoms" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Rotatable bonds" value={String(properties.rotatable_bonds)} feature="rotatable_bonds" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Fraction Csp³" value={`${(properties.fraction_csp3*100).toFixed(1)}%`} feature="sp3_carbons" selected={selectedFeature} onClick={showFeature} description="The fraction of carbon atoms with sp³ hybridization." />
-        <h3 className="property-group-title">Functional groups</h3>
-        <Feature label="Hydroxyl" value={String(properties.functional_groups.fg_hydroxyl)} feature="fg_hydroxyl" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Carbonyl" value={String(properties.functional_groups.fg_carbonyl)} feature="fg_carbonyl" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Amine" value={String(properties.functional_groups.fg_amine)} feature="fg_amine" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Amide" value={String(properties.functional_groups.fg_amide)} feature="fg_amide" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Carboxylic acid" value={String(properties.functional_groups.fg_carboxylic_acid)} feature="fg_carboxylic_acid" selected={selectedFeature} onClick={showFeature} />
+        <div className="property-group-head"><h3 className="property-group-title">Functional groups</h3><button className="group-toggle" onClick={()=>setShowAllGroups(value=>!value)}>{showAllGroups?'Show detected':`Show all ${functionalGroups.length}`}</button></div>
+        {functionalGroups.filter(({feature})=>showAllGroups||properties.functional_groups[feature]>0).map(({feature,label})=><Feature key={feature} label={label} value={String(properties.functional_groups[feature])} feature={feature} selected={selectedFeature} onClick={showFeature} />)}
+        {!showAllGroups && functionalGroups.every(({feature})=>properties.functional_groups[feature]===0) && <p className="muted">None detected</p>}
         <h3 className="property-group-title">Stereocenters</h3>
         <Feature label="R centers" value={String(properties.stereocenters.r)} feature="stereo_r" selected={selectedFeature} onClick={showFeature} />
         <Feature label="S centers" value={String(properties.stereocenters.s)} feature="stereo_s" selected={selectedFeature} onClick={showFeature} />
