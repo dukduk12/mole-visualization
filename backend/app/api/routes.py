@@ -26,6 +26,10 @@ class MolfileInput(BaseModel):
     molfile: str = Field(min_length=1, max_length=200_000)
 
 
+class AtomMappingInput(MolfileInput):
+    smiles: str = Field(min_length=1, max_length=2000)
+
+
 class MoleculeInput(SmilesInput):
     name: str = Field(min_length=1, max_length=120)
     ket: str = Field(min_length=1, max_length=1_000_000)
@@ -55,9 +59,9 @@ def highlight(body: HighlightInput):
     return run(lambda: service.highlight(body.molfile, body.feature))
 
 
-@router.post('/molecules/numbered-structure')
-def numbered_structure(body: MolfileInput):
-    return run(lambda: service.numbered_structure(body.molfile))
+@router.post('/molecules/atom-mapping')
+def atom_mapping(body: AtomMappingInput):
+    return run(lambda: service.atom_mapping(body.molfile, body.smiles))
 
 
 @router.post('/reactions/validate')

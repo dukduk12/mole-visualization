@@ -1,2 +1,3 @@
 .card textarea.smiles-input{min-height:96px;background:#f8fafb;color:#202b33;border:1px solid #aebbc5;font:15px/1.6 ui-monospace,Consolas,monospace;letter-spacing:.01em}
 .card textarea.smiles-input:focus{outline:2px solid #167782;outline-offset:1px;background:#fff}
+.smiles-atom-map{margin:0 0 10px;padding:10px 12px;border:1px solid #d8e0e6;border-radius:8px;background:#f7fafb;color:#475569;font:13px/2.2 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.mapped-atom{display:inline-block;color:#126b75;font-weight:700;white-space:nowrap}.mapped-atom sup{display:inline-block;margin-left:1px;transform:translateY(-.4em);font-size:9px;line-height:1;color:#126b75}

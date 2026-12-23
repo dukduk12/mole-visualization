@@ -1,7 +1,6 @@
 from rdkit import Chem
 from rdkit.Chem import Crippen, Descriptors, Lipinski, rdMolDescriptors, rdChemReactions
 from rdkit.Chem.Scaffolds import MurckoScaffold
-from rdkit.Chem.Draw import rdMolDraw2D
 
 FUNCTIONAL_GROUPS = {
     'fg_hydroxyl': Chem.MolFromSmarts('[OX2H]'),
@@ -149,18 +148,18 @@ class RdkitChemistry:
 
         return {'atom_indices': sorted(atoms), 'bond_indices': sorted(bonds)}
 
-    def numbered_structure(self, molfile: str) -> dict:
-        molecule = Chem.MolFromMolBlock(molfile, sanitize=True, removeHs=False)
-        if molecule is None or molecule.GetNumAtoms() == 0:
-            raise InvalidStructure('Invalid molecule drawing')
-        if molecule.GetNumAtoms() > 150:
+    def atom_mapping(self, molfile: str, smiles: str) -> dict:
+        drawing = Chem.MolFromMolBlock(molfile, sanitize=True, removeHs=False)
+        source = Chem.MolFromSmiles(smiles)
+        if drawing is None or source is None or source.GetNumAtoms() == 0:
+            raise InvalidStructure('Invalid molecule or SMILES')
+        if source.GetNumAtoms() > 150:
             raise InvalidStructure('Atom numbering supports up to 150 atoms')
-        for atom in molecule.GetAtoms():
-            atom.SetProp('atomNote', str(atom.GetIdx() + 1))
-        drawer = rdMolDraw2D.MolDraw2DSVG(560, 360)
-        drawer.DrawMolecule(molecule)
-        drawer.FinishDrawing()
-        return {'svg': drawer.GetDrawingText(), 'atom_count': molecule.GetNumAtoms()}
+        match = drawing.GetSubstructMatch(source, useChirality=True)
+        if (len(match) != source.GetNumAtoms() or drawing.GetNumAtoms() != source.GetNumAtoms()
+                or drawing.GetNumBonds() != source.GetNumBonds()):
+            raise InvalidStructure('Load this SMILES into the editor before showing atom numbers')
+        return {'drawing_indices': list(match)}
 
     def _reaction(self, smirks: str):
         if not smirks or len(smirks) > 4000 or '>>' not in smirks:
