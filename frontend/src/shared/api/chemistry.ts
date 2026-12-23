@@ -3,5 +3,5 @@ export interface ReactionInfo { reactant_templates:number;product_templates:numb
 export interface ReactionPreview extends ReactionInfo { rxn_block:string }
 export type StructureFeature = 'aromatic_rings'|'aromatic_atoms'|'rings'|'formal_charge'|'heteroatoms'|'rotatable_bonds'|'heavy_atoms'|'sp3_carbons'
 export interface HighlightResult { atom_indices:number[];bond_indices:number[] }
-async function post<T>(path:string,body:unknown):Promise<T>{const response=await fetch(`/api${path}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await response.json();if(!response.ok)throw new Error(data.detail??'요청 실패');return data as T}
+async function post<T>(path:string,body:unknown):Promise<T>{const response=await fetch(`/api${path}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await response.json();if(!response.ok)throw new Error(data.detail??'Request failed');return data as T}
 export const chemistryApi={properties:(smiles:string)=>post<Properties>('/molecules/properties',{smiles}),highlight:(molfile:string,feature:StructureFeature)=>post<HighlightResult>('/molecules/highlight',{molfile,feature}),reactionPreview:(smirks:string)=>post<ReactionPreview>('/reactions/preview',{smirks})}
