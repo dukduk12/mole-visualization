@@ -109,6 +109,8 @@ export function MoleculePage(){
         <Feature label="R centers" value={String(properties.stereocenters.r)} feature="stereo_r" selected={selectedFeature} onClick={showFeature} />
         <Feature label="S centers" value={String(properties.stereocenters.s)} feature="stereo_s" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Unassigned centers" value={String(properties.stereocenters.unassigned)} feature="stereo_unassigned" selected={selectedFeature} onClick={showFeature} />
+        <h3 className="property-group-title">Core scaffold</h3>
+        <Feature label="Murcko scaffold" value={properties.scaffold_smiles || 'None'} feature="core_scaffold" selected={selectedFeature} onClick={showFeature} />
        </>}
       </div> : <p className="muted">Molecule properties are unavailable.</p>}</section>
      </>}

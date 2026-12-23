@@ -1,5 +1,6 @@
 from rdkit import Chem
 from rdkit.Chem import Crippen, Descriptors, Lipinski, rdMolDescriptors, rdChemReactions
+from rdkit.Chem.Scaffolds import MurckoScaffold
 
 FUNCTIONAL_GROUPS = {
     'fg_hydroxyl': Chem.MolFromSmarts('[OX2H]'),
@@ -30,6 +31,7 @@ class RdkitChemistry:
         molecule = self._molecule(smiles)
         stereocenters = self._stereocenters(molecule)
         atom_rings = molecule.GetRingInfo().AtomRings()
+        scaffold = MurckoScaffold.GetScaffoldForMol(molecule)
         return {
             'canonical_smiles': Chem.MolToSmiles(molecule, isomericSmiles=True),
             'formula': rdMolDescriptors.CalcMolFormula(molecule),
@@ -57,6 +59,7 @@ class RdkitChemistry:
                 's': sum(label == 'S' for _, label in stereocenters),
                 'unassigned': sum(label == '?' for _, label in stereocenters),
             },
+            'scaffold_smiles': Chem.MolToSmiles(scaffold) if scaffold.GetNumAtoms() else '',
         }
 
     def highlight(self, molfile: str, feature: str) -> dict:
@@ -68,7 +71,18 @@ class RdkitChemistry:
         bonds: set[int] = set()
         ring_info = molecule.GetRingInfo()
 
-        if feature.startswith('stereo_'):
+        if feature == 'core_scaffold':
+            scaffold = MurckoScaffold.GetScaffoldForMol(molecule)
+            if scaffold.GetNumAtoms():
+                match = molecule.GetSubstructMatch(scaffold)
+                if match:
+                    atoms.update(match)
+                    for scaffold_bond in scaffold.GetBonds():
+                        bond = molecule.GetBondBetweenAtoms(match[scaffold_bond.GetBeginAtomIdx()],
+                                                            match[scaffold_bond.GetEndAtomIdx()])
+                        if bond is not None:
+                            bonds.add(bond.GetIdx())
+        elif feature.startswith('stereo_'):
             labels = {'stereo_r': 'R', 'stereo_s': 'S', 'stereo_unassigned': '?'}
             if feature not in labels:
                 raise InvalidStructure('Unknown structure feature')

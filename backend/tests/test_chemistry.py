@@ -74,6 +74,18 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertEqual(highlight.status_code, 200)
         self.assertEqual(highlight.json()['atom_indices'], list(range(6)))
 
+    def test_scaffold_smiles_and_highlight(self):
+        aspirin = 'CC(=O)Oc1ccccc1C(=O)O'
+        properties = self.client.post('/api/molecules/properties', json={'smiles': aspirin}).json()
+        self.assertEqual(properties['scaffold_smiles'], 'c1ccccc1')
+        molfile = Chem.MolToMolBlock(Chem.MolFromSmiles(aspirin))
+        highlight = self.client.post('/api/molecules/highlight', json={'molfile': molfile, 'feature': 'core_scaffold'})
+        self.assertEqual(highlight.status_code, 200)
+        self.assertEqual(len(highlight.json()['atom_indices']), 6)
+        self.assertEqual(len(highlight.json()['bond_indices']), 6)
+        acyclic = self.client.post('/api/molecules/properties', json={'smiles': 'CCO'}).json()
+        self.assertEqual(acyclic['scaffold_smiles'], '')
+
     def test_reaction_rule(self):
         response = self.client.post('/api/reactions/validate', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})
         self.assertEqual(response.status_code, 200)
