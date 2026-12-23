@@ -36,6 +36,46 @@ class RdkitChemistry:
             'fraction_csp3': rdMolDescriptors.CalcFractionCSP3(molecule),
         }
 
+    def highlight(self, molfile: str, feature: str) -> dict:
+        molecule = Chem.MolFromMolBlock(molfile, sanitize=True, removeHs=False)
+        if molecule is None or molecule.GetNumAtoms() == 0:
+            raise InvalidStructure('Invalid molecule drawing')
+
+        atoms: set[int] = set()
+        bonds: set[int] = set()
+        ring_info = molecule.GetRingInfo()
+
+        if feature == 'aromatic_rings':
+            for atom_ring, bond_ring in zip(ring_info.AtomRings(), ring_info.BondRings()):
+                if all(molecule.GetAtomWithIdx(index).GetIsAromatic() for index in atom_ring):
+                    atoms.update(atom_ring)
+                    bonds.update(bond_ring)
+        elif feature == 'aromatic_atoms':
+            atoms.update(atom.GetIdx() for atom in molecule.GetAtoms() if atom.GetIsAromatic())
+        elif feature == 'rings':
+            for atom_ring, bond_ring in zip(ring_info.AtomRings(), ring_info.BondRings()):
+                atoms.update(atom_ring)
+                bonds.update(bond_ring)
+        elif feature == 'formal_charge':
+            atoms.update(atom.GetIdx() for atom in molecule.GetAtoms() if atom.GetFormalCharge())
+        elif feature == 'heteroatoms':
+            atoms.update(atom.GetIdx() for atom in molecule.GetAtoms() if atom.GetAtomicNum() not in (1, 6))
+        elif feature == 'rotatable_bonds':
+            for start, end in molecule.GetSubstructMatches(Lipinski.RotatableBondSmarts):
+                bond = molecule.GetBondBetweenAtoms(start, end)
+                if bond is not None:
+                    atoms.update((start, end))
+                    bonds.add(bond.GetIdx())
+        elif feature == 'heavy_atoms':
+            atoms.update(atom.GetIdx() for atom in molecule.GetAtoms() if atom.GetAtomicNum() > 1)
+        elif feature == 'sp3_carbons':
+            atoms.update(atom.GetIdx() for atom in molecule.GetAtoms()
+                         if atom.GetAtomicNum() == 6 and atom.GetHybridization() == Chem.HybridizationType.SP3)
+        else:
+            raise InvalidStructure('Unknown structure feature')
+
+        return {'atom_indices': sorted(atoms), 'bond_indices': sorted(bonds)}
+
     def _reaction(self, smirks: str):
         if not smirks or len(smirks) > 4000 or '>>' not in smirks:
             raise InvalidStructure('Reaction rule must contain reactants>>products')

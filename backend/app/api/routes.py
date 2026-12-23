@@ -17,6 +17,11 @@ class SmirksInput(BaseModel):
     smirks: str = Field(min_length=1, max_length=4000)
 
 
+class HighlightInput(BaseModel):
+    molfile: str = Field(min_length=1, max_length=200_000)
+    feature: str
+
+
 class MoleculeInput(SmilesInput):
     name: str = Field(min_length=1, max_length=120)
     ket: str = Field(min_length=1, max_length=1_000_000)
@@ -39,6 +44,11 @@ def health():
 @router.post('/molecules/properties')
 def properties(body: SmilesInput):
     return run(lambda: service.properties(body.smiles))
+
+
+@router.post('/molecules/highlight')
+def highlight(body: HighlightInput):
+    return run(lambda: service.highlight(body.molfile, body.feature))
 
 
 @router.post('/reactions/validate')

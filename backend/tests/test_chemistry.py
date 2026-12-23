@@ -1,5 +1,6 @@
 import unittest
 from fastapi.testclient import TestClient
+from rdkit import Chem
 from rdkit.Chem import rdChemReactions
 from app.main import app
 
@@ -29,6 +30,15 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertTrue(all(atom.GetAtomMapNum() == 0
                             for template in (*preview.GetReactants(), *preview.GetProducts())
                             for atom in template.GetAtoms()))
+
+    def test_highlight_returns_drawing_atom_indices(self):
+        benzene = Chem.MolToMolBlock(Chem.MolFromSmiles('c1ccccc1O'))
+        response = self.client.post('/api/molecules/highlight', json={'molfile': benzene, 'feature': 'aromatic_rings'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['atom_indices'], list(range(6)))
+        self.assertEqual(len(response.json()['bond_indices']), 6)
+        hetero = self.client.post('/api/molecules/highlight', json={'molfile': benzene, 'feature': 'heteroatoms'})
+        self.assertEqual(hetero.json()['atom_indices'], [6])
 
     def test_reaction_rule(self):
         response = self.client.post('/api/reactions/validate', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})
