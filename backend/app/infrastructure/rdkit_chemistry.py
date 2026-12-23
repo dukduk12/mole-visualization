@@ -1,6 +1,5 @@
 from rdkit import Chem
-from rdkit.Chem import AllChem, Crippen, Descriptors, Lipinski, rdMolDescriptors
-from rdkit.Chem.rdChemReactions import ReactionFromSmarts
+from rdkit.Chem import Crippen, Descriptors, Lipinski, rdMolDescriptors, rdChemReactions
 
 
 class InvalidStructure(ValueError):
@@ -32,34 +31,36 @@ class RdkitChemistry:
             'heavy_atom_count': molecule.GetNumHeavyAtoms(),
         }
 
-    def conformer(self, smiles: str) -> str:
-        molecule = self._molecule(smiles)
-        if molecule.GetNumAtoms() > 100:
-            raise InvalidStructure('3D generation is limited to 100 atoms')
-        molecule = Chem.AddHs(molecule)
-        params = AllChem.ETKDGv3()
-        params.randomSeed = 42
-        params.maxIterations = 100
-        if AllChem.EmbedMolecule(molecule, params) != 0:
-            raise InvalidStructure('Could not generate a 3D conformer')
-        if AllChem.MMFFHasAllMoleculeParams(molecule):
-            AllChem.MMFFOptimizeMolecule(molecule, maxIters=100)
-        return Chem.MolToMolBlock(molecule)
-
-    def reaction(self, smirks: str) -> dict:
+    def _reaction(self, smirks: str):
         if not smirks or len(smirks) > 4000 or '>>' not in smirks:
-            raise InvalidStructure('SMIRKS must contain reactants>>products')
+            raise InvalidStructure('Reaction rule must contain reactants>>products')
         try:
-            reaction = ReactionFromSmarts(smirks)
+            reaction = rdChemReactions.ReactionFromSmarts(smirks)
             if reaction is None:
-                raise InvalidStructure('Invalid SMIRKS')
+                raise InvalidStructure('Invalid reaction rule')
             warnings, errors = reaction.Validate()
             if errors:
                 raise InvalidStructure('Invalid reaction templates')
-            return {'valid': True, 'reactant_templates': reaction.GetNumReactantTemplates(),
-                    'product_templates': reaction.GetNumProductTemplates(),
-                    'warning': f'{warnings} mapping warning(s)' if warnings else None}
+            return reaction, warnings
         except InvalidStructure:
             raise
         except Exception as exc:
-            raise InvalidStructure('Invalid SMIRKS') from exc
+            raise InvalidStructure('Invalid reaction rule') from exc
+
+    def reaction(self, smirks: str) -> dict:
+        reaction, warnings = self._reaction(smirks)
+        return {'valid': True, 'reactant_templates': reaction.GetNumReactantTemplates(),
+                'product_templates': reaction.GetNumProductTemplates(),
+                'warning': f'{warnings} mapping warning(s)' if warnings else None}
+
+    def reaction_preview(self, smirks: str) -> dict:
+        reaction, warnings = self._reaction(smirks)
+        try:
+            rdChemReactions.Compute2DCoordsForReaction(reaction)
+            rxn_block = rdChemReactions.ReactionToRxnBlock(reaction)
+        except Exception as exc:
+            raise InvalidStructure('Could not draw this reaction rule') from exc
+        return {'rxn_block': rxn_block,
+                'reactant_templates': reaction.GetNumReactantTemplates(),
+                'product_templates': reaction.GetNumProductTemplates(),
+                'warning': f'{warnings} mapping warning(s)' if warnings else None}

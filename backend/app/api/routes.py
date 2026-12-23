@@ -41,14 +41,14 @@ def properties(body: SmilesInput):
     return run(lambda: service.properties(body.smiles))
 
 
-@router.post('/molecules/conformer')
-def conformer(body: SmilesInput):
-    return {'mol_block': run(lambda: service.conformer(body.smiles))}
-
-
 @router.post('/reactions/validate')
 def validate_reaction(body: SmirksInput):
     return run(lambda: service.validate_reaction(body.smirks))
+
+
+@router.post('/reactions/preview')
+def preview_reaction(body: SmirksInput):
+    return run(lambda: service.preview_reaction(body.smirks))
 
 
 @router.post('/molecules', status_code=201)

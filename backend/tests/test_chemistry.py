@@ -15,10 +15,10 @@ class ChemistryApiTests(unittest.TestCase):
         invalid = self.client.post('/api/molecules/properties', json={'smiles': 'C('})
         self.assertEqual(invalid.status_code, 422)
 
-    def test_conformer_has_3d_coordinates(self):
-        response = self.client.post('/api/molecules/conformer', json={'smiles': 'CCO'})
+    def test_reaction_preview_is_rxn(self):
+        response = self.client.post('/api/reactions/preview', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})
         self.assertEqual(response.status_code, 200)
-        self.assertIn('V2000', response.json()['mol_block'])
+        self.assertIn('$RXN', response.json()['rxn_block'])
 
     def test_reaction_rule(self):
         response = self.client.post('/api/reactions/validate', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})
