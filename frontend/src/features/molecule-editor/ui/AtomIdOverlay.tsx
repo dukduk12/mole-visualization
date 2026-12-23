@@ -4,23 +4,7 @@ import type { KetcherInstance } from './MoleculeEditor'
 
 type Point = { x: number; y: number }
 type Badge = Point & { id: number; number: number }
-const directions = [[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]]
-
-function openDirections(id: number, atom: Point, points: Map<number, Point>, bonds: {begin:number;end:number}[]) {
-  const angles = bonds.flatMap(bond => {
-    const other = bond.begin === id ? bond.end : bond.end === id ? bond.begin : null
-    const point = other === null ? null : points.get(other)
-    return point ? [Math.atan2(point.y-atom.y, point.x-atom.x)] : []
-  }).sort((a,b)=>a-b)
-  if (!angles.length) return directions
-  let start = angles[0], largest = 0
-  for (let i=0; i<angles.length; i++) {
-    const end = i+1<angles.length ? angles[i+1] : angles[0]+Math.PI*2
-    if (end-angles[i]>largest) {largest=end-angles[i];start=angles[i]}
-  }
-  const middle = start+largest/2
-  return [-.35,0,.35].map(delta=>[Math.cos(middle+delta),Math.sin(middle+delta)])
-}
+const directions = Array.from({length:16},(_,index)=>[Math.cos(index*Math.PI/8),Math.sin(index*Math.PI/8)])
 
 function distanceToSegment(point: Point, start: Point, end: Point) {
   const dx = end.x - start.x, dy = end.y - start.y
@@ -63,7 +47,6 @@ export function AtomIdOverlay({ editor, ids }: { editor: KetcherInstance; ids: n
           const start = points.get(bond.begin), end = points.get(bond.end)
           return start && end ? [{ start, end }] : []
         })
-        const bonds = Array.from(struct.bonds.values())
         const rings = Array.from(struct.loops.values()).map(loop=>loop.hbs.flatMap(hb=>{
           const begin=struct.halfBonds.get(hb)?.begin
           const point=begin===undefined?undefined:points.get(begin)
@@ -75,7 +58,7 @@ export function AtomIdOverlay({ editor, ids }: { editor: KetcherInstance; ids: n
           if (!atom) continue
           let best: Point | null = null, bestScore = -Infinity
           const labeled=struct.atoms.get(id)?.label!=='C'
-          for (const radius of labeled?[24,30,36]:[19,24,30]) for (const [vx, vy] of openDirections(id,atom,points,bonds)) {
+          for (const radius of labeled?[24,30,36,44,52]:[19,24,30,38,46]) for (const [vx, vy] of directions) {
             const candidate = { x: atom.x + vx * radius, y: atom.y + vy * radius }
             if (candidate.x < 14 || candidate.y < 12 || candidate.x > rootRect.width-14 || candidate.y > rootRect.height-12) continue
             if (rings.some(ring=>insideRing(candidate,ring))) continue
