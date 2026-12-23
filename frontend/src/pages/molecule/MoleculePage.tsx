@@ -87,9 +87,14 @@ export function MoleculePage(){
         <Property label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} />
         <Property label="H-bond donors / acceptors" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
        </> : <>
+        <h3 className="property-group-title">Ring types</h3>
         <Feature label="Aromatic rings" value={String(properties.aromatic_ring_count)} feature="aromatic_rings" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Aromatic atoms" value={String(properties.aromatic_atom_count)} feature="aromatic_atoms" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Total rings" value={String(properties.ring_count)} feature="rings" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="Saturated rings" value={String(properties.saturated_ring_count)} feature="saturated_rings" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="Heterocycles" value={String(properties.heterocycle_count)} feature="heterocycles" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="5-membered rings" value={String(properties.five_membered_ring_count)} feature="five_membered_rings" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="6-membered rings" value={String(properties.six_membered_ring_count)} feature="six_membered_rings" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Formal charge" value={String(properties.formal_charge)} feature="formal_charge" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Heteroatoms" value={String(properties.heteroatom_count)} feature="heteroatoms" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Rotatable bonds" value={String(properties.rotatable_bonds)} feature="rotatable_bonds" selected={selectedFeature} onClick={showFeature} />

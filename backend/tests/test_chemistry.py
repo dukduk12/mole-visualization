@@ -62,6 +62,18 @@ class ChemistryApiTests(unittest.TestCase):
         unassigned = self.client.post('/api/molecules/properties', json={'smiles': 'NC(C)(O)F'}).json()
         self.assertEqual(unassigned['stereocenters']['unassigned'], 1)
 
+    def test_ring_types_count_and_highlight(self):
+        pyridine = self.client.post('/api/molecules/properties', json={'smiles': 'c1ccncc1'}).json()
+        self.assertEqual(pyridine['heterocycle_count'], 1)
+        self.assertEqual(pyridine['six_membered_ring_count'], 1)
+        cyclohexane = 'C1CCCCC1'
+        properties = self.client.post('/api/molecules/properties', json={'smiles': cyclohexane}).json()
+        self.assertEqual(properties['saturated_ring_count'], 1)
+        molfile = Chem.MolToMolBlock(Chem.MolFromSmiles(cyclohexane))
+        highlight = self.client.post('/api/molecules/highlight', json={'molfile': molfile, 'feature': 'saturated_rings'})
+        self.assertEqual(highlight.status_code, 200)
+        self.assertEqual(highlight.json()['atom_indices'], list(range(6)))
+
     def test_reaction_rule(self):
         response = self.client.post('/api/reactions/validate', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})
         self.assertEqual(response.status_code, 200)

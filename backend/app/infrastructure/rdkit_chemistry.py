@@ -29,6 +29,7 @@ class RdkitChemistry:
     def properties(self, smiles: str) -> dict:
         molecule = self._molecule(smiles)
         stereocenters = self._stereocenters(molecule)
+        atom_rings = molecule.GetRingInfo().AtomRings()
         return {
             'canonical_smiles': Chem.MolToSmiles(molecule, isomericSmiles=True),
             'formula': rdMolDescriptors.CalcMolFormula(molecule),
@@ -40,6 +41,10 @@ class RdkitChemistry:
             'h_bond_acceptors': Lipinski.NumHAcceptors(molecule),
             'rotatable_bonds': Lipinski.NumRotatableBonds(molecule),
             'ring_count': Lipinski.RingCount(molecule),
+            'saturated_ring_count': rdMolDescriptors.CalcNumSaturatedRings(molecule),
+            'heterocycle_count': rdMolDescriptors.CalcNumHeterocycles(molecule),
+            'five_membered_ring_count': sum(len(ring) == 5 for ring in atom_rings),
+            'six_membered_ring_count': sum(len(ring) == 6 for ring in atom_rings),
             'aromatic_ring_count': rdMolDescriptors.CalcNumAromaticRings(molecule),
             'aromatic_atom_count': sum(atom.GetIsAromatic() for atom in molecule.GetAtoms()),
             'formal_charge': Chem.GetFormalCharge(molecule),
@@ -78,6 +83,18 @@ class RdkitChemistry:
                                                         match[pattern_bond.GetEndAtomIdx()])
                     if bond is not None:
                         bonds.add(bond.GetIdx())
+        elif feature in ('saturated_rings', 'heterocycles', 'five_membered_rings', 'six_membered_rings'):
+            for atom_ring, bond_ring in zip(ring_info.AtomRings(), ring_info.BondRings()):
+                if feature == 'saturated_rings':
+                    matches = all(molecule.GetBondWithIdx(index).GetBondType() == Chem.BondType.SINGLE
+                                  and not molecule.GetBondWithIdx(index).GetIsAromatic() for index in bond_ring)
+                elif feature == 'heterocycles':
+                    matches = any(molecule.GetAtomWithIdx(index).GetAtomicNum() != 6 for index in atom_ring)
+                else:
+                    matches = len(atom_ring) == (5 if feature == 'five_membered_rings' else 6)
+                if matches:
+                    atoms.update(atom_ring)
+                    bonds.update(bond_ring)
         elif feature == 'aromatic_rings':
             for atom_ring, bond_ring in zip(ring_info.AtomRings(), ring_info.BondRings()):
                 if all(molecule.GetAtomWithIdx(index).GetIsAromatic() for index in atom_ring):
