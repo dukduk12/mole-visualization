@@ -21,6 +21,19 @@ class ChemistryApiTests(unittest.TestCase):
         invalid = self.client.post('/api/molecules/properties', json={'smiles': 'C('})
         self.assertEqual(invalid.status_code, 422)
 
+    def test_additional_structure_descriptors(self):
+        spiro = self.client.post('/api/molecules/properties', json={'smiles': 'C1CCC2(CC1)CCCC2'}).json()
+        self.assertEqual(spiro['spiro_atom_count'], 1)
+        self.assertEqual(spiro['aliphatic_ring_count'], 2)
+        self.assertEqual(spiro['bridgehead_atom_count'], 0)
+        amide = self.client.post('/api/molecules/properties', json={'smiles': 'CC(=O)N'}).json()
+        self.assertEqual(amide['amide_bond_count'], 1)
+        self.assertGreaterEqual(amide['qed'], 0)
+        self.assertLessEqual(amide['qed'], 1)
+        molfile = Chem.MolToMolBlock(Chem.MolFromSmiles('C1CCC2(CC1)CCCC2'))
+        highlighted = self.client.post('/api/molecules/highlight', json={'molfile': molfile, 'feature': 'spiro_atoms'})
+        self.assertEqual(len(highlighted.json()['atom_indices']), 1)
+
     def test_reaction_preview_is_rxn(self):
         response = self.client.post('/api/reactions/preview', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})
         self.assertEqual(response.status_code, 200)

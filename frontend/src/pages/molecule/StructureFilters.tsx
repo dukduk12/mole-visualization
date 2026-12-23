@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
-const filters = [['groups', 'Groups'], ['rings', 'Rings'], ['other', 'Atoms'], ['stereo', 'Stereo'], ['scaffold', 'Scaffold']] as const
+const filters = [['groups', 'Groups'], ['rings', 'Rings'], ['other', 'Details'], ['stereo', 'Stereo'], ['scaffold', 'Scaffold']] as const
 
 export function StructureFilters({ selected, onSelect }: { selected: string; onSelect: (filter: string) => void }) {
   const barRef = useRef<HTMLDivElement>(null)

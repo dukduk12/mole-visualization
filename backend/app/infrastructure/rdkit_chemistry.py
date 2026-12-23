@@ -1,5 +1,5 @@
 from rdkit import Chem
-from rdkit.Chem import Crippen, Descriptors, Lipinski, rdMolDescriptors, rdChemReactions
+from rdkit.Chem import Crippen, Descriptors, Lipinski, QED, rdMolDescriptors, rdChemReactions
 from rdkit.Chem.Scaffolds import MurckoScaffold
 
 FUNCTIONAL_GROUPS = {
@@ -58,7 +58,12 @@ class RdkitChemistry:
             'rotatable_bonds': Lipinski.NumRotatableBonds(molecule),
             'ring_count': Lipinski.RingCount(molecule),
             'saturated_ring_count': rdMolDescriptors.CalcNumSaturatedRings(molecule),
+            'aliphatic_ring_count': rdMolDescriptors.CalcNumAliphaticRings(molecule),
             'heterocycle_count': rdMolDescriptors.CalcNumHeterocycles(molecule),
+            'spiro_atom_count': rdMolDescriptors.CalcNumSpiroAtoms(molecule),
+            'bridgehead_atom_count': rdMolDescriptors.CalcNumBridgeheadAtoms(molecule),
+            'amide_bond_count': rdMolDescriptors.CalcNumAmideBonds(molecule),
+            'qed': QED.qed(molecule),
             'aromatic_ring_count': rdMolDescriptors.CalcNumAromaticRings(molecule),
             'aromatic_atom_count': sum(atom.GetIsAromatic() for atom in molecule.GetAtoms()),
             'formal_charge': Chem.GetFormalCharge(molecule),
@@ -109,11 +114,13 @@ class RdkitChemistry:
                                                         match[pattern_bond.GetEndAtomIdx()])
                     if bond is not None:
                         bonds.add(bond.GetIdx())
-        elif feature in ('saturated_rings', 'heterocycles'):
+        elif feature in ('saturated_rings', 'aliphatic_rings', 'heterocycles'):
             for atom_ring, bond_ring in zip(ring_info.AtomRings(), ring_info.BondRings()):
                 if feature == 'saturated_rings':
                     matches = all(molecule.GetBondWithIdx(index).GetBondType() == Chem.BondType.SINGLE
                                   and not molecule.GetBondWithIdx(index).GetIsAromatic() for index in bond_ring)
+                elif feature == 'aliphatic_rings':
+                    matches = any(not molecule.GetBondWithIdx(index).GetIsAromatic() for index in bond_ring)
                 elif feature == 'heterocycles':
                     matches = any(molecule.GetAtomWithIdx(index).GetAtomicNum() != 6 for index in atom_ring)
                 if matches:
@@ -134,6 +141,19 @@ class RdkitChemistry:
             atoms.update(atom.GetIdx() for atom in molecule.GetAtoms() if atom.GetFormalCharge())
         elif feature == 'heteroatoms':
             atoms.update(atom.GetIdx() for atom in molecule.GetAtoms() if atom.GetAtomicNum() not in (1, 6))
+        elif feature in ('spiro_atoms', 'bridgehead_atoms'):
+            indices: list[int] = []
+            if feature == 'spiro_atoms':
+                rdMolDescriptors.CalcNumSpiroAtoms(molecule, indices)
+            else:
+                rdMolDescriptors.CalcNumBridgeheadAtoms(molecule, indices)
+            atoms.update(indices)
+        elif feature == 'amide_bonds':
+            for match in molecule.GetSubstructMatches(Chem.MolFromSmarts('[NX3][CX3](=[OX1])')):
+                atoms.update(match)
+                bond = molecule.GetBondBetweenAtoms(match[0], match[1])
+                if bond is not None:
+                    bonds.add(bond.GetIdx())
         elif feature == 'rotatable_bonds':
             for start, end in molecule.GetSubstructMatches(Lipinski.RotatableBondSmarts):
                 bond = molecule.GetBondBetweenAtoms(start, end)

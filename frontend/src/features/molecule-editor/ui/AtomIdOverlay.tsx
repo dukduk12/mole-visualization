@@ -3,7 +3,7 @@ import { CoordinateTransformation, Vec2, type Render } from 'ketcher-core'
 import type { KetcherInstance } from './MoleculeEditor'
 
 type Point = { x: number; y: number }
-type Badge = Point & { id: number }
+type Badge = Point & { id: number; number: number }
 const directions = [[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]]
 
 function distanceToSegment(point: Point, start: Point, end: Point) {
@@ -39,20 +39,20 @@ export function AtomIdOverlay({ editor, ids }: { editor: KetcherInstance; ids: n
           return start && end ? [{ start, end }] : []
         })
         const placed: Badge[] = []
-        for (const id of ids) {
+        for (const [index, id] of ids.entries()) {
           const atom = points.get(id)
           if (!atom) continue
           let best: Point | null = null, bestScore = -Infinity
-          for (const radius of [22, 30, 40]) for (const [vx, vy] of directions) {
+          for (const radius of [13, 18, 24]) for (const [vx, vy] of directions) {
             const candidate = { x: atom.x + vx * radius, y: atom.y + vy * radius }
             if (candidate.x < 14 || candidate.y < 12 || candidate.x > rootRect.width-14 || candidate.y > rootRect.height-12) continue
             const bondClearance = Math.min(40, ...segments.map(({start,end}) => distanceToSegment(candidate,start,end)))
             const atomClearance = Math.min(40, ...Array.from(points.entries()).filter(([other])=>other!==id).map(([,point])=>Math.hypot(candidate.x-point.x,candidate.y-point.y)))
             const labelClearance = Math.min(40, ...placed.map(point=>Math.hypot(candidate.x-point.x,candidate.y-point.y)))
-            const score = Math.min(bondClearance*1.5, atomClearance, labelClearance) - radius*.12
+            const score = Math.min(bondClearance*1.5, atomClearance, labelClearance, 18) - radius*.6
             if (score > bestScore) { bestScore=score; best=candidate }
           }
-          if (best) placed.push({id,...best})
+          if (best) placed.push({id,number:index+1,...best})
         }
         const signature = JSON.stringify(placed.map(({id,x,y})=>[id,Math.round(x),Math.round(y)]))
         if (signature !== last) { last=signature; setBadges(placed) }
@@ -61,5 +61,5 @@ export function AtomIdOverlay({ editor, ids }: { editor: KetcherInstance; ids: n
     frame = requestAnimationFrame(update)
     return () => cancelAnimationFrame(frame)
   }, [editor, ids])
-  return <div className="atom-id-overlay" ref={rootRef} aria-label="Editor atom IDs">{badges.map(({id,x,y})=><span key={id} className="atom-id-badge" style={{left:x,top:y}}>{id}</span>)}</div>
+  return <div className="atom-id-overlay" ref={rootRef} aria-label="SMILES atom numbers">{badges.map(({id,number,x,y})=><span key={id} className="atom-id-badge" style={{left:x,top:y}}>{number}</span>)}</div>
 }

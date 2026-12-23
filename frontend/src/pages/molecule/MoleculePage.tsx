@@ -129,7 +129,7 @@ export function MoleculePage(){
      {mode === 'molecule' && <>
       <section className="card"><h2>SMILES</h2>
        <SmilesInput value={input} onChange={value=>{setInput(value);if(editor&&atomIds)void hideNumbers(editor)}} onCopy={()=>void navigator.clipboard.writeText(input)} />
-       {atomIds && <SmilesAtomMap smiles={input.trim()} atomIds={atomIds} />}
+       {atomIds && <SmilesAtomMap smiles={input.trim()} />}
        <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load</button><button onClick={()=>void toggleNumbering()} disabled={!editor||numberingBusy} aria-pressed={!!atomIds} aria-label={atomIds?'Hide atom IDs':'Show atom IDs'} title={atomIds?'Hide atom IDs':'Show atom IDs'}>#</button></div>
        {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">PubChem Search ↗</a>}
       </section>
@@ -146,14 +146,19 @@ export function MoleculePage(){
         <Feature label="Aromatic rings" value={String(properties.aromatic_ring_count)} feature="aromatic_rings" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Total rings" value={String(properties.ring_count)} feature="rings" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Saturated rings" value={String(properties.saturated_ring_count)} feature="saturated_rings" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="Aliphatic rings" value={String(properties.aliphatic_ring_count)} feature="aliphatic_rings" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Heterocycles" value={String(properties.heterocycle_count)} feature="heterocycles" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="Spiro atoms" value={String(properties.spiro_atom_count)} feature="spiro_atoms" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="Bridgehead atoms" value={String(properties.bridgehead_atom_count)} feature="bridgehead_atoms" selected={selectedFeature} onClick={showFeature} />
         </section>}
         {visible('other') && <section className="info-section"><h3>Other structure</h3>
         <Feature label="Aromatic atoms" value={String(properties.aromatic_atom_count)} feature="aromatic_atoms" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Formal charge" value={String(properties.formal_charge)} feature="formal_charge" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Heteroatoms" value={String(properties.heteroatom_count)} feature="heteroatoms" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Rotatable bonds" value={String(properties.rotatable_bonds)} feature="rotatable_bonds" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="Amide bonds" value={String(properties.amide_bond_count)} feature="amide_bonds" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Fraction Csp³" value={`${(properties.fraction_csp3*100).toFixed(1)}%`} feature="sp3_carbons" selected={selectedFeature} onClick={showFeature} description="The fraction of carbon atoms with sp³ hybridization." />
+        <div className="property" title="RDKit quantitative estimate of drug-likeness (0–1)"><span>QED</span><strong>{properties.qed.toFixed(3)}</strong></div>
         </section>}
         {visible('groups') && <section className="info-section"><div className="property-group-head"><h3>Functional groups</h3><button className="group-toggle" onClick={()=>setShowAllGroups(value=>!value)}>{showAllGroups?'Show detected':`Show all ${functionalGroups.length}`}</button></div>
         {functionalGroups.filter(({feature})=>showAllGroups||properties.functional_groups[feature]>0).map(({feature,label})=><Feature key={feature} label={label} value={String(properties.functional_groups[feature])} feature={feature} selected={selectedFeature} onClick={showFeature} />)}
