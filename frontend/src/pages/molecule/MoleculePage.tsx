@@ -4,6 +4,7 @@ import { SmilesInput } from '../../features/smiles-input/ui/SmilesInput'
 import { SmilesAtomMap } from '../../features/smiles-input/ui/SmilesAtomMap'
 import { chemistryApi, type FunctionalGroup, type Properties, type ReactionInfo, type StructureFeature } from '../../shared/api/chemistry'
 import { ErrorDialog } from '../../shared/ui/ErrorDialog'
+import { StructureFilters } from './StructureFilters'
 import './MoleculePage.css'
 const starter='CC(=O)Oc1ccccc1C(=O)O'
 const functionalGroups: {feature:FunctionalGroup;label:string}[] = [
@@ -39,18 +40,18 @@ export function MoleculePage(){
  const [loadError,setLoadError]=useState('')
  const [atomIds,setAtomIds]=useState<number[]|null>(null)
  const [numberingBusy,setNumberingBusy]=useState(false)
- const [moreFiltersOpen,setMoreFiltersOpen]=useState(false)
  const suppressChange=useRef(false)
+ const numberedMolfile=useRef<string|null>(null)
  const [smirks,setSmirks]=useState(''),[reaction,setReaction]=useState<ReactionInfo|null>(null)
  const [error,setError]=useState(''),[busy,setBusy]=useState(false)
  const [mode,setMode]=useState<'molecule'|'reaction'>('molecule')
  const modeRef=useRef(mode)
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null)
- const hideNumbers=useCallback(async(instance:KetcherInstance)=>{setAtomIds(null);await instance.settingsService?.updateSettings({showAtomIds:false})},[])
- const refresh=useCallback(async(instance:KetcherInstance)=>{try{const value=await instance.getSmiles();setSmiles(value);setInput(value);setSelectedFeature(null);await hideNumbers(instance);setError('')}catch{setError('This drawing cannot be converted to SMILES. Save reactions as RXN files.')}},[hideNumbers])
- useEffect(()=>{if(!editor)return;const subscription=editor.editor.subscribe('change',()=>{if(modeRef.current==='reaction'||suppressChange.current)return;if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>void refresh(editor),400)});void editor.setMolecule(starter).then(()=>refresh(editor)).catch(()=>setError('Could not load the initial molecule.'));return()=>{if(timer.current)clearTimeout(timer.current);editor.editor.unsubscribe('change',subscription)}},[editor,refresh])
+ const hideNumbers=useCallback(async(instance:KetcherInstance)=>{numberedMolfile.current=null;setAtomIds(null);await instance.settingsService?.updateSettings({showAtomIds:false})},[])
+ const refresh=useCallback(async(instance:KetcherInstance)=>{try{const value=await instance.getSmiles();if(numberedMolfile.current===await instance.getMolfile())return;setSmiles(value);setInput(value);setSelectedFeature(null);await hideNumbers(instance);setError('')}catch{setError('This drawing cannot be converted to SMILES. Save reactions as RXN files.')}},[hideNumbers])
+ useEffect(()=>{if(!editor)return;const subscription=editor.editor.subscribe('change',()=>{if(modeRef.current==='reaction'||suppressChange.current)return;if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(async()=>{if(numberedMolfile.current){try{if(await editor.getMolfile()===numberedMolfile.current)return}catch{}}await refresh(editor)},400)});void editor.setMolecule(starter).then(()=>refresh(editor)).catch(()=>setError('Could not load the initial molecule.'));return()=>{if(timer.current)clearTimeout(timer.current);editor.editor.unsubscribe('change',subscription)}},[editor,refresh])
  useEffect(()=>{if(!smiles){setProperties(null);return}let active=true;chemistryApi.properties(smiles).then(data=>{if(active)setProperties(data)}).catch(()=>{if(active)setProperties(null)});return()=>{active=false}},[smiles])
- async function load(){if(!editor)return;if(!input.trim()){setLoadError('Enter a SMILES string before loading.');return}setBusy(true);try{await chemistryApi.properties(input.trim());suppressChange.current=true;await editor.setMolecule(input.trim());if(timer.current)clearTimeout(timer.current);await refresh(editor);setLoadError('')}catch(cause){setLoadError(cause instanceof Error?cause.message:'Check the SMILES syntax and try again.')}finally{suppressChange.current=false;setBusy(false)}}
+ async function load(){if(!editor)return;if(!input.trim()){setLoadError('Enter a SMILES string before loading.');return}setBusy(true);try{await chemistryApi.properties(input.trim());suppressChange.current=true;await hideNumbers(editor);await editor.setMolecule(input.trim());if(timer.current)clearTimeout(timer.current);await refresh(editor);setLoadError('')}catch(cause){setLoadError(cause instanceof Error?cause.message:'Check the SMILES syntax and try again.')}finally{suppressChange.current=false;setBusy(false)}}
  async function showFeature(feature:StructureFeature){
   if(!editor)return
   if(selectedFeature===feature){editor.editor.selection(null);setSelectedFeature(null);return}
@@ -77,14 +78,16 @@ export function MoleculePage(){
    const typed=input.trim()
    await chemistryApi.properties(typed)
    if(typed!==smiles){suppressChange.current=true;await editor.setMolecule(typed);if(timer.current)clearTimeout(timer.current);const value=await editor.getSmiles();setSmiles(value);setInput(typed);suppressChange.current=false}
-   const result=await chemistryApi.atomMapping(await editor.getMolfile(),typed)
+   const molfile=await editor.getMolfile()
+   const result=await chemistryApi.atomMapping(molfile,typed)
    const editorIds=Array.from(editor.editor.struct().atoms.keys())
    if(editorIds.length!==result.drawing_indices.length)throw new Error('Could not match SMILES atoms to the drawing.')
    if(!editor.settingsService)throw new Error('The editor cannot display atom IDs.')
+   numberedMolfile.current=molfile
    await editor.settingsService.updateSettings({showAtomIds:true})
    setAtomIds(result.drawing_indices.map(index=>editorIds[index]))
    setLoadError('');setError('')
-  }catch(cause){setLoadError(cause instanceof Error?cause.message:'Could not match SMILES atoms to the drawing.')}
+  }catch(cause){numberedMolfile.current=null;setLoadError(cause instanceof Error?cause.message:'Could not match SMILES atoms to the drawing.')}
   finally{suppressChange.current=false;setNumberingBusy(false)}
  }
  async function download(format:'ket'|'rxn'){if(!editor)return;try{const content=format==='ket'?await editor.getKet():await editor.getRxn();const url=URL.createObjectURL(new Blob([content],{type:'text/plain'}));const link=document.createElement('a');link.href=url;link.download=`molecule.${format}`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{setError(format==='rxn'?'Draw a reaction arrow before exporting an RXN file.':'Could not save the file.')}}
@@ -103,7 +106,6 @@ export function MoleculePage(){
   },650)
   return()=>{cancelled=true;clearTimeout(debounce)}
  },[mode,smirks,editor])
- const filters=[['groups','Groups'],['rings','Rings'],['other','Atoms'],['stereo','Stereo'],['scaffold','Scaffold']]
  const visible=(filter:string)=>infoFilter===filter
  return (
   <div className="page">
@@ -127,12 +129,12 @@ export function MoleculePage(){
     <aside className="inspector">
      {mode === 'molecule' && <>
       <section className="card"><h2>SMILES</h2>
-       <SmilesInput value={input} onChange={value=>{setInput(value);if(editor&&atomIds)void hideNumbers(editor)}} />
+       <SmilesInput value={input} onChange={value=>{setInput(value);if(editor&&atomIds)void hideNumbers(editor)}} onCopy={()=>void navigator.clipboard.writeText(input)} />
        {atomIds && <SmilesAtomMap smiles={input.trim()} atomIds={atomIds} />}
-       <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load</button><button onClick={() => void navigator.clipboard.writeText(smiles)} disabled={!smiles}>Copy</button><button onClick={()=>void toggleNumbering()} disabled={!editor||numberingBusy} aria-pressed={!!atomIds}>{atomIds?'Hide IDs':'Show IDs'}</button></div>
+       <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load</button><button onClick={()=>void toggleNumbering()} disabled={!editor||numberingBusy} aria-pressed={!!atomIds} aria-label={atomIds?'Hide atom IDs':'Show atom IDs'} title={atomIds?'Hide atom IDs':'Show atom IDs'}>#</button></div>
        {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">PubChem Search ↗</a>}
       </section>
-      <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('groups')}}>Structure</button></div>{infoTab==='structure' && <div className="info-filters" aria-label="Information filter">{filters.slice(0,3).map(([key,label])=><button key={key} className={infoFilter===key?'active':''} onClick={()=>{setInfoFilter(key);setMoreFiltersOpen(false);editor?.editor.selection(null);setSelectedFeature(null)}} aria-pressed={infoFilter===key}>{label}</button>)}<div className="extra-filters">{filters.slice(3).map(([key,label])=><button key={key} className={infoFilter===key?'active':''} onClick={()=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} aria-pressed={infoFilter===key}>{label}</button>)}</div><div className="more-filters"><button className={filters.slice(3).some(([key])=>key===infoFilter)?'active':''} onClick={()=>setMoreFiltersOpen(!moreFiltersOpen)} aria-expanded={moreFiltersOpen} aria-label="More structure filters">+</button>{moreFiltersOpen && <div className="more-filters-menu">{filters.slice(3).map(([key,label])=><button key={key} onClick={()=>{setInfoFilter(key);setMoreFiltersOpen(false);editor?.editor.selection(null);setSelectedFeature(null)}}>{label}</button>)}</div>}</div></div>}{properties ? <div className={`property-list${infoTab==='basic'?' basic-info':''}`}>
+      <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('groups')}}>Structure</button></div>{infoTab==='structure' && <StructureFilters selected={infoFilter} onSelect={key=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} />}{properties ? <div className={`property-list${infoTab==='basic'?' basic-info':''}`}>
        {infoTab==='basic' ? <>
         <Property label="Molecular formula" value={properties.formula} />
         <Property label="Molecular weight" value={`${properties.molecular_weight.toFixed(2)} g/mol`} />

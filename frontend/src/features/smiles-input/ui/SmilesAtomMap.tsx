@@ -8,7 +8,7 @@ export function SmilesAtomMap({ smiles, atomIds }: { smiles: string; atomIds: nu
   let index = 0
   for (const match of smiles.matchAll(atomToken)) {
     if (match.index > last) parts.push(smiles.slice(last, match.index))
-    parts.push(<span className="mapped-atom" key={match.index}>{match[0]}<sup>{atomIds[index++]}</sup></span>)
+    parts.push(<span className="mapped-atom" key={match.index}>{match[0]}<span className="mapped-atom-number">{atomIds[index++]}</span></span>)
     last = match.index + match[0].length
   }
   if (last < smiles.length) parts.push(smiles.slice(last))
