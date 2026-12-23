@@ -10,3 +10,4 @@
 .row button[aria-pressed="true"]{background:#e5f3f4;border-color:#a8d3d7;color:#126b75}.row button[aria-label$="atom IDs"]{min-width:42px;font-size:18px;line-height:1}
 .info-filters>button{flex:1 0 auto}
 .filter-measure button:last-child{min-width:30px}
+.editor-visible{position:relative}.atom-id-overlay{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}.atom-id-badge{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:19px;height:19px;padding:0 3px;border:1px solid #75b6bd;border-radius:6px;background:#fff;color:#126b75;box-shadow:0 1px 3px #30384024;font:700 11px/1 ui-monospace,Consolas,monospace}

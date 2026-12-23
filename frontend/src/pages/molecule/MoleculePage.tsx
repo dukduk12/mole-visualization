@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MoleculeEditor, type KetcherInstance } from '../../features/molecule-editor/ui/MoleculeEditor'
+import { AtomIdOverlay } from '../../features/molecule-editor/ui/AtomIdOverlay'
 import { SmilesInput } from '../../features/smiles-input/ui/SmilesInput'
 import { SmilesAtomMap } from '../../features/smiles-input/ui/SmilesAtomMap'
 import { chemistryApi, type FunctionalGroup, type Properties, type ReactionInfo, type StructureFeature } from '../../shared/api/chemistry'
@@ -82,9 +83,7 @@ export function MoleculePage(){
    const result=await chemistryApi.atomMapping(molfile,typed)
    const editorIds=Array.from(editor.editor.struct().atoms.keys())
    if(editorIds.length!==result.drawing_indices.length)throw new Error('Could not match SMILES atoms to the drawing.')
-   if(!editor.settingsService)throw new Error('The editor cannot display atom IDs.')
    numberedMolfile.current=molfile
-   await editor.settingsService.updateSettings({showAtomIds:true})
    setAtomIds(result.drawing_indices.map(index=>editorIds[index]))
    setLoadError('');setError('')
   }catch(cause){numberedMolfile.current=null;setLoadError(cause instanceof Error?cause.message:'Could not match SMILES atoms to the drawing.')}
@@ -124,7 +123,7 @@ export function MoleculePage(){
        </div>
       </div>
      </div>
-     <div className="editor-visible"><MoleculeEditor onInit={setEditor} /></div>
+     <div className="editor-visible"><MoleculeEditor onInit={setEditor} />{editor&&atomIds&&<AtomIdOverlay editor={editor} ids={atomIds} />}</div>
     </section>
     <aside className="inspector">
      {mode === 'molecule' && <>
