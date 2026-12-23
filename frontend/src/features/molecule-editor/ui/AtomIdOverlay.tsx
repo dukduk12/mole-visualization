@@ -28,6 +28,15 @@ function distanceToSegment(point: Point, start: Point, end: Point) {
   return Math.hypot(point.x-start.x-t*dx, point.y-start.y-t*dy)
 }
 
+function insideRing(point: Point, polygon: Point[]) {
+  let inside = false
+  for (let i=0, j=polygon.length-1; i<polygon.length; j=i++) {
+    const a=polygon[i], b=polygon[j]
+    if ((a.y>point.y)!==(b.y>point.y) && point.x<(b.x-a.x)*(point.y-a.y)/(b.y-a.y)+a.x) inside=!inside
+  }
+  return inside
+}
+
 export function AtomIdOverlay({ editor, ids }: { editor: KetcherInstance; ids: number[] }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [badges, setBadges] = useState<Badge[]>([])
@@ -55,17 +64,25 @@ export function AtomIdOverlay({ editor, ids }: { editor: KetcherInstance; ids: n
           return start && end ? [{ start, end }] : []
         })
         const bonds = Array.from(struct.bonds.values())
+        const rings = Array.from(struct.loops.values()).map(loop=>loop.hbs.flatMap(hb=>{
+          const begin=struct.halfBonds.get(hb)?.begin
+          const point=begin===undefined?undefined:points.get(begin)
+          return point?[point]:[]
+        })).filter(ring=>ring.length>=3)
         const placed: Badge[] = []
         for (const [index, id] of ids.entries()) {
           const atom = points.get(id)
           if (!atom) continue
           let best: Point | null = null, bestScore = -Infinity
-          for (const radius of [15, 20, 26]) for (const [vx, vy] of openDirections(id,atom,points,bonds)) {
+          const labeled=struct.atoms.get(id)?.label!=='C'
+          for (const radius of labeled?[24,30,36]:[19,24,30]) for (const [vx, vy] of openDirections(id,atom,points,bonds)) {
             const candidate = { x: atom.x + vx * radius, y: atom.y + vy * radius }
             if (candidate.x < 14 || candidate.y < 12 || candidate.x > rootRect.width-14 || candidate.y > rootRect.height-12) continue
+            if (rings.some(ring=>insideRing(candidate,ring))) continue
             const bondClearance = Math.min(40, ...segments.map(({start,end}) => distanceToSegment(candidate,start,end)))
             const atomClearance = Math.min(40, ...Array.from(points.entries()).filter(([other])=>other!==id).map(([,point])=>Math.hypot(candidate.x-point.x,candidate.y-point.y)))
             const labelClearance = Math.min(40, ...placed.map(point=>Math.hypot(candidate.x-point.x,candidate.y-point.y)))
+            if (bondClearance<9 || atomClearance<12 || labelClearance<16) continue
             const score = Math.min(bondClearance*1.5, atomClearance, labelClearance, 18) - radius*.6
             if (score > bestScore) { bestScore=score; best=candidate }
           }
