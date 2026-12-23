@@ -34,7 +34,7 @@ export function MoleculePage(){
  const [infoTab,setInfoTab]=useState<'basic'|'structure'>('basic')
  const [selectedFeature,setSelectedFeature]=useState<StructureFeature|null>(null)
  const [showAllGroups,setShowAllGroups]=useState(false)
- const [infoFilter,setInfoFilter]=useState('all')
+ const [infoFilter,setInfoFilter]=useState('groups')
  const [loadError,setLoadError]=useState('')
  const [numberedSvg,setNumberedSvg]=useState('')
  const [numberingBusy,setNumberingBusy]=useState(false)
@@ -88,8 +88,8 @@ export function MoleculePage(){
   },650)
   return()=>{cancelled=true;clearTimeout(debounce)}
  },[mode,smirks,editor])
- const filters=[['all','All'],['rings','Rings'],['other','Other'],['groups','Groups'],['stereo','Stereo'],['scaffold','Scaffold'],['numbers','Numbers']]
- const visible=(filter:string)=>infoFilter==='all'||infoFilter===filter
+ const filters=[['groups','Groups'],['rings','Rings'],['other','Atoms'],['stereo','Stereo'],['scaffold','Scaffold']]
+ const visible=(filter:string)=>infoFilter===filter
  return (
   <div className="page">
    <header className="topbar">
@@ -103,20 +103,20 @@ export function MoleculePage(){
       <div className="panel-controls">
        <div className="segmented" aria-label="Editor mode">
         <button className={mode === 'molecule' ? 'active' : ''} onClick={() => { modeRef.current='molecule'; setMode('molecule'); setSelectedFeature(null); setError('') }}>Molecule</button>
-        <button className={mode === 'reaction' ? 'active' : ''} onClick={() => { modeRef.current='reaction'; setMode('reaction'); setSelectedFeature(null); setError('') }}>Reaction</button>
+        <button className={mode === 'reaction' ? 'active' : ''} onClick={() => { modeRef.current='reaction'; setMode('reaction'); setSelectedFeature(null); setNumberedSvg(''); setError('') }}>Reaction</button>
        </div>
       </div>
      </div>
-     <div className="editor-visible"><MoleculeEditor onInit={setEditor} /></div>
+     <div className="editor-visible"><MoleculeEditor onInit={setEditor} />{numberedSvg && <div className="numbered-canvas"><div className="numbered-canvas-head"><strong>Atom numbers</strong><button onClick={()=>setNumberedSvg('')} aria-label="Close atom numbers">×</button></div><img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(numberedSvg)}`} alt="Molecule with numbered atoms" /></div>}</div>
     </section>
     <aside className="inspector">
      {mode === 'molecule' && <>
       <section className="card"><h2>SMILES</h2>
        <SmilesInput value={input} onChange={setInput} />
-       <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load</button><button onClick={() => void navigator.clipboard.writeText(smiles)} disabled={!smiles}>Copy</button></div>
+       <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load</button><button onClick={() => void navigator.clipboard.writeText(smiles)} disabled={!smiles}>Copy</button><button onClick={()=>void toggleNumbering()} disabled={!editor||numberingBusy} aria-pressed={!!numberedSvg} title="Show numbered atoms in the editor">{numberedSvg?'Hide numbers':'Numbers'}</button></div>
        {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">PubChem Search ↗</a>}
       </section>
-      <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');setInfoFilter('all');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('all')}}>Structure</button></div>{infoTab==='structure' && <div className="info-filters" aria-label="Information filter">{filters.map(([key,label])=><button key={key} className={infoFilter===key?'active':''} onClick={()=>setInfoFilter(key)} aria-pressed={infoFilter===key}>{label}</button>)}</div>}{properties ? <div className={`property-list${infoTab==='basic'?' basic-info':''}`}>
+      <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('groups')}}>Structure</button></div>{infoTab==='structure' && <div className="info-filters" aria-label="Information filter">{filters.map(([key,label])=><button key={key} className={infoFilter===key?'active':''} onClick={()=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} aria-pressed={infoFilter===key}>{label}</button>)}</div>}{properties ? <div className={`property-list${infoTab==='basic'?' basic-info':''}`}>
        {infoTab==='basic' ? <>
         <Property label="Molecular formula" value={properties.formula} />
         <Property label="Molecular weight" value={`${properties.molecular_weight.toFixed(2)} g/mol`} />
@@ -150,7 +150,6 @@ export function MoleculePage(){
         {visible('scaffold') && <section className="info-section"><h3>Core scaffold</h3>
         <Feature label="Murcko scaffold" value={properties.scaffold_smiles || 'None'} feature="core_scaffold" selected={selectedFeature} onClick={showFeature} />
         </section>}
-        {visible('numbers') && <section className="info-section"><h3>RDKit atom numbers</h3><button className="numbering-button" onClick={()=>void toggleNumbering()} disabled={!editor||numberingBusy}>{numberedSvg?'Hide numbered structure':'Show numbered structure'}</button>{numberedSvg && <div className="numbered-preview"><img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(numberedSvg)}`} alt="Molecule with RDKit atom numbers" /><p>Numbers follow RDKit atom order, not IUPAC locants.</p></div>}</section>}
        </>}
       </div> : <p className="muted">Molecule properties are unavailable.</p>}</section>
      </>}
