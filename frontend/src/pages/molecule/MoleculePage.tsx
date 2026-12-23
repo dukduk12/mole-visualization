@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MoleculeEditor, type KetcherInstance } from '../../features/molecule-editor/ui/MoleculeEditor'
+import { SmilesInput } from '../../features/smiles-input/ui/SmilesInput'
 import { chemistryApi, type Properties, type ReactionInfo, type StructureFeature } from '../../shared/api/chemistry'
 import './MoleculePage.css'
 const starter='CC(=O)Oc1ccccc1C(=O)O'
@@ -17,7 +18,7 @@ export function MoleculePage(){
  const refresh=useCallback(async(instance:KetcherInstance)=>{try{const value=await instance.getSmiles();setSmiles(value);setInput(value);setSelectedFeature(null);setError('')}catch{setError('This drawing cannot be converted to SMILES. Save reactions as RXN files.')}},[])
  useEffect(()=>{if(!editor)return;const subscription=editor.editor.subscribe('change',()=>{if(modeRef.current==='reaction')return;if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>void refresh(editor),400)});void editor.setMolecule(starter).then(()=>refresh(editor)).catch(()=>setError('Could not load the initial molecule.'));return()=>{if(timer.current)clearTimeout(timer.current);editor.editor.unsubscribe('change',subscription)}},[editor,refresh])
  useEffect(()=>{if(!smiles){setProperties(null);return}let active=true;chemistryApi.properties(smiles).then(data=>{if(active)setProperties(data)}).catch(()=>{if(active)setProperties(null)});return()=>{active=false}},[smiles])
- async function load(){if(!editor||!input.trim())return;setBusy(true);try{await editor.setMolecule(input.trim());await refresh(editor)}catch{setError('Could not load this SMILES into the editor.')}finally{setBusy(false)}}
+ async function load(){if(!editor||!input.trim())return;setBusy(true);try{await chemistryApi.properties(input.trim());await editor.setMolecule(input.trim());await refresh(editor)}catch(cause){setError(cause instanceof Error?cause.message:'Could not load this SMILES into the editor.')}finally{setBusy(false)}}
  async function showFeature(feature:StructureFeature){
   if(!editor)return
   if(selectedFeature===feature){editor.editor.selection(null);setSelectedFeature(null);return}
@@ -55,7 +56,7 @@ export function MoleculePage(){
   <div className="page">
    <header className="topbar">
     <div className="brand"><span>⬡</span> Mole Studio</div>
-    <div className="top-actions"><button title={mode === 'molecule' ? 'Save atoms, bonds, and layout in a Ketcher file' : 'Save the reaction as an RXN file'} onClick={() => void download(mode === 'molecule' ? 'ket' : 'rxn')}>{mode === 'molecule' ? 'Save drawing (.ket)' : 'Save reaction (.rxn)'}</button></div>
+    <div className="top-actions"><button title={mode === 'molecule' ? 'Save atoms, bonds, and layout in a Ketcher file' : 'Save the reaction as an RXN file'} onClick={() => void download(mode === 'molecule' ? 'ket' : 'rxn')}>{mode === 'molecule' ? 'Save (.ket)' : 'Save reaction (.rxn)'}</button></div>
    </header>
    <main className="workspace">
     <section className="canvas-panel">
@@ -73,9 +74,9 @@ export function MoleculePage(){
     <aside className="inspector">
      {mode === 'molecule' && <>
       <section className="card"><h2>SMILES</h2>
-       <textarea value={input} onChange={event => setInput(event.target.value)} aria-label="SMILES input" />
-       <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load structure</button><button onClick={() => void navigator.clipboard.writeText(smiles)} disabled={!smiles}>Copy</button></div>
-       {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">Search SMILES on PubChem ↗</a>}
+       <SmilesInput value={input} onChange={setInput} />
+       <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load</button><button onClick={() => void navigator.clipboard.writeText(smiles)} disabled={!smiles}>Copy</button></div>
+       {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">PubChem Search ↗</a>}
       </section>
       <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>setInfoTab('structure')}>Structure</button></div>{properties ? <div className="property-list">
        {infoTab==='basic' ? <>
@@ -92,11 +93,8 @@ export function MoleculePage(){
         <Feature label="Formal charge" value={String(properties.formal_charge)} feature="formal_charge" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Heteroatoms" value={String(properties.heteroatom_count)} feature="heteroatoms" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Rotatable bonds" value={String(properties.rotatable_bonds)} feature="rotatable_bonds" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Heavy atoms" value={String(properties.heavy_atom_count)} feature="heavy_atoms" selected={selectedFeature} onClick={showFeature} description="Atoms other than hydrogen; this is a count, not molecular weight." />
         <Feature label="Fraction Csp³" value={`${(properties.fraction_csp3*100).toFixed(1)}%`} feature="sp3_carbons" selected={selectedFeature} onClick={showFeature} description="The fraction of carbon atoms with sp³ hybridization." />
        </>}
-       {infoTab==='structure' && <p className="muted">Click a property to highlight it in the editor.</p>}
-       <p className="valid">✓ Valid molecule</p>
       </div> : <p className="muted">Molecule properties are unavailable.</p>}</section>
      </>}
      {mode === 'reaction' && <section className="card"><h2>SMIRKS</h2>

@@ -28,7 +28,6 @@ class RdkitChemistry:
             'h_bond_acceptors': Lipinski.NumHAcceptors(molecule),
             'rotatable_bonds': Lipinski.NumRotatableBonds(molecule),
             'ring_count': Lipinski.RingCount(molecule),
-            'heavy_atom_count': molecule.GetNumHeavyAtoms(),
             'aromatic_ring_count': rdMolDescriptors.CalcNumAromaticRings(molecule),
             'aromatic_atom_count': sum(atom.GetIsAromatic() for atom in molecule.GetAtoms()),
             'formal_charge': Chem.GetFormalCharge(molecule),
@@ -66,8 +65,6 @@ class RdkitChemistry:
                 if bond is not None:
                     atoms.update((start, end))
                     bonds.add(bond.GetIdx())
-        elif feature == 'heavy_atoms':
-            atoms.update(atom.GetIdx() for atom in molecule.GetAtoms() if atom.GetAtomicNum() > 1)
         elif feature == 'sp3_carbons':
             atoms.update(atom.GetIdx() for atom in molecule.GetAtoms()
                          if atom.GetAtomicNum() == 6 and atom.GetHybridization() == Chem.HybridizationType.SP3)

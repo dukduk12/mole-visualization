@@ -1,0 +1,6 @@
+.smiles-input{position:relative;margin:14px 0 9px}
+.smiles-input .smiles-highlight,.card .smiles-input textarea{width:100%;min-height:96px;margin:0;padding:12px;border:1px solid #cad3dd;border-radius:9px;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.smiles-input .smiles-highlight{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#fff;color:#303840}
+.card .smiles-input textarea{position:relative;display:block;z-index:1;resize:vertical;background:transparent;color:transparent;caret-color:#303840;white-space:pre-wrap}
+.smiles-input textarea::selection{background:#b6e2e5;color:transparent}
+.smiles-token.carbon{color:#167782}.smiles-token.nitrogen{color:#6753af}.smiles-token.oxygen{color:#bd4956}.smiles-token.sulfur{color:#a1640b}.smiles-token.halogen{color:#237d4d}.smiles-token.ring{color:#b35c1d}.smiles-token.bond{color:#456d9e}.smiles-token.branch{color:#67737e}.smiles-token.other{color:#303840}
