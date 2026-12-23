@@ -5,4 +5,5 @@
 .smiles-input:focus-within .smiles-highlight{background:#fff}
 .card .smiles-input textarea:focus{outline:2px solid #167782;outline-offset:1px}
 .smiles-input textarea::selection{background:#b8e4e8;color:transparent}
-.smiles-token.carbon{color:#18232c}.smiles-token.aromatic{color:#00747d}.smiles-token.nitrogen{color:#1949c6}.smiles-token.oxygen{color:#bd2433}.smiles-token.sulfur{color:#965500}.smiles-token.halogen{color:#087338}.smiles-token.ring{color:#6d31aa}.smiles-token.bond{color:#245e91}.smiles-token.branch{color:#586575}.smiles-token.other{color:#18232c}
+.smiles-token{color:#18232c;background-image:linear-gradient(var(--mark),var(--mark));background-position:left top;background-repeat:no-repeat;background-size:100% 3px;box-decoration-break:clone}
+.smiles-token.carbon{--mark:#95a2ad}.smiles-token.aromatic{--mark:#00828b}.smiles-token.nitrogen{--mark:#2158d9}.smiles-token.oxygen{--mark:#d33745}.smiles-token.sulfur{--mark:#b46a00}.smiles-token.halogen{--mark:#118349}.smiles-token.ring{--mark:#8240be}.smiles-token.bond{--mark:#4282b4}.smiles-token.branch{--mark:#abb6c0}.smiles-token.other{--mark:transparent}
