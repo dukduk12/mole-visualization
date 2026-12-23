@@ -1,5 +1,6 @@
 import unittest
 from fastapi.testclient import TestClient
+from rdkit.Chem import rdChemReactions
 from app.main import app
 
 
@@ -19,6 +20,11 @@ class ChemistryApiTests(unittest.TestCase):
         response = self.client.post('/api/reactions/preview', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})
         self.assertEqual(response.status_code, 200)
         self.assertIn('$RXN', response.json()['rxn_block'])
+        preview = rdChemReactions.ReactionFromRxnBlock(response.json()['rxn_block'])
+        self.assertIsNotNone(preview)
+        self.assertTrue(all(atom.GetAtomMapNum() == 0
+                            for template in (*preview.GetReactants(), *preview.GetProducts())
+                            for atom in template.GetAtoms()))
 
     def test_reaction_rule(self):
         response = self.client.post('/api/reactions/validate', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})

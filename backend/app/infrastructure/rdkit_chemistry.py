@@ -56,6 +56,11 @@ class RdkitChemistry:
     def reaction_preview(self, smirks: str) -> dict:
         reaction, warnings = self._reaction(smirks)
         try:
+            # Atom maps identify corresponding atoms in the rule; they are not
+            # useful labels in the editable structure preview.
+            for template in (*reaction.GetReactants(), *reaction.GetProducts(), *reaction.GetAgents()):
+                for atom in template.GetAtoms():
+                    atom.SetAtomMapNum(0)
             rdChemReactions.Compute2DCoordsForReaction(reaction)
             rxn_block = rdChemReactions.ReactionToRxnBlock(reaction)
         except Exception as exc:
