@@ -1,6 +1,14 @@
 from rdkit import Chem
 from rdkit.Chem import Crippen, Descriptors, Lipinski, rdMolDescriptors, rdChemReactions
 
+FUNCTIONAL_GROUPS = {
+    'fg_hydroxyl': Chem.MolFromSmarts('[OX2H]'),
+    'fg_carbonyl': Chem.MolFromSmarts('[CX3]=[OX1]'),
+    'fg_amine': Chem.MolFromSmarts('[NX3;!$(NC=O);!$(NS(=O)=O)]'),
+    'fg_amide': Chem.MolFromSmarts('[NX3][CX3](=[OX1])'),
+    'fg_carboxylic_acid': Chem.MolFromSmarts('[CX3](=[OX1])[OX2H1]'),
+}
+
 
 class InvalidStructure(ValueError):
     pass
@@ -33,6 +41,8 @@ class RdkitChemistry:
             'formal_charge': Chem.GetFormalCharge(molecule),
             'heteroatom_count': Descriptors.NumHeteroatoms(molecule),
             'fraction_csp3': rdMolDescriptors.CalcFractionCSP3(molecule),
+            'functional_groups': {name: len(molecule.GetSubstructMatches(pattern))
+                                  for name, pattern in FUNCTIONAL_GROUPS.items()},
         }
 
     def highlight(self, molfile: str, feature: str) -> dict:
@@ -44,7 +54,16 @@ class RdkitChemistry:
         bonds: set[int] = set()
         ring_info = molecule.GetRingInfo()
 
-        if feature == 'aromatic_rings':
+        if feature in FUNCTIONAL_GROUPS:
+            pattern = FUNCTIONAL_GROUPS[feature]
+            for match in molecule.GetSubstructMatches(pattern):
+                atoms.update(match)
+                for pattern_bond in pattern.GetBonds():
+                    bond = molecule.GetBondBetweenAtoms(match[pattern_bond.GetBeginAtomIdx()],
+                                                        match[pattern_bond.GetEndAtomIdx()])
+                    if bond is not None:
+                        bonds.add(bond.GetIdx())
+        elif feature == 'aromatic_rings':
             for atom_ring, bond_ring in zip(ring_info.AtomRings(), ring_info.BondRings()):
                 if all(molecule.GetAtomWithIdx(index).GetIsAromatic() for index in atom_ring):
                     atoms.update(atom_ring)

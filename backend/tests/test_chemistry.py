@@ -40,6 +40,17 @@ class ChemistryApiTests(unittest.TestCase):
         hetero = self.client.post('/api/molecules/highlight', json={'molfile': benzene, 'feature': 'heteroatoms'})
         self.assertEqual(hetero.json()['atom_indices'], [6])
 
+    def test_functional_groups_count_and_highlight(self):
+        smiles = 'CC(=O)N'
+        properties = self.client.post('/api/molecules/properties', json={'smiles': smiles}).json()
+        self.assertEqual(properties['functional_groups']['fg_amide'], 1)
+        self.assertEqual(properties['functional_groups']['fg_carbonyl'], 1)
+        self.assertEqual(properties['functional_groups']['fg_amine'], 0)
+        molfile = Chem.MolToMolBlock(Chem.MolFromSmiles(smiles))
+        highlight = self.client.post('/api/molecules/highlight', json={'molfile': molfile, 'feature': 'fg_amide'})
+        self.assertEqual(highlight.status_code, 200)
+        self.assertEqual(highlight.json()['atom_indices'], [1, 2, 3])
+
     def test_reaction_rule(self):
         response = self.client.post('/api/reactions/validate', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})
         self.assertEqual(response.status_code, 200)

@@ -94,6 +94,12 @@ export function MoleculePage(){
         <Feature label="Heteroatoms" value={String(properties.heteroatom_count)} feature="heteroatoms" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Rotatable bonds" value={String(properties.rotatable_bonds)} feature="rotatable_bonds" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Fraction Csp³" value={`${(properties.fraction_csp3*100).toFixed(1)}%`} feature="sp3_carbons" selected={selectedFeature} onClick={showFeature} description="The fraction of carbon atoms with sp³ hybridization." />
+        <h3 className="property-group-title">Functional groups</h3>
+        <Feature label="Hydroxyl" value={String(properties.functional_groups.fg_hydroxyl)} feature="fg_hydroxyl" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="Carbonyl" value={String(properties.functional_groups.fg_carbonyl)} feature="fg_carbonyl" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="Amine" value={String(properties.functional_groups.fg_amine)} feature="fg_amine" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="Amide" value={String(properties.functional_groups.fg_amide)} feature="fg_amide" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="Carboxylic acid" value={String(properties.functional_groups.fg_carboxylic_acid)} feature="fg_carboxylic_acid" selected={selectedFeature} onClick={showFeature} />
        </>}
       </div> : <p className="muted">Molecule properties are unavailable.</p>}</section>
      </>}
