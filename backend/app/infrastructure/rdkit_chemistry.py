@@ -29,6 +29,11 @@ class RdkitChemistry:
             'rotatable_bonds': Lipinski.NumRotatableBonds(molecule),
             'ring_count': Lipinski.RingCount(molecule),
             'heavy_atom_count': molecule.GetNumHeavyAtoms(),
+            'aromatic_ring_count': rdMolDescriptors.CalcNumAromaticRings(molecule),
+            'aromatic_atom_count': sum(atom.GetIsAromatic() for atom in molecule.GetAtoms()),
+            'formal_charge': Chem.GetFormalCharge(molecule),
+            'heteroatom_count': Descriptors.NumHeteroatoms(molecule),
+            'fraction_csp3': rdMolDescriptors.CalcFractionCSP3(molecule),
         }
 
     def _reaction(self, smirks: str):

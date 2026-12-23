@@ -7,6 +7,7 @@ export function MoleculePage(){
  const [editor,setEditor]=useState<KetcherInstance|null>(null)
  const [smiles,setSmiles]=useState(starter),[input,setInput]=useState(starter)
  const [properties,setProperties]=useState<Properties|null>(null)
+ const [infoTab,setInfoTab]=useState<'basic'|'structure'>('basic')
  const [smirks,setSmirks]=useState(''),[reaction,setReaction]=useState<ReactionInfo|null>(null)
  const [error,setError]=useState(''),[busy,setBusy]=useState(false)
  const [mode,setMode]=useState<'molecule'|'reaction'>('molecule')
@@ -41,7 +42,7 @@ export function MoleculePage(){
    <main className="workspace">
     <section className="canvas-panel">
      <div className="panel-head">
-      <h1>구조식 편집</h1>
+      <h1>편집기</h1>
       <div className="panel-controls">
        <div className="segmented" aria-label="편집 모드">
         <button className={mode === 'molecule' ? 'active' : ''} onClick={() => { modeRef.current='molecule'; setMode('molecule'); setError('') }}>분자</button>
@@ -53,19 +54,29 @@ export function MoleculePage(){
     </section>
     <aside className="inspector">
      {mode === 'molecule' && <>
-      <section className="card"><h2>SMILES</h2><p>입력하면 2D 구조식으로 변환합니다.</p>
+      <section className="card"><h2>SMILES</h2>
        <textarea value={input} onChange={event => setInput(event.target.value)} aria-label="SMILES 입력" />
        <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>구조식 불러오기</button><button onClick={() => void navigator.clipboard.writeText(smiles)} disabled={!smiles}>복사</button></div>
+       {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">PubChem에서 SMILES 검색 ↗</a>}
       </section>
-      <section className="card"><h2>분자 정보</h2>{properties ? <div className="property-list">
-       <Property label="분자식" value={properties.formula} />
-       <Property label="분자량" value={`${properties.molecular_weight.toFixed(2)} g/mol`} />
-       <Property label="정확 질량" value={`${properties.exact_mass.toFixed(4)} Da`} />
-       <Property label="LogP" value={properties.logp.toFixed(2)} />
-       <Property label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} />
-       <Property label="수소 결합 공여체 / 수용체" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
-       <Property label="회전 가능 결합" value={String(properties.rotatable_bonds)} />
-       <Property label="고리 / 무거운 원자" value={`${properties.ring_count} / ${properties.heavy_atom_count}`} />
+      <section className="card"><h2>분자 정보</h2><div className="info-tabs" aria-label="분자 정보 종류"><button className={infoTab==='basic'?'active':''} onClick={()=>setInfoTab('basic')}>기본</button><button className={infoTab==='structure'?'active':''} onClick={()=>setInfoTab('structure')}>구조</button></div>{properties ? <div className="property-list">
+       {infoTab==='basic' ? <>
+        <Property label="분자식" value={properties.formula} />
+        <Property label="분자량" value={`${properties.molecular_weight.toFixed(2)} g/mol`} />
+        <Property label="정확 질량" value={`${properties.exact_mass.toFixed(4)} Da`} />
+        <Property label="LogP" value={properties.logp.toFixed(2)} />
+        <Property label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} />
+        <Property label="수소 결합 공여체 / 수용체" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
+       </> : <>
+        <Property label="아로마틱 고리" value={String(properties.aromatic_ring_count)} />
+        <Property label="아로마틱 원자" value={String(properties.aromatic_atom_count)} />
+        <Property label="전체 고리" value={String(properties.ring_count)} />
+        <Property label="형식 전하" value={String(properties.formal_charge)} />
+        <Property label="헤테로원자" value={String(properties.heteroatom_count)} />
+        <Property label="회전 가능 결합" value={String(properties.rotatable_bonds)} />
+        <Property label="무거운 원자" value={String(properties.heavy_atom_count)} />
+        <Property label="sp³ 탄소 비율" value={`${(properties.fraction_csp3*100).toFixed(1)}%`} />
+       </>}
        <p className="valid">✓ 유효한 분자</p>
       </div> : <p className="muted">백엔드 연결 후 물성값이 표시됩니다.</p>}</section>
      </>}

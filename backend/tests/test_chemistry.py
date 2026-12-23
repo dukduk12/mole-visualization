@@ -13,6 +13,10 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertEqual(valid.status_code, 200)
         self.assertEqual(valid.json()['formula'], 'C2H6O')
         self.assertEqual(valid.json()['canonical_smiles'], 'CCO')
+        self.assertEqual(valid.json()['aromatic_ring_count'], 0)
+        benzene = self.client.post('/api/molecules/properties', json={'smiles': 'c1ccccc1'})
+        self.assertEqual(benzene.json()['aromatic_ring_count'], 1)
+        self.assertEqual(benzene.json()['aromatic_atom_count'], 6)
         invalid = self.client.post('/api/molecules/properties', json={'smiles': 'C('})
         self.assertEqual(invalid.status_code, 422)
 
