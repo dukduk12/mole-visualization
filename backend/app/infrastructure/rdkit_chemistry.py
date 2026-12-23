@@ -15,6 +15,9 @@ class InvalidStructure(ValueError):
 
 
 class RdkitChemistry:
+    def _stereocenters(self, molecule):
+        return Chem.FindMolChiralCenters(molecule, includeUnassigned=True, force=True)
+
     def _molecule(self, smiles: str):
         if not smiles or len(smiles) > 2000:
             raise InvalidStructure('SMILES must contain 1–2000 characters')
@@ -25,6 +28,7 @@ class RdkitChemistry:
 
     def properties(self, smiles: str) -> dict:
         molecule = self._molecule(smiles)
+        stereocenters = self._stereocenters(molecule)
         return {
             'canonical_smiles': Chem.MolToSmiles(molecule, isomericSmiles=True),
             'formula': rdMolDescriptors.CalcMolFormula(molecule),
@@ -43,6 +47,11 @@ class RdkitChemistry:
             'fraction_csp3': rdMolDescriptors.CalcFractionCSP3(molecule),
             'functional_groups': {name: len(molecule.GetSubstructMatches(pattern))
                                   for name, pattern in FUNCTIONAL_GROUPS.items()},
+            'stereocenters': {
+                'r': sum(label == 'R' for _, label in stereocenters),
+                's': sum(label == 'S' for _, label in stereocenters),
+                'unassigned': sum(label == '?' for _, label in stereocenters),
+            },
         }
 
     def highlight(self, molfile: str, feature: str) -> dict:
@@ -54,7 +63,13 @@ class RdkitChemistry:
         bonds: set[int] = set()
         ring_info = molecule.GetRingInfo()
 
-        if feature in FUNCTIONAL_GROUPS:
+        if feature.startswith('stereo_'):
+            labels = {'stereo_r': 'R', 'stereo_s': 'S', 'stereo_unassigned': '?'}
+            if feature not in labels:
+                raise InvalidStructure('Unknown structure feature')
+            atoms.update(index for index, label in self._stereocenters(molecule)
+                         if label == labels[feature])
+        elif feature in FUNCTIONAL_GROUPS:
             pattern = FUNCTIONAL_GROUPS[feature]
             for match in molecule.GetSubstructMatches(pattern):
                 atoms.update(match)

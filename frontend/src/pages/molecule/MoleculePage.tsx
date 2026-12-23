@@ -100,6 +100,10 @@ export function MoleculePage(){
         <Feature label="Amine" value={String(properties.functional_groups.fg_amine)} feature="fg_amine" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Amide" value={String(properties.functional_groups.fg_amide)} feature="fg_amide" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Carboxylic acid" value={String(properties.functional_groups.fg_carboxylic_acid)} feature="fg_carboxylic_acid" selected={selectedFeature} onClick={showFeature} />
+        <h3 className="property-group-title">Stereocenters</h3>
+        <Feature label="R centers" value={String(properties.stereocenters.r)} feature="stereo_r" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="S centers" value={String(properties.stereocenters.s)} feature="stereo_s" selected={selectedFeature} onClick={showFeature} />
+        <Feature label="Unassigned centers" value={String(properties.stereocenters.unassigned)} feature="stereo_unassigned" selected={selectedFeature} onClick={showFeature} />
        </>}
       </div> : <p className="muted">Molecule properties are unavailable.</p>}</section>
      </>}

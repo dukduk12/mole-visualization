@@ -51,6 +51,17 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertEqual(highlight.status_code, 200)
         self.assertEqual(highlight.json()['atom_indices'], [1, 2, 3])
 
+    def test_stereocenter_counts_and_highlight(self):
+        assigned = 'N[C@@](C)(O)F'
+        properties = self.client.post('/api/molecules/properties', json={'smiles': assigned}).json()
+        self.assertEqual(properties['stereocenters']['r'] + properties['stereocenters']['s'], 1)
+        label = 'stereo_r' if properties['stereocenters']['r'] else 'stereo_s'
+        molfile = Chem.MolToMolBlock(Chem.MolFromSmiles(assigned))
+        result = self.client.post('/api/molecules/highlight', json={'molfile': molfile, 'feature': label}).json()
+        self.assertEqual(result['atom_indices'], [1])
+        unassigned = self.client.post('/api/molecules/properties', json={'smiles': 'NC(C)(O)F'}).json()
+        self.assertEqual(unassigned['stereocenters']['unassigned'], 1)
+
     def test_reaction_rule(self):
         response = self.client.post('/api/reactions/validate', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})
         self.assertEqual(response.status_code, 200)
