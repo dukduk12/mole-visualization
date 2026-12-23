@@ -80,7 +80,7 @@ export function MoleculePage(){
        <p className="valid">✓ 유효한 분자</p>
       </div> : <p className="muted">백엔드 연결 후 물성값이 표시됩니다.</p>}</section>
      </>}
-     {mode === 'reaction' && <section className="card"><h2>반응 규칙 · Reaction SMARTS</h2><p>규칙을 입력하면 편집기에 반응식을 자동으로 그립니다.</p>
+     {mode === 'reaction' && <section className="card"><h2>반응 규칙 · Reaction SMARTS</h2><p>규칙을 입력하거나, 편집기에서 분자와 반응 화살표를 직접 그릴 수 있습니다.</p>
       <textarea value={smirks} onChange={event => {setSmirks(event.target.value);setReaction(null)}} placeholder="[C:1]=[O:2]>>[C:1]-[O:2]" aria-label="반응 규칙 입력" />
       {reaction && <p className="valid">✓ 반응물 {reaction.reactant_templates}개 → 생성물 {reaction.product_templates}개{reaction.warning && ` · ${reaction.warning}`}</p>}
      </section>}
