@@ -11,3 +11,5 @@
 .info-filters>button{flex:1 0 auto}
 .filter-measure button:last-child{min-width:30px}
 .editor-visible{position:relative}.atom-id-overlay{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}.atom-id-badge{position:absolute;transform:translate(-50%,-50%);color:#126b75;text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,0 0 4px #fff;font:600 11px/1 ui-monospace,Consolas,monospace}
+.info-section .feature.zero{color:#8b97a2}.info-section .feature.zero span,.info-section .feature.zero strong{color:#97a2ad}.info-section .feature.zero:hover,.info-section .feature.zero:focus-visible{color:#586575;background:#f3f6f8}
+.filter-measure{max-width:100%;overflow:hidden}

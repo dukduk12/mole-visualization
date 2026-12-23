@@ -143,31 +143,37 @@ export function MoleculePage(){
         <Property label="H-bond donors / acceptors" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
        </> : <>
         {visible('rings') && <section className="info-section"><h3>Ring types</h3>
-        <Feature label="Aromatic rings" value={String(properties.aromatic_ring_count)} feature="aromatic_rings" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Total rings" value={String(properties.ring_count)} feature="rings" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Saturated rings" value={String(properties.saturated_ring_count)} feature="saturated_rings" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Aliphatic rings" value={String(properties.aliphatic_ring_count)} feature="aliphatic_rings" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Heterocycles" value={String(properties.heterocycle_count)} feature="heterocycles" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Spiro atoms" value={String(properties.spiro_atom_count)} feature="spiro_atoms" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Bridgehead atoms" value={String(properties.bridgehead_atom_count)} feature="bridgehead_atoms" selected={selectedFeature} onClick={showFeature} />
+        <FeatureRows items={[
+         {label:'Aromatic rings',value:properties.aromatic_ring_count,feature:'aromatic_rings'},
+         {label:'Total rings',value:properties.ring_count,feature:'rings'},
+         {label:'Saturated rings',value:properties.saturated_ring_count,feature:'saturated_rings'},
+         {label:'Aliphatic rings',value:properties.aliphatic_ring_count,feature:'aliphatic_rings'},
+         {label:'Heterocycles',value:properties.heterocycle_count,feature:'heterocycles'},
+         {label:'Spiro atoms',value:properties.spiro_atom_count,feature:'spiro_atoms'},
+         {label:'Bridgehead atoms',value:properties.bridgehead_atom_count,feature:'bridgehead_atoms'},
+        ]} selected={selectedFeature} onClick={showFeature} />
         </section>}
         {visible('other') && <section className="info-section"><h3>Other structure</h3>
-        <Feature label="Aromatic atoms" value={String(properties.aromatic_atom_count)} feature="aromatic_atoms" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Formal charge" value={String(properties.formal_charge)} feature="formal_charge" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Heteroatoms" value={String(properties.heteroatom_count)} feature="heteroatoms" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Rotatable bonds" value={String(properties.rotatable_bonds)} feature="rotatable_bonds" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Amide bonds" value={String(properties.amide_bond_count)} feature="amide_bonds" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Fraction Csp³" value={`${(properties.fraction_csp3*100).toFixed(1)}%`} feature="sp3_carbons" selected={selectedFeature} onClick={showFeature} description="The fraction of carbon atoms with sp³ hybridization." />
         <div className="property" title="RDKit quantitative estimate of drug-likeness (0–1)"><span>QED</span><strong>{properties.qed.toFixed(3)}</strong></div>
+        <FeatureRows items={[
+         {label:'Aromatic atoms',value:properties.aromatic_atom_count,feature:'aromatic_atoms'},
+         {label:'Formal charge',value:properties.formal_charge,feature:'formal_charge'},
+         {label:'Heteroatoms',value:properties.heteroatom_count,feature:'heteroatoms'},
+         {label:'Rotatable bonds',value:properties.rotatable_bonds,feature:'rotatable_bonds'},
+         {label:'Amide bonds',value:properties.amide_bond_count,feature:'amide_bonds'},
+         {label:'Fraction Csp³',value:properties.fraction_csp3,display:`${(properties.fraction_csp3*100).toFixed(1)}%`,feature:'sp3_carbons',description:'The fraction of carbon atoms with sp³ hybridization.'},
+        ]} selected={selectedFeature} onClick={showFeature} />
         </section>}
         {visible('groups') && <section className="info-section"><div className="property-group-head"><h3>Functional groups</h3><button className="group-toggle" onClick={()=>setShowAllGroups(value=>!value)}>{showAllGroups?'Show detected':`Show all ${functionalGroups.length}`}</button></div>
-        {functionalGroups.filter(({feature})=>showAllGroups||properties.functional_groups[feature]>0).map(({feature,label})=><Feature key={feature} label={label} value={String(properties.functional_groups[feature])} feature={feature} selected={selectedFeature} onClick={showFeature} />)}
+        <FeatureRows items={functionalGroups.filter(({feature})=>showAllGroups||properties.functional_groups[feature]>0).map(({feature,label})=>({feature,label,value:properties.functional_groups[feature]}))} selected={selectedFeature} onClick={showFeature} />
         {!showAllGroups && functionalGroups.every(({feature})=>properties.functional_groups[feature]===0) && <p className="muted">None detected</p>}
         </section>}
         {visible('stereo') && <section className="info-section"><h3>Stereocenters</h3>
-        <Feature label="R centers" value={String(properties.stereocenters.r)} feature="stereo_r" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="S centers" value={String(properties.stereocenters.s)} feature="stereo_s" selected={selectedFeature} onClick={showFeature} />
-        <Feature label="Unassigned centers" value={String(properties.stereocenters.unassigned)} feature="stereo_unassigned" selected={selectedFeature} onClick={showFeature} />
+        <FeatureRows items={[
+         {label:'R centers',value:properties.stereocenters.r,feature:'stereo_r'},
+         {label:'S centers',value:properties.stereocenters.s,feature:'stereo_s'},
+         {label:'Unassigned centers',value:properties.stereocenters.unassigned,feature:'stereo_unassigned'},
+        ]} selected={selectedFeature} onClick={showFeature} />
         </section>}
         {visible('scaffold') && <section className="info-section"><h3>Core scaffold</h3>
         <Feature label="Murcko scaffold" value={properties.scaffold_smiles || 'None'} feature="core_scaffold" selected={selectedFeature} onClick={showFeature} />
@@ -187,4 +193,6 @@ export function MoleculePage(){
  )
 }
 function Property({label,value}:{label:string;value:string}){return <div className="property"><span>{label}</span><strong>{value}</strong></div>}
-function Feature({label,value,feature,selected,onClick,description}:{label:string;value:string;feature:StructureFeature;selected:StructureFeature|null;onClick:(feature:StructureFeature)=>void;description?:string}){return <button className={`property feature${selected===feature?' selected':''}`} onClick={()=>onClick(feature)} aria-pressed={selected===feature} title={description??`Highlight ${label.toLowerCase()}`}><span>{label}</span><strong>{value}</strong></button>}
+type FeatureItem={label:string;value:number;display?:string;feature:StructureFeature;description?:string}
+function FeatureRows({items,selected,onClick}:{items:FeatureItem[];selected:StructureFeature|null;onClick:(feature:StructureFeature)=>void}){return <>{items.toSorted((a,b)=>Number(a.value===0)-Number(b.value===0)).map(item=><Feature key={item.feature} label={item.label} value={item.display??String(item.value)} zero={item.value===0} feature={item.feature} selected={selected} onClick={onClick} description={item.description} />)}</>}
+function Feature({label,value,zero=false,feature,selected,onClick,description}:{label:string;value:string;zero?:boolean;feature:StructureFeature;selected:StructureFeature|null;onClick:(feature:StructureFeature)=>void;description?:string}){return <button className={`property feature${selected===feature?' selected':''}${zero?' zero':''}`} onClick={()=>onClick(feature)} aria-pressed={selected===feature} title={description??`Highlight ${label.toLowerCase()}`}><span>{label}</span><strong>{value}</strong></button>}
