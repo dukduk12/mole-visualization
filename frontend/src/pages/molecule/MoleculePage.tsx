@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { MoleculeEditor, type KetcherInstance } from '../../features/molecule-editor/ui/MoleculeEditor'
 import { SmilesInput } from '../../features/smiles-input/ui/SmilesInput'
 import { chemistryApi, type FunctionalGroup, type Properties, type ReactionInfo, type StructureFeature } from '../../shared/api/chemistry'
+import { ErrorDialog } from '../../shared/ui/ErrorDialog'
 import './MoleculePage.css'
 const starter='CC(=O)Oc1ccccc1C(=O)O'
 const functionalGroups: {feature:FunctionalGroup;label:string}[] = [
@@ -33,6 +34,8 @@ export function MoleculePage(){
  const [infoTab,setInfoTab]=useState<'basic'|'structure'>('basic')
  const [selectedFeature,setSelectedFeature]=useState<StructureFeature|null>(null)
  const [showAllGroups,setShowAllGroups]=useState(false)
+ const [infoFilter,setInfoFilter]=useState('all')
+ const [loadError,setLoadError]=useState('')
  const [smirks,setSmirks]=useState(''),[reaction,setReaction]=useState<ReactionInfo|null>(null)
  const [error,setError]=useState(''),[busy,setBusy]=useState(false)
  const [mode,setMode]=useState<'molecule'|'reaction'>('molecule')
@@ -41,7 +44,7 @@ export function MoleculePage(){
  const refresh=useCallback(async(instance:KetcherInstance)=>{try{const value=await instance.getSmiles();setSmiles(value);setInput(value);setSelectedFeature(null);setError('')}catch{setError('This drawing cannot be converted to SMILES. Save reactions as RXN files.')}},[])
  useEffect(()=>{if(!editor)return;const subscription=editor.editor.subscribe('change',()=>{if(modeRef.current==='reaction')return;if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>void refresh(editor),400)});void editor.setMolecule(starter).then(()=>refresh(editor)).catch(()=>setError('Could not load the initial molecule.'));return()=>{if(timer.current)clearTimeout(timer.current);editor.editor.unsubscribe('change',subscription)}},[editor,refresh])
  useEffect(()=>{if(!smiles){setProperties(null);return}let active=true;chemistryApi.properties(smiles).then(data=>{if(active)setProperties(data)}).catch(()=>{if(active)setProperties(null)});return()=>{active=false}},[smiles])
- async function load(){if(!editor||!input.trim())return;setBusy(true);try{await chemistryApi.properties(input.trim());await editor.setMolecule(input.trim());await refresh(editor)}catch(cause){setError(cause instanceof Error?cause.message:'Could not load this SMILES into the editor.')}finally{setBusy(false)}}
+ async function load(){if(!editor)return;if(!input.trim()){setLoadError('Enter a SMILES string before loading.');return}setBusy(true);try{await chemistryApi.properties(input.trim());await editor.setMolecule(input.trim());await refresh(editor);setLoadError('')}catch(cause){setLoadError(cause instanceof Error?cause.message:'Check the SMILES syntax and try again.')}finally{setBusy(false)}}
  async function showFeature(feature:StructureFeature){
   if(!editor)return
   if(selectedFeature===feature){editor.editor.selection(null);setSelectedFeature(null);return}
@@ -75,6 +78,8 @@ export function MoleculePage(){
   },650)
   return()=>{cancelled=true;clearTimeout(debounce)}
  },[mode,smirks,editor])
+ const filters=infoTab==='basic'?[['all','All'],['identity','Identity'],['physical','Physical'],['interactions','Interactions']]:[['all','All'],['rings','Rings'],['other','Other'],['groups','Groups'],['stereo','Stereo'],['scaffold','Scaffold']]
+ const visible=(filter:string)=>infoFilter==='all'||infoFilter===filter
  return (
   <div className="page">
    <header className="topbar">
@@ -101,35 +106,46 @@ export function MoleculePage(){
        <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load</button><button onClick={() => void navigator.clipboard.writeText(smiles)} disabled={!smiles}>Copy</button></div>
        {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">PubChem Search ↗</a>}
       </section>
-      <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>setInfoTab('structure')}>Structure</button></div>{properties ? <div className="property-list">
+      <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');setInfoFilter('all');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('all')}}>Structure</button></div><div className="info-filters" aria-label="Information filter">{filters.map(([key,label])=><button key={key} className={infoFilter===key?'active':''} onClick={()=>setInfoFilter(key)} aria-pressed={infoFilter===key}>{label}</button>)}</div>{properties ? <div className="property-list">
        {infoTab==='basic' ? <>
+        {visible('identity') && <section className="info-section"><h3>Identity</h3>
         <Property label="Molecular formula" value={properties.formula} />
+        </section>}
+        {visible('physical') && <section className="info-section"><h3>Physical properties</h3>
         <Property label="Molecular weight" value={`${properties.molecular_weight.toFixed(2)} g/mol`} />
         <Property label="Exact mass" value={`${properties.exact_mass.toFixed(4)} Da`} />
         <Property label="LogP" value={properties.logp.toFixed(2)} />
         <Property label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} />
+        </section>}
+        {visible('interactions') && <section className="info-section"><h3>Interactions</h3>
         <Property label="H-bond donors / acceptors" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
+        </section>}
        </> : <>
-        <h3 className="property-group-title">Ring types</h3>
+        {visible('rings') && <section className="info-section"><h3>Ring types</h3>
         <Feature label="Aromatic rings" value={String(properties.aromatic_ring_count)} feature="aromatic_rings" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Total rings" value={String(properties.ring_count)} feature="rings" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Saturated rings" value={String(properties.saturated_ring_count)} feature="saturated_rings" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Heterocycles" value={String(properties.heterocycle_count)} feature="heterocycles" selected={selectedFeature} onClick={showFeature} />
-        <h3 className="property-group-title">Other structure</h3>
+        </section>}
+        {visible('other') && <section className="info-section"><h3>Other structure</h3>
         <Feature label="Aromatic atoms" value={String(properties.aromatic_atom_count)} feature="aromatic_atoms" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Formal charge" value={String(properties.formal_charge)} feature="formal_charge" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Heteroatoms" value={String(properties.heteroatom_count)} feature="heteroatoms" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Rotatable bonds" value={String(properties.rotatable_bonds)} feature="rotatable_bonds" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Fraction Csp³" value={`${(properties.fraction_csp3*100).toFixed(1)}%`} feature="sp3_carbons" selected={selectedFeature} onClick={showFeature} description="The fraction of carbon atoms with sp³ hybridization." />
-        <div className="property-group-head"><h3 className="property-group-title">Functional groups</h3><button className="group-toggle" onClick={()=>setShowAllGroups(value=>!value)}>{showAllGroups?'Show detected':`Show all ${functionalGroups.length}`}</button></div>
+        </section>}
+        {visible('groups') && <section className="info-section"><div className="property-group-head"><h3>Functional groups</h3><button className="group-toggle" onClick={()=>setShowAllGroups(value=>!value)}>{showAllGroups?'Show detected':`Show all ${functionalGroups.length}`}</button></div>
         {functionalGroups.filter(({feature})=>showAllGroups||properties.functional_groups[feature]>0).map(({feature,label})=><Feature key={feature} label={label} value={String(properties.functional_groups[feature])} feature={feature} selected={selectedFeature} onClick={showFeature} />)}
         {!showAllGroups && functionalGroups.every(({feature})=>properties.functional_groups[feature]===0) && <p className="muted">None detected</p>}
-        <h3 className="property-group-title">Stereocenters</h3>
+        </section>}
+        {visible('stereo') && <section className="info-section"><h3>Stereocenters</h3>
         <Feature label="R centers" value={String(properties.stereocenters.r)} feature="stereo_r" selected={selectedFeature} onClick={showFeature} />
         <Feature label="S centers" value={String(properties.stereocenters.s)} feature="stereo_s" selected={selectedFeature} onClick={showFeature} />
         <Feature label="Unassigned centers" value={String(properties.stereocenters.unassigned)} feature="stereo_unassigned" selected={selectedFeature} onClick={showFeature} />
-        <h3 className="property-group-title">Core scaffold</h3>
+        </section>}
+        {visible('scaffold') && <section className="info-section"><h3>Core scaffold</h3>
         <Feature label="Murcko scaffold" value={properties.scaffold_smiles || 'None'} feature="core_scaffold" selected={selectedFeature} onClick={showFeature} />
+        </section>}
        </>}
       </div> : <p className="muted">Molecule properties are unavailable.</p>}</section>
      </>}
@@ -140,6 +156,7 @@ export function MoleculePage(){
      {error && <div className="error" role="alert">{error}</div>}
     </aside>
    </main>
+   {loadError && <ErrorDialog message={loadError} onClose={()=>setLoadError('')} />}
   </div>
  )
 }
