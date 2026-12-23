@@ -1,6 +1,7 @@
 from rdkit import Chem
 from rdkit.Chem import Crippen, Descriptors, Lipinski, rdMolDescriptors, rdChemReactions
 from rdkit.Chem.Scaffolds import MurckoScaffold
+from rdkit.Chem.Draw import rdMolDraw2D
 
 FUNCTIONAL_GROUPS = {
     'fg_hydroxyl': Chem.MolFromSmarts('[OX2H]'),
@@ -147,6 +148,19 @@ class RdkitChemistry:
             raise InvalidStructure('Unknown structure feature')
 
         return {'atom_indices': sorted(atoms), 'bond_indices': sorted(bonds)}
+
+    def numbered_structure(self, molfile: str) -> dict:
+        molecule = Chem.MolFromMolBlock(molfile, sanitize=True, removeHs=False)
+        if molecule is None or molecule.GetNumAtoms() == 0:
+            raise InvalidStructure('Invalid molecule drawing')
+        if molecule.GetNumAtoms() > 150:
+            raise InvalidStructure('Atom numbering supports up to 150 atoms')
+        for atom in molecule.GetAtoms():
+            atom.SetProp('atomNote', str(atom.GetIdx() + 1))
+        drawer = rdMolDraw2D.MolDraw2DSVG(560, 360)
+        drawer.DrawMolecule(molecule)
+        drawer.FinishDrawing()
+        return {'svg': drawer.GetDrawingText(), 'atom_count': molecule.GetNumAtoms()}
 
     def _reaction(self, smirks: str):
         if not smirks or len(smirks) > 4000 or '>>' not in smirks:

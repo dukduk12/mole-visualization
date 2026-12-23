@@ -114,6 +114,16 @@ class ChemistryApiTests(unittest.TestCase):
         acyclic = self.client.post('/api/molecules/properties', json={'smiles': 'CCO'}).json()
         self.assertEqual(acyclic['scaffold_smiles'], '')
 
+    def test_numbered_structure_uses_one_based_atom_notes(self):
+        molfile = Chem.MolToMolBlock(Chem.MolFromSmiles('CCO'))
+        response = self.client.post('/api/molecules/numbered-structure', json={'molfile': molfile})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['atom_count'], 3)
+        self.assertIn('<svg', response.json()['svg'])
+        self.assertEqual(response.json()['svg'].count("class='note'"), 3)
+        invalid = self.client.post('/api/molecules/numbered-structure', json={'molfile': 'bad'})
+        self.assertEqual(invalid.status_code, 422)
+
     def test_reaction_rule(self):
         response = self.client.post('/api/reactions/validate', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})
         self.assertEqual(response.status_code, 200)

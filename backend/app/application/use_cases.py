@@ -12,6 +12,9 @@ class MoleculeUseCases:
     def highlight(self, molfile: str, feature: str) -> dict:
         return self.chemistry.highlight(molfile, feature)
 
+    def numbered_structure(self, molfile: str) -> dict:
+        return self.chemistry.numbered_structure(molfile)
+
     def validate_reaction(self, smirks: str) -> dict:
         return self.chemistry.reaction(smirks)
 

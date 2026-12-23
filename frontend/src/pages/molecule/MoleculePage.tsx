@@ -36,12 +36,14 @@ export function MoleculePage(){
  const [showAllGroups,setShowAllGroups]=useState(false)
  const [infoFilter,setInfoFilter]=useState('all')
  const [loadError,setLoadError]=useState('')
+ const [numberedSvg,setNumberedSvg]=useState('')
+ const [numberingBusy,setNumberingBusy]=useState(false)
  const [smirks,setSmirks]=useState(''),[reaction,setReaction]=useState<ReactionInfo|null>(null)
  const [error,setError]=useState(''),[busy,setBusy]=useState(false)
  const [mode,setMode]=useState<'molecule'|'reaction'>('molecule')
  const modeRef=useRef(mode)
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null)
- const refresh=useCallback(async(instance:KetcherInstance)=>{try{const value=await instance.getSmiles();setSmiles(value);setInput(value);setSelectedFeature(null);setError('')}catch{setError('This drawing cannot be converted to SMILES. Save reactions as RXN files.')}},[])
+ const refresh=useCallback(async(instance:KetcherInstance)=>{try{const value=await instance.getSmiles();setSmiles(value);setInput(value);setSelectedFeature(null);setNumberedSvg('');setError('')}catch{setError('This drawing cannot be converted to SMILES. Save reactions as RXN files.')}},[])
  useEffect(()=>{if(!editor)return;const subscription=editor.editor.subscribe('change',()=>{if(modeRef.current==='reaction')return;if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>void refresh(editor),400)});void editor.setMolecule(starter).then(()=>refresh(editor)).catch(()=>setError('Could not load the initial molecule.'));return()=>{if(timer.current)clearTimeout(timer.current);editor.editor.unsubscribe('change',subscription)}},[editor,refresh])
  useEffect(()=>{if(!smiles){setProperties(null);return}let active=true;chemistryApi.properties(smiles).then(data=>{if(active)setProperties(data)}).catch(()=>{if(active)setProperties(null)});return()=>{active=false}},[smiles])
  async function load(){if(!editor)return;if(!input.trim()){setLoadError('Enter a SMILES string before loading.');return}setBusy(true);try{await chemistryApi.properties(input.trim());await editor.setMolecule(input.trim());await refresh(editor);setLoadError('')}catch(cause){setLoadError(cause instanceof Error?cause.message:'Check the SMILES syntax and try again.')}finally{setBusy(false)}}
@@ -62,6 +64,14 @@ export function MoleculePage(){
    setError('')
   }catch{setError('Could not highlight this structure feature.')}
  }
+ async function toggleNumbering(){
+  if(numberedSvg){setNumberedSvg('');return}
+  if(!editor)return
+  setNumberingBusy(true)
+  try{const result=await chemistryApi.numberedStructure(await editor.getMolfile());setNumberedSvg(result.svg);setError('')}
+  catch(cause){setError(cause instanceof Error?cause.message:'Could not number this structure.')}
+  finally{setNumberingBusy(false)}
+ }
  async function download(format:'ket'|'rxn'){if(!editor)return;try{const content=format==='ket'?await editor.getKet():await editor.getRxn();const url=URL.createObjectURL(new Blob([content],{type:'text/plain'}));const link=document.createElement('a');link.href=url;link.download=`molecule.${format}`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{setError(format==='rxn'?'Draw a reaction arrow before exporting an RXN file.':'Could not save the file.')}}
  useEffect(()=>{
   if(mode!=='reaction'||!editor||!smirks.trim())return
@@ -78,7 +88,7 @@ export function MoleculePage(){
   },650)
   return()=>{cancelled=true;clearTimeout(debounce)}
  },[mode,smirks,editor])
- const filters=infoTab==='basic'?[['all','All'],['identity','Identity'],['physical','Physical'],['interactions','Interactions']]:[['all','All'],['rings','Rings'],['other','Other'],['groups','Groups'],['stereo','Stereo'],['scaffold','Scaffold']]
+ const filters=[['all','All'],['rings','Rings'],['other','Other'],['groups','Groups'],['stereo','Stereo'],['scaffold','Scaffold'],['numbers','Numbers']]
  const visible=(filter:string)=>infoFilter==='all'||infoFilter===filter
  return (
   <div className="page">
@@ -106,20 +116,14 @@ export function MoleculePage(){
        <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load</button><button onClick={() => void navigator.clipboard.writeText(smiles)} disabled={!smiles}>Copy</button></div>
        {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">PubChem Search ↗</a>}
       </section>
-      <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');setInfoFilter('all');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('all')}}>Structure</button></div><div className="info-filters" aria-label="Information filter">{filters.map(([key,label])=><button key={key} className={infoFilter===key?'active':''} onClick={()=>setInfoFilter(key)} aria-pressed={infoFilter===key}>{label}</button>)}</div>{properties ? <div className="property-list">
+      <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');setInfoFilter('all');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('all')}}>Structure</button></div>{infoTab==='structure' && <div className="info-filters" aria-label="Information filter">{filters.map(([key,label])=><button key={key} className={infoFilter===key?'active':''} onClick={()=>setInfoFilter(key)} aria-pressed={infoFilter===key}>{label}</button>)}</div>}{properties ? <div className={`property-list${infoTab==='basic'?' basic-info':''}`}>
        {infoTab==='basic' ? <>
-        {visible('identity') && <section className="info-section"><h3>Identity</h3>
         <Property label="Molecular formula" value={properties.formula} />
-        </section>}
-        {visible('physical') && <section className="info-section"><h3>Physical properties</h3>
         <Property label="Molecular weight" value={`${properties.molecular_weight.toFixed(2)} g/mol`} />
         <Property label="Exact mass" value={`${properties.exact_mass.toFixed(4)} Da`} />
         <Property label="LogP" value={properties.logp.toFixed(2)} />
         <Property label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} />
-        </section>}
-        {visible('interactions') && <section className="info-section"><h3>Interactions</h3>
         <Property label="H-bond donors / acceptors" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
-        </section>}
        </> : <>
         {visible('rings') && <section className="info-section"><h3>Ring types</h3>
         <Feature label="Aromatic rings" value={String(properties.aromatic_ring_count)} feature="aromatic_rings" selected={selectedFeature} onClick={showFeature} />
@@ -146,6 +150,7 @@ export function MoleculePage(){
         {visible('scaffold') && <section className="info-section"><h3>Core scaffold</h3>
         <Feature label="Murcko scaffold" value={properties.scaffold_smiles || 'None'} feature="core_scaffold" selected={selectedFeature} onClick={showFeature} />
         </section>}
+        {visible('numbers') && <section className="info-section"><h3>RDKit atom numbers</h3><button className="numbering-button" onClick={()=>void toggleNumbering()} disabled={!editor||numberingBusy}>{numberedSvg?'Hide numbered structure':'Show numbered structure'}</button>{numberedSvg && <div className="numbered-preview"><img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(numberedSvg)}`} alt="Molecule with RDKit atom numbers" /><p>Numbers follow RDKit atom order, not IUPAC locants.</p></div>}</section>}
        </>}
       </div> : <p className="muted">Molecule properties are unavailable.</p>}</section>
      </>}
