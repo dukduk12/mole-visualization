@@ -9,7 +9,10 @@
         "An electrophile is electron poor: a positive charge, or a partly positive atom created by a more electronegative neighbour. The carbon of a C=O group is electrophilic because oxygen pulls electron density away from it.",
         "Curved arrows in a mechanism always start at the electrons and point to where they go, so they start on the nucleophile and end on the electrophile. If you can label the two partners, you can usually predict the first step."
       ],
-      "examples": ["Hydroxide attacking an alkyl halide", "An amine attacking a carbonyl carbon"]
+      "examples": [
+        "Hydroxide attacking an alkyl halide",
+        "An amine attacking a carbonyl carbon"
+      ]
     },
     {
       "id": "acid_base_pka",
@@ -20,7 +23,10 @@
         "An acid-base step goes in the direction that forms the weaker acid, so a base can only remove a proton that is more acidic than the conjugate acid of that base.",
         "This governs many reactions indirectly. Imine formation needs mild acid: too little and the carbonyl is not activated, too much and the amine is protonated and stops being a nucleophile."
       ],
-      "examples": ["Why NaOH deprotonates a carboxylic acid but not an alkane", "Why imine formation works best near pH 4-5"]
+      "examples": [
+        "Why NaOH deprotonates a carboxylic acid but not an alkane",
+        "Why imine formation works best near pH 4-5"
+      ]
     },
     {
       "id": "leaving_group",
@@ -31,7 +37,10 @@
         "Hydroxide and alkoxide are poor leaving groups, which is why an alcohol has to be activated before it will substitute. Acid protonates the OH so it leaves as water instead; SOCl2 and PBr3 do the same job.",
         "Reactivity of the acid derivatives follows the same idea: acyl halide beats anhydride, which beats ester, which beats amide, because that is the order of leaving-group stability."
       ],
-      "examples": ["Why an alcohol needs SOCl2 before substitution", "Why amides hydrolyse far more slowly than esters"]
+      "examples": [
+        "Why an alcohol needs SOCl2 before substitution",
+        "Why amides hydrolyse far more slowly than esters"
+      ]
     },
     {
       "id": "carbocation_stability",
@@ -42,7 +51,10 @@
         "When a reaction can form two different cations, it goes through the more stable one. This is the real reason behind Markovnikov addition.",
         "Carbocations can also rearrange by shifting a hydrogen or a methyl group to reach a more stable arrangement. That is why Friedel-Crafts alkylation sometimes gives an unexpected skeleton."
       ],
-      "examples": ["Why HBr adds to propene to give 2-bromopropane", "Why Friedel-Crafts alkylation can rearrange"]
+      "examples": [
+        "Why HBr adds to propene to give 2-bromopropane",
+        "Why Friedel-Crafts alkylation can rearrange"
+      ]
     },
     {
       "id": "markovnikov",
@@ -53,7 +65,10 @@
         "The other group therefore ends up on the more substituted carbon. The rule is a shortcut for carbocation stability, not a separate principle.",
         "Hydroboration reverses the outcome. Boron and hydrogen add together in one step with no carbocation, and boron goes to the less hindered carbon, so the OH ends up on the less substituted carbon."
       ],
-      "examples": ["Propene plus water gives 2-propanol", "Propene plus hydroboration gives 1-propanol"]
+      "examples": [
+        "Propene plus water gives 2-propanol",
+        "Propene plus hydroboration gives 1-propanol"
+      ]
     },
     {
       "id": "substitution_vs_elimination",
@@ -64,7 +79,10 @@
         "SN1 and E1 both go through a carbocation, so they need a substrate that forms one easily, which means tertiary, plus a weak nucleophile and often heat.",
         "As a rough guide: primary with a good nucleophile gives SN2, tertiary with a strong bulky base gives E2, and tertiary with just solvent and heat gives a mixture of SN1 and E1. Heat always favours elimination because it makes more molecules."
       ],
-      "examples": ["Why a tertiary halide with KOtBu gives an alkene", "Why heating an alcohol in acid gives an alkene"]
+      "examples": [
+        "Why a tertiary halide with KOtBu gives an alkene",
+        "Why heating an alcohol in acid gives an alkene"
+      ]
     },
     {
       "id": "carbonyl_reactivity",
@@ -76,7 +94,10 @@
         "If the carbon does have a leaving group, as in an ester or acyl halide, the C=O re-forms and the leaving group goes. That is substitution rather than addition.",
         "Aldehydes are more reactive than ketones: they are less hindered and have only one alkyl group donating electron density."
       ],
-      "examples": ["NaBH4 adds to a ketone to give an alcohol", "An amine substitutes on an ester to give an amide"]
+      "examples": [
+        "NaBH4 adds to a ketone to give an alcohol",
+        "An amine substitutes on an ester to give an amide"
+      ]
     },
     {
       "id": "acyl_substitution",
@@ -87,7 +108,10 @@
         "Reactivity runs acyl halide, anhydride, ester, amide, from most to least reactive. This is the stability order of the leaving groups.",
         "You can always convert a more reactive derivative into a less reactive one, but not the reverse directly. To go from an acid to an amide, you first activate the acid with a coupling reagent or convert it to the acyl chloride."
       ],
-      "examples": ["Acyl chloride plus amine gives an amide", "Why you cannot make an acyl chloride from an amide directly"]
+      "examples": [
+        "Acyl chloride plus amine gives an amide",
+        "Why you cannot make an acyl chloride from an amide directly"
+      ]
     },
     {
       "id": "enol_enolate",
@@ -99,7 +123,10 @@
         "Under acid instead, a small amount of the neutral enol forms. The enol is also nucleophilic at the alpha carbon, which is why alpha halogenation works in both acid and base.",
         "Keto and enol are separate molecules in equilibrium, not resonance forms: atoms move, not just electrons."
       ],
-      "examples": ["Aldol addition joins two carbonyls", "Alpha halogenation puts bromine next to a ketone"]
+      "examples": [
+        "Aldol addition joins two carbonyls",
+        "Alpha halogenation puts bromine next to a ketone"
+      ]
     },
     {
       "id": "aromaticity_eas",
@@ -110,7 +137,10 @@
         "An electrophile attacking benzene gives a cation that breaks the ring's aromaticity. Losing a proton restores it, so the net result is substitution, not the addition an alkene would give.",
         "Groups already on the ring steer the next one. Electron donors such as OH and NH2 activate the ring and send the new group to the ortho and para positions. Electron withdrawers such as NO2 deactivate it and send the new group to meta."
       ],
-      "examples": ["Benzene plus HNO3 gives nitrobenzene, not an addition product", "Why nitration of phenol gives mostly ortho and para"]
+      "examples": [
+        "Benzene plus HNO3 gives nitrobenzene, not an addition product",
+        "Why nitration of phenol gives mostly ortho and para"
+      ]
     },
     {
       "id": "oxidation_state_carbon",
@@ -122,7 +152,10 @@
         "A primary alcohol can stop at the aldehyde with a mild reagent such as PCC, or go on to the acid with a strong one such as KMnO4. A secondary alcohol stops at the ketone because there is no third hydrogen to remove.",
         "This is why aldehydes oxidise in air but ketones do not: the aldehyde still has a hydrogen on the carbonyl carbon."
       ],
-      "examples": ["Ethanol to acetaldehyde to acetic acid", "Why a ketone resists further oxidation"]
+      "examples": [
+        "Ethanol to acetaldehyde to acetic acid",
+        "Why a ketone resists further oxidation"
+      ]
     },
     {
       "id": "stereochem_addition",
@@ -134,7 +167,10 @@
         "E2 elimination needs the proton and the leaving group anti-periplanar, roughly 180 degrees apart, because the orbitals must line up as the double bond forms.",
         "When a reaction goes through a flat carbocation, the nucleophile can attack from either face and you get both stereoisomers."
       ],
-      "examples": ["Bromine adds anti across an alkene", "Lindlar reduction gives the cis alkene"]
+      "examples": [
+        "Bromine adds anti across an alkene",
+        "Lindlar reduction gives the cis alkene"
+      ]
     },
     {
       "id": "pericyclic",
@@ -146,7 +182,10 @@
         "Because it happens in a single step, the geometry of the starting materials carries through into the product. A cis dienophile gives a cis product.",
         "An electron-poor dienophile reacts faster, so groups such as C=O or CN on the dienophile help."
       ],
-      "examples": ["Butadiene plus ethene gives cyclohexene", "Why an electron-poor dienophile reacts faster"]
+      "examples": [
+        "Butadiene plus ethene gives cyclohexene",
+        "Why an electron-poor dienophile reacts faster"
+      ]
     },
     {
       "id": "radicals",
@@ -158,7 +197,55 @@
         "That stability decides where halogenation happens. Bromine is selective and picks the most stable position; chlorine is far more reactive and less fussy.",
         "Oxidation by air often goes through radicals, which is why peroxide impurities and light matter in drug stability testing."
       ],
-      "examples": ["Allylic bromination with NBS", "Why autoxidation needs light or a peroxide to start"]
+      "examples": [
+        "Allylic bromination with NBS",
+        "Why autoxidation needs light or a peroxide to start"
+      ]
+    },
+    {
+      "id": "excited_states",
+      "title": "Light and excited states",
+      "summary": "A photon puts a molecule in an excited state that follows different rules from the ground state.",
+      "body": [
+        "Absorbing light promotes an electron to a higher orbital. The molecule now has a half-filled orbital low down and an electron high up, so it is both a better oxidant and a better reductant than before.",
+        "The first excited state is a singlet, with the electron spins still paired. Many molecules then cross over to a longer-lived triplet state, where the spins are parallel. Triplets behave much like a pair of radicals.",
+        "Because the orbital occupancies differ, light-driven pericyclic reactions close from the opposite face to heat-driven ones, and [2+2] cycloaddition works under light although heat cannot do it.",
+        "A sensitiser is a dye that absorbs the light and passes the energy on, which is how singlet oxygen is usually made."
+      ],
+      "examples": [
+        "[2+2] photocycloaddition needs light, not heat",
+        "Norrish cleavage of a ketone under UV"
+      ]
+    },
+    {
+      "id": "rearrangement_migration",
+      "title": "1,2-shifts and migration",
+      "summary": "A group can slide onto an adjacent electron-poor atom, carrying its bonding pair with it.",
+      "body": [
+        "When an atom next door is short of electrons, a neighbouring group can migrate to it with its bonding electrons. The group never leaves the molecule, it just changes which atom it is attached to.",
+        "The electron-poor site can be a carbocation, as in the pinacol rearrangement, or an electron-poor nitrogen or oxygen, as in the Beckmann, Hofmann, Curtius and Baeyer-Villiger reactions.",
+        "Groups that stabilise positive charge migrate more readily, so aryl and more substituted alkyl groups usually move in preference to methyl or hydrogen.",
+        "Migration happens on the same face and at the same time as the leaving group departs, so the migrating group keeps its own configuration."
+      ],
+      "examples": [
+        "Pinacol becomes pinacolone",
+        "Baeyer-Villiger inserts oxygen next to a ketone"
+      ]
+    },
+    {
+      "id": "catalytic_cycle",
+      "title": "Transition metal catalysis",
+      "summary": "Palladium couplings all run through the same three repeating steps.",
+      "body": [
+        "Oxidative addition: the metal inserts into the carbon-halide bond, taking both the aryl group and the halide onto itself.",
+        "Transmetalation: the partner delivers its carbon group to the metal, with boron in Suzuki, tin in Stille and zinc in Negishi.",
+        "Reductive elimination: the two carbon groups on the metal join and leave as the product, returning the metal to its starting state so it can go round again.",
+        "Because the metal is regenerated, only a small amount is needed. Bulky phosphine ligands speed up the last step and let difficult partners react."
+      ],
+      "examples": [
+        "Suzuki coupling joins two rings",
+        "Buchwald-Hartwig makes an aryl amine"
+      ]
     }
   ]
 }

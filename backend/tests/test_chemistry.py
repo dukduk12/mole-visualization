@@ -76,7 +76,7 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         library = payload['reactions']
-        self.assertGreaterEqual(len(library), 129)
+        self.assertGreaterEqual(len(library), 165)
         self.assertEqual(len({rule['id'] for rule in library}), len(library))
         self.assertEqual(len(payload['categories']), 6)
         concept_ids = {concept['id'] for concept in self.client.get('/api/reactions/concepts').json()}
