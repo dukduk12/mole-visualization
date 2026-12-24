@@ -1,4 +1,5 @@
 .reaction-center{margin-top:10px}.center-toggle{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650;color:#303840}
+.reaction-input-wrap{position:relative}.reaction-input-wrap textarea{padding-right:48px}.reaction-copy{position:absolute;right:8px;top:22px;width:30px;height:30px;display:grid;place-items:center;border:1px solid #d8e0e6;border-radius:7px;background:#fff;color:#586575;cursor:pointer}.reaction-copy:hover:not(:disabled){background:#e5f3f4;color:#126b75}.reaction-copy:disabled{opacity:.45;cursor:default}
 .change-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.change{border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 .change-broken{background:#fee4e2;color:#b42318}.change-formed{background:#dcfae6;color:#067647}.change-changed{background:#fef0c7;color:#93370d}
 .save-rule{display:flex;gap:6px;margin-top:12px}.save-rule input,.library-search{flex:1;min-width:0;border:1px solid #cad3dd;border-radius:9px;padding:8px 10px;font-size:13px;color:#303840}
