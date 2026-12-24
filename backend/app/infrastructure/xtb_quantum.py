@@ -1,6 +1,7 @@
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -79,9 +80,36 @@ class XtbQuantumCalculator:
                 raise RuntimeError('xTB could not calculate orbitals at the optimized geometry.')
             try:
                 with Path(directory, 'xtbout.json').open(encoding='utf-8') as result_file:
-                    return json.load(result_file)
+                    data = json.load(result_file)
             except (OSError, ValueError) as exc:
                 raise RuntimeError('xTB did not return readable orbital data.') from exc
+            try:
+                fukui = subprocess.run([binary, 'xtbopt.xyz', *options, '--vfukui'],
+                                       cwd=directory, env=environment, capture_output=True,
+                                       text=True, errors='replace', stdin=subprocess.DEVNULL,
+                                       timeout=30, check=False)
+            except subprocess.TimeoutExpired as exc:
+                raise RuntimeError('xTB Fukui calculation exceeded 30 seconds.') from exc
+            if fukui.returncode != 0:
+                raise RuntimeError('xTB could not calculate Fukui indices at the optimized geometry.')
+            data['fukui_indices'] = self._parse_fukui(fukui.stdout)
+            return data
+
+    @staticmethod
+    def _parse_fukui(output: str) -> list[dict]:
+        section = output.split('Fukui functions:', 1)
+        if len(section) != 2:
+            raise RuntimeError('xTB did not return Fukui indices.')
+        rows = []
+        for line in section[1].splitlines()[2:]:
+            match = re.fullmatch(r'\s*(\d+)([A-Z][a-z]?)\s+([-+\d.]+)\s+([-+\d.]+)\s+([-+\d.]+)\s*', line)
+            if not match:
+                break
+            rows.append({'atom': int(match[1]), 'element': match[2],
+                         'f_plus': float(match[3]), 'f_minus': float(match[4])})
+        if not rows:
+            raise RuntimeError('xTB did not return Fukui indices.')
+        return rows
 
     @staticmethod
     def _parse_output(data: dict, molecule: Chem.Mol, smiles: str,
@@ -104,10 +132,16 @@ class XtbQuantumCalculator:
             total_energy = float(data['total energy'])
             dipole = data['dipole / a.u.']
             charges = data['partial charges']
+            fukui = data['fukui_indices']
             if (not all(math.isfinite(value) for value in (homo, lumo, gap, total_energy))
                     or abs(lumo - homo - gap) > 0.05 or gap < 0
-                    or len(dipole) != 3 or len(charges) != molecule.GetNumAtoms()):
+                    or len(dipole) != 3 or len(charges) != molecule.GetNumAtoms()
+                    or len(fukui) != molecule.GetNumAtoms()):
                 raise ValueError('Inconsistent xTB result')
+            if any(row['atom'] != atom.GetIdx() + 1 or row['element'] != atom.GetSymbol()
+                   or not math.isfinite(row['f_plus']) or not math.isfinite(row['f_minus'])
+                   for row, atom in zip(fukui, molecule.GetAtoms())):
+                raise ValueError('Inconsistent Fukui atom mapping')
             dipole_debye = math.sqrt(sum(float(component) ** 2 for component in dipole)) * 2.541746
             atom_charges = [{'atom': atom.GetIdx() + 1, 'element': atom.GetSymbol(),
                              'charge': float(charges[atom.GetIdx()])}
@@ -129,4 +163,6 @@ class XtbQuantumCalculator:
             'total_energy_hartree': total_energy,
             'dipole_debye': dipole_debye,
             'atom_charges': atom_charges,
+            'fukui_indices': [row for row, atom in zip(fukui, molecule.GetAtoms())
+                              if atom.GetAtomicNum() > 1],
         }

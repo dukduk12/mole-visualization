@@ -26,6 +26,9 @@ class FakeXtb(XtbQuantumCalculator):
             'total energy': -5.0,
             'dipole / a.u.': [0.0, 1.0, 0.0],
             'partial charges': [0.0] * atom_count,
+            'fukui_indices': [{'atom': index + 1, 'element': line.split()[0],
+                               'f_plus': 0.1, 'f_minus': 0.2}
+                              for index, line in enumerate(xyz.splitlines()[2:])],
         }
 
 
@@ -44,6 +47,8 @@ class QuantumTests(unittest.TestCase):
         self.assertEqual((result['homo_ev'], result['lumo_ev'], result['gap_ev']), (-10.0, 1.0, 11.0))
         self.assertEqual(result['dipole_debye'], 2.541746)
         self.assertEqual(len(result['atom_charges']), 3)
+        self.assertEqual(len(result['fukui_indices']), 3)
+        self.assertEqual(result['fukui_indices'][0]['f_plus'], 0.1)
         with patch.object(service, 'quantum_calculator', FakeXtb()):
             water = self.client.post('/api/molecules/quantum', json={'smiles': 'O'}).json()
             ammonium = self.client.post('/api/molecules/quantum', json={'smiles': '[NH4+]'}).json()
@@ -83,6 +88,14 @@ class QuantumTests(unittest.TestCase):
             calculator._parse_output({'method': 'GFN2-xTB', 'number of unpaired electrons': 0},
                                      None, 'CCO', 0, 0)
 
+    def test_fukui_table_parser(self):
+        output = 'Fukui functions:\n     #        f(+)     f(-)     f(0)\n     1C       0.032   -0.018    0.007\n     2O       0.223    0.209    0.216\n---\n'
+        rows = XtbQuantumCalculator._parse_fukui(output)
+        self.assertEqual(rows, [
+            {'atom': 1, 'element': 'C', 'f_plus': 0.032, 'f_minus': -0.018},
+            {'atom': 2, 'element': 'O', 'f_plus': 0.223, 'f_minus': 0.209},
+        ])
+
     @unittest.skipUnless(shutil.which('xtb'), 'xTB is not installed outside Docker')
     def test_real_xtb_calculates_water(self):
         result = XtbQuantumCalculator().calculate('O', 0)
@@ -90,6 +103,8 @@ class QuantumTests(unittest.TestCase):
         self.assertLess(result['homo_ev'], result['lumo_ev'])
         self.assertAlmostEqual(result['lumo_ev'] - result['homo_ev'], result['gap_ev'], places=2)
         self.assertEqual(len(result['atom_charges']), 1)
+        self.assertEqual(len(result['fukui_indices']), 1)
+        self.assertEqual(result['fukui_indices'][0]['element'], 'O')
 
 
 if __name__ == '__main__':

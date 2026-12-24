@@ -45,6 +45,12 @@ export function QuantumPanel({ smiles, charge, profile, active }: { smiles: stri
         <div className="orbital-gap">Gap {result.gap_ev.toFixed(3)} eV</div>
         <div className="orbital-level homo"><span>{result.unpaired_electrons ? 'HOMO / SOMO' : 'HOMO'}</span><i /><strong>{result.homo_ev.toFixed(3)} eV</strong></div>
       </div>
+      <section className="fukui-section"><h3>Atomic Fukui indices</h3><p>f+ electron gain · f− electron loss</p>
+        <div className="fukui-table" role="table" aria-label="Atomic Fukui indices">
+          <div role="row" className="fukui-head"><span role="columnheader">Atom</span><span role="columnheader">f+</span><span role="columnheader">f−</span></div>
+          {result.fukui_indices.map(item => <div role="row" key={item.atom}><span role="cell">{item.atom} · {item.element}</span><strong role="cell">{item.f_plus.toFixed(3)}</strong><strong role="cell">{item.f_minus.toFixed(3)}</strong></div>)}
+        </div>
+      </section>
       <details className="quantum-extra"><summary>More results</summary>
         <div className="quantum-metrics"><div><span>Dipole moment</span><strong>{result.dipole_debye.toFixed(3)} D</strong></div><div><span>Total energy</span><strong>{result.total_energy_hartree.toFixed(6)} Eh</strong></div></div>
         <details className="quantum-charges"><summary>Atomic partial charges</summary><div>{result.atom_charges.map(item => <div key={item.atom}><span>{item.atom} · {item.element}</span><strong>{item.charge >= 0 ? '+' : ''}{item.charge.toFixed(3)}</strong></div>)}</div></details>
