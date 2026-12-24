@@ -19,6 +19,10 @@ const functionalGroups: {feature:FunctionalGroup;label:string}[] = [
  {feature:'fg_amide',label:'Amide'},
  {feature:'fg_carboxylic_acid',label:'Carboxylic acid'},
  {feature:'fg_ester',label:'Ester'},
+ {feature:'fg_carbamate',label:'Carbamate'},
+ {feature:'fg_carbonate',label:'Carbonate'},
+ {feature:'fg_anhydride',label:'Anhydride'},
+ {feature:'fg_acyl_halide',label:'Acyl halide'},
  {feature:'fg_nitrile',label:'Nitrile'},
  {feature:'fg_nitro',label:'Nitro'},
  {feature:'fg_halide',label:'Organic halide'},
@@ -30,7 +34,7 @@ const functionalGroups: {feature:FunctionalGroup;label:string}[] = [
  {feature:'fg_alkene',label:'Alkene'},
  {feature:'fg_alkyne',label:'Alkyne'},
 ]
-const carbonylSubtypes: FunctionalGroup[] = ['fg_carboxylic_acid','fg_ester','fg_amide','fg_aldehyde','fg_ketone']
+const carbonylSubtypes: FunctionalGroup[] = ['fg_carboxylic_acid','fg_ester','fg_amide','fg_carbamate','fg_carbonate','fg_anhydride','fg_acyl_halide','fg_aldehyde','fg_ketone']
 export function MoleculePage(){
  const [editor,setEditor]=useState<KetcherInstance|null>(null)
  const [smiles,setSmiles]=useState(starter),[input,setInput]=useState(starter)
@@ -166,7 +170,7 @@ export function MoleculePage(){
         ]} selected={selectedFeature} onClick={showFeature} />
         </section>}
         {visible('groups') && <section className="info-section"><div className="property-group-head"><h3>Functional groups</h3><button className="group-toggle" onClick={()=>setShowAllGroups(value=>!value)}>{showAllGroups?'Show detected':`Show all ${functionalGroups.length}`}</button></div>
-        {(showAllGroups||properties.functional_groups.fg_carbonyl>0) && <div className="group-family"><Feature label="Carbonyl family (total)" value={String(properties.functional_groups.fg_carbonyl)} feature="fg_carbonyl" selected={selectedFeature} onClick={showFeature} /><div className="group-children"><FeatureRows items={functionalGroups.filter(({feature})=>carbonylSubtypes.includes(feature)&&(showAllGroups||properties.functional_groups[feature]>0)).map(({feature,label})=>({feature,label,value:properties.functional_groups[feature]}))} selected={selectedFeature} onClick={showFeature} /></div><p className="group-note">Subtypes are included in the family total.</p></div>}
+        {(showAllGroups||properties.functional_groups.fg_carbonyl>0) && <div className="group-family"><Feature label="Carbonyl family (total)" value={String(properties.functional_groups.fg_carbonyl)} feature="fg_carbonyl" selected={selectedFeature} onClick={showFeature} /><div className="group-children"><FeatureRows items={functionalGroups.filter(({feature})=>carbonylSubtypes.includes(feature)&&(showAllGroups||properties.functional_groups[feature]>0)).map(({feature,label})=>({feature,label,value:properties.functional_groups[feature]}))} selected={selectedFeature} onClick={showFeature} /></div><p className="group-note">Subtypes are included in the family total.{properties.functional_groups.fg_anhydride>0?' An anhydride has two carbonyls.':''}</p></div>}
         <FeatureRows items={functionalGroups.filter(({feature})=>feature!=='fg_carbonyl'&&!carbonylSubtypes.includes(feature)&&(showAllGroups||properties.functional_groups[feature]>0)).map(({feature,label})=>({feature,label,value:properties.functional_groups[feature]}))} selected={selectedFeature} onClick={showFeature} />
         {!showAllGroups && functionalGroups.every(({feature})=>properties.functional_groups[feature]===0) && <p className="muted">None detected</p>}
         </section>}

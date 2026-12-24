@@ -80,7 +80,9 @@ class ChemistryApiTests(unittest.TestCase):
             'fg_hydroxyl': 'CCO', 'fg_phenol': 'Oc1ccccc1', 'fg_ether': 'COC',
             'fg_carbonyl': 'CC=O', 'fg_aldehyde': 'CC=O', 'fg_ketone': 'CC(=O)C',
             'fg_amine': 'CCN', 'fg_amide': 'CC(=O)N', 'fg_carboxylic_acid': 'CC(=O)O',
-            'fg_ester': 'CC(=O)OC', 'fg_nitrile': 'CC#N',
+            'fg_ester': 'CC(=O)OC', 'fg_carbamate': 'COC(=O)N',
+            'fg_carbonate': 'COC(=O)OC', 'fg_anhydride': 'CC(=O)OC(=O)C',
+            'fg_acyl_halide': 'CC(=O)Cl', 'fg_nitrile': 'CC#N',
             'fg_nitro': 'O=[N+]([O-])c1ccccc1', 'fg_halide': 'CCCl',
             'fg_thiol': 'CCS', 'fg_thioether': 'CSC',
             'fg_sulfonamide': 'CS(=O)(=O)N', 'fg_sulfone': 'CS(=O)(=O)C',
@@ -94,6 +96,39 @@ class ChemistryApiTests(unittest.TestCase):
                 result = self.client.post('/api/molecules/highlight',
                                           json={'molfile': molfile, 'feature': feature}).json()
                 self.assertTrue(result['atom_indices'])
+
+    def test_overlapping_group_patterns_are_classified_once(self):
+        samples = {
+            'COC(=O)N': {'fg_carbamate': 1, 'fg_ester': 0, 'fg_amide': 0, 'fg_carbonyl': 1},
+            'COC(=O)OC': {'fg_carbonate': 1, 'fg_ester': 0, 'fg_carbonyl': 1},
+            'CC(=O)OC(=O)C': {'fg_anhydride': 1, 'fg_ester': 0, 'fg_carbonyl': 2},
+            'CC(=O)Cl': {'fg_acyl_halide': 1, 'fg_halide': 0, 'fg_carbonyl': 1},
+            'NC(=O)N': {'fg_amide': 1, 'fg_carbonyl': 1, 'fg_amine': 0},
+            'NS(=O)(=O)N': {'fg_sulfonamide': 1, 'fg_amine': 0},
+            'NC(=O)O': {'fg_carboxylic_acid': 1, 'fg_amide': 0, 'fg_carbonyl': 1},
+            'NC(=O)Cl': {'fg_acyl_halide': 1, 'fg_amide': 0, 'fg_halide': 0},
+            'CC(=O)OC': {'fg_ester': 1, 'fg_carbamate': 0, 'fg_carbonate': 0},
+            'CC(=O)N': {'fg_amide': 1, 'fg_carbamate': 0},
+            'Oc1ccccc1': {'fg_phenol': 1, 'fg_hydroxyl': 0, 'fg_ether': 0},
+        }
+        for smiles, expected in samples.items():
+            with self.subTest(smiles=smiles):
+                groups = self.client.post('/api/molecules/properties', json={'smiles': smiles}).json()['functional_groups']
+                for feature, count in expected.items():
+                    self.assertEqual(groups[feature], count, feature)
+                molfile = Chem.MolToMolBlock(Chem.MolFromSmiles(smiles))
+                for feature, count in expected.items():
+                    highlighted = self.client.post('/api/molecules/highlight',
+                                                   json={'molfile': molfile, 'feature': feature}).json()
+                    self.assertEqual(bool(highlighted['atom_indices']), count > 0, feature)
+                if smiles == 'NC(=O)N':
+                    self.assertEqual(self.client.post('/api/molecules/highlight',
+                                     json={'molfile': molfile, 'feature': 'fg_amide'}).json()['atom_indices'],
+                                     [0, 1, 2, 3])
+                if smiles == 'NS(=O)(=O)N':
+                    self.assertEqual(self.client.post('/api/molecules/highlight',
+                                     json={'molfile': molfile, 'feature': 'fg_sulfonamide'}).json()['atom_indices'],
+                                     [0, 1, 2, 3, 4])
 
     def test_stereocenter_counts_and_highlight(self):
         assigned = 'N[C@@](C)(O)F'

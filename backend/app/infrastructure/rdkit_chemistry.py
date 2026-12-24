@@ -13,6 +13,10 @@ FUNCTIONAL_GROUPS = {
     'fg_amide': Chem.MolFromSmarts('[NX3][CX3](=[OX1])'),
     'fg_carboxylic_acid': Chem.MolFromSmarts('[CX3](=[OX1])[OX2H1]'),
     'fg_ester': Chem.MolFromSmarts('[CX3](=[OX1])[OX2][#6]'),
+    'fg_carbamate': Chem.MolFromSmarts('[NX3][CX3](=[OX1])[OX2][#6;!$(C=O)]'),
+    'fg_carbonate': Chem.MolFromSmarts('[OX2]([#6;!$(C=O)])[CX3](=[OX1])[OX2][#6;!$(C=O)]'),
+    'fg_anhydride': Chem.MolFromSmarts('[CX3](=[OX1])[OX2][CX3](=[OX1])'),
+    'fg_acyl_halide': Chem.MolFromSmarts('[CX3](=[OX1])[F,Cl,Br,I]'),
     'fg_nitrile': Chem.MolFromSmarts('[CX2]#[NX1]'),
     'fg_nitro': Chem.MolFromSmarts('[N+](=[OX1])[O-]'),
     'fg_halide': Chem.MolFromSmarts('[#6][F,Cl,Br,I]'),
@@ -25,12 +29,57 @@ FUNCTIONAL_GROUPS = {
     'fg_alkyne': Chem.MolFromSmarts('[CX2]#[CX2]'),
 }
 
+CARBONYL_SUBTYPES = (
+    'fg_anhydride', 'fg_carbamate', 'fg_carbonate', 'fg_acyl_halide',
+    'fg_carboxylic_acid', 'fg_ester', 'fg_amide', 'fg_aldehyde', 'fg_ketone',
+)
+
 
 class InvalidStructure(ValueError):
     pass
 
 
 class RdkitChemistry:
+    def _functional_group_matches(self, molecule):
+        matches = {name: molecule.GetSubstructMatches(pattern)
+                   for name, pattern in FUNCTIONAL_GROUPS.items()}
+
+        # A carbonyl can satisfy multiple SMARTS (for example, a carbamate
+        # matches both ester and amide). Assign each center to one subtype.
+        def centers(feature, match):
+            if feature == 'fg_anhydride':
+                return {match[0], match[3]}
+            if feature in ('fg_carbamate', 'fg_amide'):
+                return {match[1]}
+            if feature == 'fg_carbonate':
+                return {match[2]}
+            return {match[0]}
+
+        classified_centers = set()
+        for feature in CARBONYL_SUBTYPES:
+            selected = []
+            feature_centers = set()
+            for match in matches[feature]:
+                matched_centers = centers(feature, match)
+                if matched_centers.isdisjoint(classified_centers):
+                    selected.append(match)
+                    feature_centers.update(matched_centers)
+            matches[feature] = tuple(selected)
+            classified_centers.update(feature_centers)
+
+        acyl_halide_centers = {match[0] for match in matches['fg_acyl_halide']}
+        matches['fg_halide'] = tuple(match for match in matches['fg_halide']
+                                    if match[0] not in acyl_halide_centers)
+        return matches
+
+    def _functional_group_counts(self, matches):
+        counts = {name: len(group_matches) for name, group_matches in matches.items()}
+        # Urea and sulfamide can have two N attachments on one C=O or SO2.
+        # Count the functional center once, while highlighting both bonds.
+        counts['fg_amide'] = len({match[1] for match in matches['fg_amide']})
+        counts['fg_sulfonamide'] = len({match[0] for match in matches['fg_sulfonamide']})
+        return counts
+
     def _stereocenters(self, molecule):
         return Chem.FindMolChiralCenters(molecule, includeUnassigned=True, force=True)
 
@@ -69,8 +118,7 @@ class RdkitChemistry:
             'formal_charge': Chem.GetFormalCharge(molecule),
             'heteroatom_count': Descriptors.NumHeteroatoms(molecule),
             'fraction_csp3': rdMolDescriptors.CalcFractionCSP3(molecule),
-            'functional_groups': {name: len(molecule.GetSubstructMatches(pattern))
-                                  for name, pattern in FUNCTIONAL_GROUPS.items()},
+            'functional_groups': self._functional_group_counts(self._functional_group_matches(molecule)),
             'stereocenters': {
                 'r': sum(label == 'R' for _, label in stereocenters),
                 's': sum(label == 'S' for _, label in stereocenters),
@@ -107,7 +155,7 @@ class RdkitChemistry:
                          if label == labels[feature])
         elif feature in FUNCTIONAL_GROUPS:
             pattern = FUNCTIONAL_GROUPS[feature]
-            for match in molecule.GetSubstructMatches(pattern):
+            for match in self._functional_group_matches(molecule)[feature]:
                 atoms.update(match)
                 for pattern_bond in pattern.GetBonds():
                     bond = molecule.GetBondBetweenAtoms(match[pattern_bond.GetBeginAtomIdx()],
