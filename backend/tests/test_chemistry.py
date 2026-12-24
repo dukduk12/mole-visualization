@@ -127,7 +127,24 @@ class ChemistryApiTests(unittest.TestCase):
         for rule in self.client.get('/api/reactions/library').json()['reactions']:
             with self.subTest(rule=rule['id']):
                 self.assertTrue(rule['source_title'].strip())
-                self.assertTrue(rule['source_url'].startswith('https://en.wikipedia.org/wiki/'))
+                self.assertTrue(rule['source_url'].startswith('https://'))
+                if not rule['textbook']:
+                    self.assertNotIn('en.wikipedia.org', rule['source_url'])
+
+    def test_audited_reaction_counterexamples(self):
+        """Worked examples alone do not catch wrong scope or net products."""
+        self.assertEqual(self._apply('aldose_reduction', 'CC=O'), [])
+        self.assertEqual(self._apply('aldose_oxidation', 'CC=O'), [])
+        self.assertEqual(self._apply('aldose_reduction', 'OCC(O)C=O'), ['OCC(O)CO'])
+        self.assertEqual(self._apply('cannizzaro', 'O=Cc1ccccc1.O=Cc1ccccc1'),
+                         ['OCc1ccccc1.O=C([O-])c1ccccc1'])
+        self.assertEqual(self._apply('alkyne_ozonolysis', 'CCC#C'), [])
+        self.assertEqual(self._apply('terminal_alkyne_ozonolysis', 'CCC#C'), ['CCC(=O)O.O=C=O'])
+        self.assertEqual(self._apply('terminal_alkyne_ozonolysis', 'CC#CC'), [])
+        self.assertEqual(self._apply('terminal_alkyne_ozonolysis', 'C#C'), [])
+        self.assertNotEqual(self._apply('cope_rearrangement', 'C=CC(C)CC=C'), ['C=CC(C)CC=C'])
+        metathesis = self._apply('alkene_metathesis', 'C=CC.C=CCC')
+        self.assertEqual(metathesis, ['C=C.CC=CCC'])
 
     def test_rules_still_fire_on_their_own_group(self):
         must_fire = [

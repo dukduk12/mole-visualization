@@ -653,7 +653,7 @@
       "mechanism": [
         {
           "element": "make_bond",
-          "text": "Water or hydroxide attacks the carbamate carbonyl."
+          "text": "Hydroxide attacks the carbamate carbonyl in the base-hydrolysis path."
         },
         {
           "element": "break_bond",
@@ -1079,7 +1079,7 @@
       "mechanism_class": "concerted_addition"
     },
     "sharpless_epoxidation": {
-      "textbook": "",
+      "textbook": "11.8D",
       "from_group": "alcohol",
       "to_group": "epoxide",
       "mechanism": [
@@ -2751,7 +2751,7 @@
       "mechanism_class": "photochemical"
     },
     "photo_2_2_cycloaddition": {
-      "textbook": "20.4",
+      "textbook": "",
       "from_group": "alkene",
       "to_group": "cyclobutane",
       "mechanism": [
@@ -2767,7 +2767,7 @@
       "mechanism_class": "pericyclic"
     },
     "photo_electrocyclization": {
-      "textbook": "20.4",
+      "textbook": "",
       "from_group": "alkene",
       "to_group": "alkene",
       "mechanism": [
@@ -2783,7 +2783,7 @@
       "mechanism_class": "pericyclic"
     },
     "hwe_olefination": {
-      "textbook": "",
+      "textbook": "16.6",
       "from_group": "aldehyde_ketone",
       "to_group": "alkene",
       "mechanism": [
@@ -2899,7 +2899,7 @@
       "mechanism_class": "concerted_addition"
     },
     "ene_reaction": {
-      "textbook": "20.4",
+      "textbook": "",
       "from_group": "alkene",
       "to_group": "alkene",
       "mechanism": [
@@ -3635,7 +3635,7 @@
       "mechanism_class": "rearrangement"
     },
     "favorskii": {
-      "textbook": "",
+      "textbook": "Problem 16.51 (reaction only, not mechanism)",
       "from_group": "haloalkane",
       "to_group": "ester",
       "mechanism": [
@@ -3659,7 +3659,7 @@
       "mechanism_class": "enolate_chemistry"
     },
     "benzilic_acid_rearrangement": {
-      "textbook": "",
+      "textbook": "Problem 17.26 (reaction only, not mechanism)",
       "from_group": "aldehyde_ketone",
       "to_group": "carboxylic_acid",
       "mechanism": [
@@ -3721,6 +3721,22 @@
         }
       ],
       "mechanism_class": "pericyclic"
+    },
+    "terminal_alkyne_ozonolysis": {
+      "textbook": "",
+      "from_group": "alkyne",
+      "to_group": "carboxylic_acid",
+      "mechanism": [
+        {
+          "element": "pericyclic",
+          "text": "Ozone adds across the alkyne pi system."
+        },
+        {
+          "element": "break_bond",
+          "text": "Oxidative cleavage gives a carboxylic acid at the substituted carbon and CO2 at the terminal carbon."
+        }
+      ],
+      "mechanism_class": "concerted_addition"
     }
   },
   "classes": [

@@ -23,7 +23,7 @@
       "stress": "Aqueous",
       "topic": "Acid derivatives",
       "transformation": "Ester -> carboxylic acid + alcohol",
-      "conditions": "Aqueous acid or base; a common drug degradation route",
+      "conditions": "Aqueous acid, or aqueous base followed by acid workup",
       "description": "Water attacks the ester carbonyl and the C(acyl)-O bond breaks, so the acyl half keeps the oxygen it came with.",
       "smirks": "[CX3;$([CH1]),$(C[#6]):1](=[O:2])[OX2:3][CX4,c,$([CX3]=[#6]):4]>>[C:1](=[O:2])[OH].[OH:3][#6:4]",
       "example": "CC(=O)Oc1ccccc1C(=O)O",
@@ -31,9 +31,9 @@
         "acyl_substitution",
         "leaving_group"
       ],
-      "caveat": "",
-      "source_title": "Ester",
-      "source_url": "https://en.wikipedia.org/wiki/Ester#Hydrolysis"
+      "caveat": "In base before acid workup, the acid fragment is a carboxylate; this rule draws the neutral workup product.",
+      "source_title": "OpenStax: Chemistry of Esters",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/21-6-chemistry-of-esters"
     },
     {
       "id": "amide_hydrolysis",
@@ -42,7 +42,7 @@
       "stress": "Aqueous",
       "topic": "Acid derivatives",
       "transformation": "Amide -> carboxylic acid + amine",
-      "conditions": "Strong acid or base with heat; slower than ester hydrolysis",
+      "conditions": "Strong aqueous acid with heat, then neutralizing workup",
       "description": "The C(acyl)-N bond breaks and the carbonyl gains an OH. Amides resist hydrolysis because the nitrogen lone pair stabilises the carbonyl.",
       "smirks": "[CX3;$([CH1]),$(C[#6]):1](=[O:2])[NX3:3]>>[C:1](=[O:2])[OH].[N:3]",
       "example": "CC(=O)Nc1ccc(O)cc1",
@@ -50,9 +50,9 @@
         "acyl_substitution",
         "carbonyl_reactivity"
       ],
-      "caveat": "",
-      "source_title": "Amide",
-      "source_url": "https://en.wikipedia.org/wiki/Amide"
+      "caveat": "The mechanism shown is the acid pathway. Under base, carboxylate forms and a different mechanism applies; acid workup is needed for the neutral acid.",
+      "source_title": "OpenStax: Chemistry of Amides",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/21-7-chemistry-of-amides"
     },
     {
       "id": "nitrile_hydration",
@@ -61,7 +61,7 @@
       "stress": "Aqueous",
       "topic": "Acid derivatives",
       "transformation": "Nitrile -> primary amide",
-      "conditions": "Aqueous acid or base",
+      "conditions": "Aqueous base, then neutralizing workup; the cited mechanism is the base pathway",
       "description": "Water adds across the C-N triple bond to give an amide, which can hydrolyse further to the acid.",
       "smirks": "[C:1]#[N:2]>>[C:1](=O)[N:2]",
       "example": "CC#N",
@@ -172,16 +172,16 @@
       "stress": "Aqueous",
       "topic": "Acid derivatives",
       "transformation": "Carbamate -> amine + alcohol + CO2",
-      "conditions": "Aqueous acid or base",
+      "conditions": "Aqueous base, then workup",
       "description": "The carbamate breaks on both sides of the carbonyl, releasing carbon dioxide.",
       "smirks": "[NX3:1][C:2](=[O:3])[OX2:4][#6:5]>>[N:1].O=[C:2]=[O:3].[OH:4][#6:5]",
       "example": "CNC(=O)OC",
       "concepts": [
         "acyl_substitution"
       ],
-      "caveat": "",
-      "source_title": "Carbamate",
-      "source_url": "https://en.wikipedia.org/wiki/Carbamate"
+      "caveat": "This is a net base-hydrolysis/decarboxylation path. Acidic stability and competing pathways depend on the carbamate and conditions.",
+      "source_title": "Wiley: Carbamate hydrolysis",
+      "source_url": "https://catalogimages.wiley.com/images/db/pdf/9781118832936.excerpt.pdf#page=7"
     },
     {
       "id": "urea_hydrolysis",
@@ -194,13 +194,13 @@
       "description": "Water adds to the carbonyl and one amine leaves, giving a carbamic acid that loses CO2 and releases the second amine.",
       "smirks": "[NX3:1][CX3:2](=[O:3])[NX3:4]>>[N:1].O=[C:2]=[O:3].[N:4]",
       "example": "CNC(=O)NC",
-      "caveat": "",
+      "caveat": "Hydrolysis and decomposition depend on pH, temperature and substituents; NH3/amine and CO2/carbonate speciation is simplified to neutral products.",
       "concepts": [
         "acyl_substitution",
         "carbonyl_reactivity"
       ],
-      "source_title": "Urea",
-      "source_url": "https://en.wikipedia.org/wiki/Urea"
+      "source_title": "Springer: Urea hydrolysis",
+      "source_url": "https://link.springer.com/article/10.1007/s10800-016-0993-6"
     },
     {
       "id": "primary_alcohol_oxidation",
@@ -934,9 +934,9 @@
         "markovnikov",
         "stereochem_addition"
       ],
-      "caveat": "",
-      "source_title": "Hydroboration-oxidation reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Hydroboration%E2%80%93oxidation_reaction"
+      "caveat": "Syn addition and stereochemistry are not drawn.",
+      "source_title": "OpenStax: Hydroboration of Alkenes",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/8-5-hydration-of-alkenes-addition-of-h2o-by-hydroboration"
     },
     {
       "id": "alkene_halogenation",
@@ -1105,9 +1105,9 @@
       "concepts": [
         "carbonyl_reactivity"
       ],
-      "caveat": "",
-      "source_title": "Wittig reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Wittig_reaction"
+      "caveat": "E/Z alkene geometry is not predicted or drawn.",
+      "source_title": "OpenStax: Wittig Reaction",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/19-11-nucleophilic-addition-of-phosphorus-ylides-the-wittig-reaction"
     },
     {
       "id": "diels_alder",
@@ -1162,9 +1162,9 @@
         "nucleophile_electrophile",
         "leaving_group"
       ],
-      "caveat": "",
-      "source_title": "Epoxide",
-      "source_url": "https://en.wikipedia.org/wiki/Epoxide"
+      "caveat": "Unsymmetrical epoxides may give regioisomers. The generated outcomes are possible structures, not equally likely products; under typical neutral conditions attack is favored at the less hindered carbon.",
+      "source_title": "OpenStax: Reactions of Epoxides",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/18-5-reactions-of-epoxides-ring-opening"
     },
     {
       "id": "alcohol_dehydration",
@@ -1255,9 +1255,9 @@
       "concepts": [
         "acyl_substitution"
       ],
-      "caveat": "",
-      "source_title": "Peptide coupling reagent",
-      "source_url": "https://en.wikipedia.org/wiki/Peptide_coupling_reagent"
+      "caveat": "A coupling reagent must activate the acid; competing functional groups, racemization and byproducts are not modeled.",
+      "source_title": "Bachem: Coupling Reagents and Additives",
+      "source_url": "https://www.bachem.com/knowledge-center/efficient-peptide-synthesis-a-guide-to-coupling-reagents-additives/"
     },
     {
       "id": "acyl_halide_amine",
@@ -1600,17 +1600,17 @@
       "stress": "Aqueous",
       "topic": "Acid derivatives",
       "transformation": "Ester -> carboxylate + alcohol",
-      "conditions": "NaOH or KOH in water, then acidification to free the acid",
+      "conditions": "NaOH or KOH in water; product shown before acid workup",
       "description": "Hydroxide attacks the ester and the carboxylate formed is deprotonated, so unlike Fischer esterification this one cannot run backwards.",
       "smirks": "[CX3;$([CH1]),$(C[#6]):1](=[O:2])[OX2:3][CX4,c,$([CX3]=[#6]):4]>>[C:1](=[O:2])[O-].[OH:3][#6:4]",
       "example": "CCOC(C)=O",
-      "caveat": "",
+      "caveat": "Acidification would convert the carboxylate shown here to a neutral carboxylic acid.",
       "concepts": [
         "acyl_substitution",
         "leaving_group"
       ],
-      "source_title": "Saponification",
-      "source_url": "https://en.wikipedia.org/wiki/Saponification"
+      "source_title": "OpenStax: Chemistry of Esters",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/21-6-chemistry-of-esters"
     },
     {
       "id": "ester_aminolysis",
@@ -1645,8 +1645,8 @@
       "concepts": [
         "acyl_substitution"
       ],
-      "source_title": "Nitrile",
-      "source_url": "https://en.wikipedia.org/wiki/Nitrile"
+      "source_title": "Chemistry LibreTexts: Amide dehydration",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_%28OpenStax%29/20%3A_Carboxylic_Acids_and_Nitriles/20.07%3A_Chemistry_of_Nitriles"
     },
     {
       "id": "acid_to_anhydride",
@@ -1659,12 +1659,12 @@
       "description": "Two acids lose one water between them to give the anhydride bridge.",
       "smirks": "[C:1](=[O:2])[OX2H1:3].[C:4](=[O:5])[OX2H1]>>[C:1](=[O:2])[O:3][C:4]=[O:5]",
       "example": "CC(=O)O.CC(=O)O",
-      "caveat": "",
+      "caveat": "Direct dehydration is substrate- and condition-dependent; this graph is a net transformation, not a general high-yield preparation.",
       "concepts": [
         "acyl_substitution"
       ],
-      "source_title": "Organic acid anhydride",
-      "source_url": "https://en.wikipedia.org/wiki/Organic_acid_anhydride"
+      "source_title": "Chemistry LibreTexts: Acid Anhydride Synthesis",
+      "source_url": "https://chem.libretexts.org/Courses/Brevard_College/CHE_202%3A_Organic_Chemistry_II/02%3A_Carboxylic_Acids_and_Esters/2.09%3A_Acid_Anhydrides_for_Ester_Synthesis"
     },
     {
       "id": "hofmann_rearrangement",
@@ -1681,8 +1681,8 @@
       "concepts": [
         "acyl_substitution"
       ],
-      "source_title": "Hofmann rearrangement",
-      "source_url": "https://en.wikipedia.org/wiki/Hofmann_rearrangement"
+      "source_title": "OpenStax: Hofmann rearrangement",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/24-6-synthesis-of-amines"
     },
     {
       "id": "beckmann_rearrangement",
@@ -1699,8 +1699,8 @@
       "concepts": [
         "carbonyl_reactivity"
       ],
-      "source_title": "Beckmann rearrangement",
-      "source_url": "https://en.wikipedia.org/wiki/Beckmann_rearrangement"
+      "source_title": "Chemistry LibreTexts: Beckmann rearrangement",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Supplemental_Modules_%28Organic_Chemistry%29/Reactions/Named_Reactions/Beckmann_Rearrangement"
     },
     {
       "id": "pinacol_rearrangement",
@@ -1731,13 +1731,13 @@
       "description": "An oxygen is inserted between the carbonyl carbon and one of its neighbours.",
       "smirks": "[#6:1][C:2](=[O:3])[#6:4]>>[#6:1][C:2](=[O:3])O[#6:4]",
       "example": "CC(=O)C",
-      "caveat": "Migration order is not modelled; the more substituted group migrates in practice.",
+      "caveat": "Migratory aptitude depends on the migrating group and reaction context; the template does not rank possible regioisomers.",
       "concepts": [
         "carbonyl_reactivity",
         "oxidation_state_carbon"
       ],
-      "source_title": "Baeyer-Villiger oxidation",
-      "source_url": "https://en.wikipedia.org/wiki/Baeyer%E2%80%93Villiger_oxidation"
+      "source_title": "Organic Reactions: Baeyer-Villiger oxidation",
+      "source_url": "https://www.organicreactions.org/pubchapter/the-baeyer-villiger-oxidation-of-ketones-and-aldehydes/"
     },
     {
       "id": "haloform_reaction",
@@ -1766,15 +1766,15 @@
       "transformation": "2 aldehydes -> alcohol + carboxylate",
       "conditions": "Concentrated NaOH; needs an aldehyde with no alpha hydrogen",
       "description": "With no alpha hydrogen there is no enolate route, so one molecule reduces another: a disproportionation.",
-      "smirks": "[c:1][CX3H1:2]=[O:3].[c:4][CX3H1:5]=[O:6]>>[c:1][C:2][O:3].[c:4][C:5](=[O:6])O",
+      "smirks": "[c:1][CX3H1:2]=[O:3].[c:4][CX3H1:5]=[O:6]>>[c:1][C:2][O:3].[c:4][C:5](=[O:6])[O-]",
       "example": "O=Cc1ccccc1.O=Cc1ccccc1",
-      "caveat": "",
+      "caveat": "The carboxylate is shown under strong base; acid workup would give the neutral acid.",
       "concepts": [
         "carbonyl_reactivity",
         "oxidation_state_carbon"
       ],
-      "source_title": "Cannizzaro reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Cannizzaro_reaction"
+      "source_title": "Chemistry LibreTexts: Cannizzaro reaction",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Supplemental_Modules_%28Organic_Chemistry%29/Reactions/Organic_Reactions/Cannizzaro_Reaction"
     },
     {
       "id": "hemiacetal_formation",
@@ -1827,8 +1827,8 @@
       "concepts": [
         "carbonyl_reactivity"
       ],
-      "source_title": "Thioacetal",
-      "source_url": "https://en.wikipedia.org/wiki/Thioacetal"
+      "source_title": "Pearson: Thioacetal formation",
+      "source_url": "https://www.pearson.com/channels//organic-chemistry/learn/johnny/aldehydes-and-ketones-nucleophilic-addition/thioacetal"
     },
     {
       "id": "wolff_kishner",
@@ -1884,8 +1884,8 @@
         "enol_enolate",
         "carbonyl_reactivity"
       ],
-      "source_title": "Mannich reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Mannich_reaction"
+      "source_title": "Chemistry LibreTexts: Mannich reaction",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Supplemental_Modules_%28Organic_Chemistry%29/Reactions/Organic_Reactions/Mannich_Reaction"
     },
     {
       "id": "knoevenagel",
@@ -1902,8 +1902,8 @@
       "concepts": [
         "enol_enolate"
       ],
-      "source_title": "Knoevenagel condensation",
-      "source_url": "https://en.wikipedia.org/wiki/Knoevenagel_condensation"
+      "source_title": "Organic Reactions: Knoevenagel condensation",
+      "source_url": "https://www.organicreactions.org/pubchapter/the-knoevenagel-condensation/"
     },
     {
       "id": "acetylide_alkylation",
@@ -1972,7 +1972,7 @@
       "description": "The two double bonds are cut and the ends swapped. It won the 2005 Nobel Prize in Chemistry.",
       "smirks": "[C:1]=[C:2].[C:3]=[C:4]>>[C:1]=[C:3].[C:2]=[C:4]",
       "example": "CC=C.CCC=C",
-      "caveat": "Double-bond geometry is not shown, and the reaction is an equilibrium.",
+      "caveat": "Double-bond geometry, catalyst selectivity and equilibrium are not modeled. Substrate regeneration can be a valid equilibrium outcome, not a new product.",
       "concepts": [
         "pericyclic"
       ],
@@ -2007,8 +2007,8 @@
       "conditions": "Heat",
       "description": "The all-carbon counterpart of the Claisen rearrangement: another concerted [3,3] shift.",
       "smirks": "[C:1]=[C:2][C:3][C:4][C:5]=[C:6]>>[C:3]=[C:2][C:1][C:6][C:5]=[C:4]",
-      "example": "C=CCCC=C",
-      "caveat": "An equilibrium that favours the more substituted diene.",
+      "example": "C=CC(C)CC=C",
+      "caveat": "An equilibrium that favours the more substituted diene; the example is unsymmetrical so bond migration is visible.",
       "concepts": [
         "pericyclic"
       ],
@@ -2114,16 +2114,16 @@
       "stress": "Reagent",
       "topic": "C-C coupling",
       "transformation": "Organocuprate + alkyl halide -> alkane",
-      "conditions": "Lithium dialkylcuprate R2CuLi",
+      "conditions": "Lithium diorganocuprate R2CuLi; the input uses an R-Cu graph fragment as a simplified reagent",
       "description": "A softer carbon nucleophile than a Grignard, so it couples with halides instead of attacking carbonyls.",
       "smirks": "[CX4:1][Cl,Br,I].[#6:2][Cu]>>[C:1][#6:2]",
       "example": "CCBr.C[Cu]",
-      "caveat": "",
+      "caveat": "C[Cu] in the example does not represent the full R2CuLi reagent, so the template depicts only C-C bond formation and omits stoichiometry and byproducts.",
       "concepts": [
         "nucleophile_electrophile"
       ],
-      "source_title": "Gilman reagent",
-      "source_url": "https://en.wikipedia.org/wiki/Gilman_reagent"
+      "source_title": "OpenStax: Organometallic Coupling Reactions",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/10-7-organometallic-coupling-reactions"
     },
     {
       "id": "sonogashira",
@@ -2207,14 +2207,14 @@
       "transformation": "Aldose -> alditol",
       "conditions": "NaBH4 or catalytic hydrogenation",
       "description": "The open-chain aldehyde is reduced to an alcohol, giving a sugar alcohol such as sorbitol.",
-      "smirks": "[CX3;H1:1]=[O:2]>>[C:1][O:2]",
+      "smirks": "[CX3;H1;$([CX3H1](=O)[CX4H1]([OX2H1])[CX4]([OX2H1])):1]=[O:2]>>[C:1][O:2]",
       "example": "OCC(O)C(O)C(O)C(O)C=O",
-      "caveat": "",
+      "caveat": "Requires an open-chain aldose with two adjacent hydroxylated carbons; cyclic forms must be opened first. Stereochemistry is inherited but not predicted.",
       "concepts": [
         "oxidation_state_carbon"
       ],
-      "source_title": "Sugar alcohol",
-      "source_url": "https://en.wikipedia.org/wiki/Sugar_alcohol"
+      "source_title": "OpenStax: Reactions of Monosaccharides",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/25-6-reactions-of-monosaccharides"
     },
     {
       "id": "aldose_oxidation",
@@ -2225,14 +2225,14 @@
       "transformation": "Aldose -> aldonic acid",
       "conditions": "Br2 in water, or Tollens and Fehling tests",
       "description": "Only the aldehyde is oxidised. A sugar that gives a positive Tollens test is called a reducing sugar.",
-      "smirks": "[CX3;H1:1]=[O:2]>>[C:1](=[O:2])O",
+      "smirks": "[CX3;H1;$([CX3H1](=O)[CX4H1]([OX2H1])[CX4]([OX2H1])):1]=[O:2]>>[C:1](=[O:2])O",
       "example": "OCC(O)C(O)C(O)C(O)C=O",
-      "caveat": "",
+      "caveat": "Requires an open-chain aldose with two adjacent hydroxylated carbons; cyclic forms must be opened first.",
       "concepts": [
         "oxidation_state_carbon"
       ],
-      "source_title": "Aldonic acid",
-      "source_url": "https://en.wikipedia.org/wiki/Aldonic_acid"
+      "source_title": "OpenStax: Reactions of Monosaccharides",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/25-6-reactions-of-monosaccharides"
     },
     {
       "id": "polyester_formation",
@@ -2332,16 +2332,16 @@
       "stress": "Aqueous",
       "topic": "Acid derivatives",
       "transformation": "Nitrile -> carboxylic acid",
-      "conditions": "Hot aqueous acid or base",
+      "conditions": "Hot aqueous acid, or base followed by acid workup",
       "description": "Full hydrolysis past the amide. With a halide and cyanide first, this adds one carbon to a chain.",
       "smirks": "[#6:1][CX2:2]#[NX1:3]>>[#6:1][C:2](=O)O.[N:3]",
       "example": "CC#N",
-      "caveat": "",
+      "caveat": "Before acid workup, base hydrolysis gives a carboxylate; nitrogen protonation depends on pH.",
       "concepts": [
         "acyl_substitution"
       ],
-      "source_title": "Nitrile",
-      "source_url": "https://en.wikipedia.org/wiki/Nitrile"
+      "source_title": "OpenStax: Preparing Carboxylic Acids",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/20-5-preparing-carboxylic-acids"
     },
     {
       "id": "epoxide_grignard",
@@ -2354,31 +2354,49 @@
       "description": "The carbanion attacks the less hindered epoxide carbon, adding two carbons and an OH at once.",
       "smirks": "[C:1]1[C:2][O:3]1.[#6:4][Mg][Br,Cl,I]>>[#6:4][C:1][C:2][O:3]",
       "example": "C1CO1.C[Mg]Br",
-      "caveat": "",
+      "caveat": "Unsymmetrical epoxides may give regioisomers. Under typical Grignard conditions attack favors the less hindered carbon; this template does not rank outcomes.",
       "concepts": [
         "nucleophile_electrophile",
         "leaving_group"
       ],
-      "source_title": "Epoxide",
-      "source_url": "https://en.wikipedia.org/wiki/Epoxide"
+      "source_title": "OpenStax: Reactions of Epoxides",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/18-5-reactions-of-epoxides-ring-opening"
     },
     {
       "id": "alkyne_ozonolysis",
-      "name": "Alkyne oxidative cleavage",
+      "name": "Internal alkyne oxidative cleavage",
       "category": "Oxidation",
       "stress": "Oxidative",
       "topic": "Alkynes",
-      "transformation": "Alkyne -> 2 carboxylic acids",
+      "transformation": "Internal alkyne -> 2 carboxylic acids",
       "conditions": "O3 then water, or hot KMnO4",
-      "description": "The triple bond is cut right through and both carbons end at the acid level.",
-      "smirks": "[C:1]#[C:2]>>[C:1](=O)O.[C:2](=O)O",
+      "description": "Oxidative cleavage cuts an internal triple bond and converts both substituted alkyne carbons to carboxylic acids.",
+      "smirks": "[CX2;H0:1]#[CX2;H0:2]>>[C:1](=O)O.[C:2](=O)O",
       "example": "CC#CC",
-      "caveat": "",
+      "caveat": "Terminal alkynes instead produce a carboxylic acid and CO2; use the separate terminal rule.",
       "concepts": [
         "oxidation_state_carbon"
       ],
-      "source_title": "Ozonolysis",
-      "source_url": "https://en.wikipedia.org/wiki/Ozonolysis"
+      "source_title": "OpenStax: Internal alkyne oxidative cleavage",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/9-6-oxidative-cleavage-of-alkynes"
+    },
+    {
+      "id": "terminal_alkyne_ozonolysis",
+      "name": "Monosubstituted terminal alkyne oxidative cleavage",
+      "category": "Oxidation",
+      "stress": "Oxidative",
+      "topic": "Alkynes",
+      "transformation": "R-C#CH -> carboxylic acid + CO2",
+      "conditions": "O3 then water, or hot KMnO4",
+      "description": "The terminal alkyne carbon is oxidized to CO2 while the substituted carbon becomes a carboxylic acid.",
+      "smirks": "[CX2;H0:1]#[CX2;H1:2]>>[C:1](=O)O.[C:2](=O)=O",
+      "example": "CCC#C",
+      "caveat": "Requires a carbon-substituted terminal alkyne. Acetylene is excluded; this is a net oxidation schematic.",
+      "concepts": [
+        "oxidation_state_carbon"
+      ],
+      "source_title": "OpenStax: Terminal alkyne oxidative cleavage",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/9-6-oxidative-cleavage-of-alkynes"
     },
     {
       "id": "alkyne_dihalogenation",
@@ -2451,27 +2469,27 @@
         "carbonyl_reactivity",
         "enol_enolate"
       ],
-      "source_title": "Enol ether",
-      "source_url": "https://en.wikipedia.org/wiki/Enol_ether"
+      "source_title": "Chemistry LibreTexts: Enol ether hydrolysis",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Supplemental_Modules_%28Organic_Chemistry%29/Alkynes/Reactivity_of_Alkynes/Hydration_of_Alkynes_and_Tautomerism"
     },
     {
       "id": "norrish_type_i",
-      "name": "Norrish type I cleavage",
+      "name": "Norrish type I decarbonylation path",
       "category": "Addition & elimination",
       "stress": "Photolytic",
       "topic": "Photochemistry",
-      "transformation": "Ketone -> alkane + CO",
+      "transformation": "Ketone -> alkane + CO (one downstream path)",
       "conditions": "UV light",
       "description": "Light breaks the bond next to the carbonyl into two radicals; losing carbon monoxide then joins the remaining pieces.",
       "smirks": "[#6:1][CX3:2](=[O:3])[#6:4]>>[#6:1][#6:4].[C-:2]#[O+:3]",
       "example": "CC(=O)CC",
-      "caveat": "Radical recombination can give several products; only the decarbonylation path is drawn.",
+      "caveat": "Primary Norrish I photochemistry is alpha-cleavage to radicals. This draws only one downstream decarbonylation and recombination path; other products are possible.",
       "concepts": [
         "radicals",
         "excited_states"
       ],
-      "source_title": "Norrish reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Norrish_reaction"
+      "source_title": "IUPAC: Photodecarbonylation",
+      "source_url": "https://goldbook.iupac.org/terms/view/PT07453/plain"
     },
     {
       "id": "norrish_type_ii",
@@ -2489,8 +2507,8 @@
         "excited_states",
         "radicals"
       ],
-      "source_title": "Norrish reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Norrish_reaction"
+      "source_title": "Chemistry LibreTexts: Norrish type II cleavage",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Basic_Principles_of_Organic_Chemistry_%28Roberts_and_Caserio%29/28%3A_Photochemistry/28.03%3A_Organic_Photochemistry"
     },
     {
       "id": "paterno_buchi",
@@ -2508,8 +2526,8 @@
         "excited_states",
         "pericyclic"
       ],
-      "source_title": "Patern%C3%B2-B%C3%BCchi reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Patern%C3%B2%E2%80%93B%C3%BCchi_reaction"
+      "source_title": "Chemistry LibreTexts: Paterno-Buchi reaction",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Basic_Principles_of_Organic_Chemistry_%28Roberts_and_Caserio%29/28%3A_Photochemistry/28.03%3A_Organic_Photochemistry"
     },
     {
       "id": "photo_2_2_cycloaddition",
@@ -2522,13 +2540,13 @@
       "description": "Two alkenes join into a cyclobutane. Heat cannot do this: the orbital symmetry rules allow [2+2] only under light.",
       "smirks": "[C:1]=[C:2].[C:3]=[C:4]>>[C:1]1[C:2][C:3][C:4]1",
       "example": "CC=C.CC=C",
-      "caveat": "Stereochemistry is not modelled.",
+      "caveat": "Stereochemistry, substrate-dependent photoreactivity and competing pathways are not modeled.",
       "concepts": [
         "pericyclic",
         "excited_states"
       ],
-      "source_title": "Photochemical %5B2%2B2%5D cycloaddition",
-      "source_url": "https://en.wikipedia.org/wiki/Photochemical_%5B2%2B2%5D_cycloaddition"
+      "source_title": "ACS: Olefin [2+2] Photocycloadditions",
+      "source_url": "https://doi.org/10.1021/acs.chemrev.5b00723"
     },
     {
       "id": "photo_fries",
@@ -2541,13 +2559,13 @@
       "description": "The ester splits into radicals that recombine on the ring, moving the acyl group from oxygen to carbon.",
       "smirks": "[c:1]([OX2:2][CX3:3](=[O:4])[#6:5]):[cH1:6]>>[c:1]([OH:2]):[c:6][C:3](=[O:4])[#6:5]",
       "example": "CC(=O)Oc1ccccc1",
-      "caveat": "",
+      "caveat": "Only an ortho product is drawn; para acylation and other photochemical outcomes are possible.",
       "concepts": [
         "radicals",
         "excited_states"
       ],
-      "source_title": "Photo-Fries rearrangement",
-      "source_url": "https://en.wikipedia.org/wiki/Photo-Fries_rearrangement"
+      "source_title": "Merck: Photo-Fries rearrangement",
+      "source_url": "https://www.merckmillipore.com/QA/en/technical-documents/technical-article/chemistry-and-synthesis/organic-reaction-toolbox/fries-rearrangement"
     },
     {
       "id": "photopinacol_coupling",
@@ -2560,13 +2578,13 @@
       "description": "The excited ketone pulls off a hydrogen, and two of the resulting radicals pair up to give a 1,2-diol.",
       "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=[O:2].[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):3]=[O:4]>>[C:1]([O:2])[C:3][O:4]",
       "example": "CC(C)=O.CC(C)=O",
-      "caveat": "",
+      "caveat": "The cited experimental example concerns aromatic ketones. This generic ketone pattern does not establish scope or stereoselectivity for other substrates.",
       "concepts": [
         "radicals",
         "excited_states"
       ],
-      "source_title": "Pinacol coupling reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Pinacol_coupling_reaction"
+      "source_title": "Chemistry LibreTexts: Organic Photochemistry",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Basic_Principles_of_Organic_Chemistry_%28Roberts_and_Caserio%29/28%3A_Photochemistry/28.03%3A_Organic_Photochemistry"
     },
     {
       "id": "singlet_oxygen_ene",
@@ -2584,8 +2602,8 @@
         "excited_states",
         "radicals"
       ],
-      "source_title": "Schenck ene reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Schenck_ene_reaction"
+      "source_title": "Chemistry LibreTexts: Schenck ene reaction",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Basic_Principles_of_Organic_Chemistry_%28Roberts_and_Caserio%29/28%3A_Photochemistry/28.03%3A_Organic_Photochemistry"
     },
     {
       "id": "singlet_oxygen_endoperoxide",
@@ -2603,8 +2621,8 @@
         "pericyclic",
         "excited_states"
       ],
-      "source_title": "Singlet oxygen",
-      "source_url": "https://en.wikipedia.org/wiki/Singlet_oxygen"
+      "source_title": "Chemistry LibreTexts: Singlet oxygen cycloaddition",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Basic_Principles_of_Organic_Chemistry_%28Roberts_and_Caserio%29/28%3A_Photochemistry/28.03%3A_Organic_Photochemistry"
     },
     {
       "id": "photochlorination",
@@ -2641,8 +2659,8 @@
         "pericyclic",
         "excited_states"
       ],
-      "source_title": "Electrocyclic reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Electrocyclic_reaction"
+      "source_title": "OpenStax: Photochemical Electrocyclic Reactions",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_%28OpenStax%29/30%3A_Orbitals_and_Organic_Chemistry_-_Pericyclic_Reactions/30.04%3A_Photochemical_Electrocyclic_Reactions"
     },
     {
       "id": "mitsunobu",
@@ -2660,8 +2678,8 @@
         "leaving_group",
         "nucleophile_electrophile"
       ],
-      "source_title": "Mitsunobu reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Mitsunobu_reaction"
+      "source_title": "Organic Reactions: Mitsunobu reaction",
+      "source_url": "https://www.organicreactions.org/pubchapter/the-mitsunobu-reaction/"
     },
     {
       "id": "appel_reaction",
@@ -2678,8 +2696,8 @@
       "concepts": [
         "leaving_group"
       ],
-      "source_title": "Appel reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Appel_reaction"
+      "source_title": "Wiley: Appel reaction",
+      "source_url": "https://onlinelibrary.wiley.com/doi/10.1002/9780470638859.conrr022"
     },
     {
       "id": "hwe_olefination",
@@ -2714,8 +2732,8 @@
       "concepts": [
         "carbonyl_reactivity"
       ],
-      "source_title": "Peterson olefination",
-      "source_url": "https://en.wikipedia.org/wiki/Peterson_olefination"
+      "source_title": "Organic Reactions: Peterson olefination",
+      "source_url": "https://www.organicreactions.org/pubchapter/the-peterson-olefination-reaction/"
     },
     {
       "id": "corey_chaykovsky",
@@ -2733,8 +2751,8 @@
         "carbonyl_reactivity",
         "nucleophile_electrophile"
       ],
-      "source_title": "Johnson-Corey-Chaykovsky reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Johnson%E2%80%93Corey%E2%80%93Chaykovsky_reaction"
+      "source_title": "Wiley: Corey-Chaykovsky Epoxidation",
+      "source_url": "https://onlinelibrary.wiley.com/doi/10.1002/9780470638859.conrr156"
     },
     {
       "id": "wolff_rearrangement",
@@ -2752,8 +2770,8 @@
         "rearrangement_migration",
         "excited_states"
       ],
-      "source_title": "Wolff rearrangement",
-      "source_url": "https://en.wikipedia.org/wiki/Wolff_rearrangement"
+      "source_title": "Chemistry LibreTexts: Wolff rearrangement",
+      "source_url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book%3A_Structure_and_Reactivity_in_Organic_Biological_and_Inorganic_Chemistry_%28Schaller%29/V%3A__Reactivity_in_Organic_Biological_and_Inorganic_Chemistry_3/11%3A_Electrophilic_Rearrangement/11.05%3A_Wolff_Rearrangement"
     },
     {
       "id": "arndt_eistert",
@@ -2771,8 +2789,8 @@
         "rearrangement_migration",
         "acyl_substitution"
       ],
-      "source_title": "Arndt-Eistert reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Arndt%E2%80%93Eistert_reaction"
+      "source_title": "Organic Reactions: Arndt-Eistert homologation",
+      "source_url": "https://www.organicreactions.org/pubchapter/the-arndt-eistert-reaction/"
     },
     {
       "id": "curtius_rearrangement",
@@ -2789,8 +2807,8 @@
       "concepts": [
         "rearrangement_migration"
       ],
-      "source_title": "Curtius rearrangement",
-      "source_url": "https://en.wikipedia.org/wiki/Curtius_rearrangement"
+      "source_title": "OpenStax: Curtius rearrangement",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/24-6-synthesis-of-amines"
     },
     {
       "id": "schmidt_reaction",
@@ -2807,8 +2825,8 @@
       "concepts": [
         "rearrangement_migration"
       ],
-      "source_title": "Schmidt reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Schmidt_reaction"
+      "source_title": "Chemistry LibreTexts: Schmidt reaction",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Supplemental_Modules_%28Organic_Chemistry%29/Reactions/Organic_Reactions/Schmidt_Reaction"
     },
     {
       "id": "favorskii",
@@ -2826,8 +2844,8 @@
         "enol_enolate",
         "rearrangement_migration"
       ],
-      "source_title": "Favorskii rearrangement",
-      "source_url": "https://en.wikipedia.org/wiki/Favorskii_rearrangement"
+      "source_title": "Organic Reactions: Favorskii rearrangement",
+      "source_url": "https://www.organicreactions.org/pubchapter/the-favorskii-rearrangement-of-haloketones/"
     },
     {
       "id": "benzilic_acid_rearrangement",
@@ -2845,8 +2863,8 @@
         "rearrangement_migration",
         "carbonyl_reactivity"
       ],
-      "source_title": "Benzilic acid rearrangement",
-      "source_url": "https://en.wikipedia.org/wiki/Benzilic_acid_rearrangement"
+      "source_title": "Chemistry LibreTexts: Benzilic acid rearrangement",
+      "source_url": "https://chem.libretexts.org/Ancillary_Materials/Reference/Organic_Chemistry_Glossary/Benzilic_Acid_Rearrangement"
     },
     {
       "id": "nazarov_cyclization",
@@ -2864,8 +2882,8 @@
         "pericyclic",
         "carbocation_stability"
       ],
-      "source_title": "Nazarov cyclization reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Nazarov_cyclization_reaction"
+      "source_title": "Organic Reactions: Nazarov cyclisation",
+      "source_url": "https://www.organicreactions.org/pubchapter/the-nazarov-cyclization/"
     },
     {
       "id": "ritter_reaction",
@@ -2883,8 +2901,8 @@
         "carbocation_stability",
         "markovnikov"
       ],
-      "source_title": "Ritter reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Ritter_reaction"
+      "source_title": "Chemistry LibreTexts: Ritter reaction",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Supplemental_Modules_%28Organic_Chemistry%29/Amides/Synthesis_of_Amides/Making_Amides_from_Nitriles"
     },
     {
       "id": "baylis_hillman",
@@ -2902,8 +2920,8 @@
         "enol_enolate",
         "carbonyl_reactivity"
       ],
-      "source_title": "Morita-Baylis-Hillman reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Morita%E2%80%93Baylis%E2%80%93Hillman_reaction"
+      "source_title": "ACS: Morita-Baylis-Hillman",
+      "source_url": "https://pubs.acs.org/doi/abs/10.1021/acscatal.2c06420"
     },
     {
       "id": "stille_coupling",
@@ -2959,8 +2977,8 @@
         "catalytic_cycle",
         "nucleophile_electrophile"
       ],
-      "source_title": "Buchwald-Hartwig amination",
-      "source_url": "https://en.wikipedia.org/wiki/Buchwald%E2%80%93Hartwig_amination"
+      "source_title": "Organic Reactions: Buchwald-Hartwig amination",
+      "source_url": "https://www.organicreactions.org/pubchapter/palladium-catalyzed-amination-of-aryl-halides/"
     },
     {
       "id": "sharpless_epoxidation",
@@ -2978,8 +2996,8 @@
         "stereochem_addition",
         "catalytic_cycle"
       ],
-      "source_title": "Sharpless epoxidation",
-      "source_url": "https://en.wikipedia.org/wiki/Sharpless_epoxidation"
+      "source_title": "OpenStax: Sharpless epoxidation",
+      "source_url": "https://openstax.org/books/organic-chemistry/pages/19-chemistry-matters-enantioselective-synthesis"
     },
     {
       "id": "sharpless_dihydroxylation",
@@ -2997,8 +3015,8 @@
         "stereochem_addition",
         "catalytic_cycle"
       ],
-      "source_title": "Sharpless asymmetric dihydroxylation",
-      "source_url": "https://en.wikipedia.org/wiki/Sharpless_asymmetric_dihydroxylation"
+      "source_title": "Wiley: Sharpless dihydroxylation",
+      "source_url": "https://onlinelibrary.wiley.com/doi/10.1002/9780470638859.conrr582"
     },
     {
       "id": "carbene_cyclopropanation",
@@ -3030,12 +3048,12 @@
       "description": "An allylic hydrogen transfers while a new carbon-carbon bond forms and the double bond shifts, all in one step.",
       "smirks": "[C;!H0:1][C:2]=[C:3].[C:4]=[C:5]>>[C:1]=[C:2][C:3][C:4][C:5]",
       "example": "CC(C)=C.C=C",
-      "caveat": "",
+      "caveat": "The hydrogen transfer and bond rearrangement are net graph changes; stereochemistry and enophile reactivity are not predicted.",
       "concepts": [
         "pericyclic"
       ],
-      "source_title": "Ene reaction",
-      "source_url": "https://en.wikipedia.org/wiki/Ene_reaction"
+      "source_title": "ETH Zurich: Alder-Ene Reaction",
+      "source_url": "https://ethz.ch/content/dam/ethz/special-interest/chab/organic-chemistry/bode-group-dam/documents/open-source-lecture-notes/OCII/lecture-notes/OCII_FS2019_l06-pericyclic_cc.pdf#page=8"
     },
     {
       "id": "mcmurry_coupling",
@@ -3053,8 +3071,8 @@
         "carbonyl_reactivity",
         "oxidation_state_carbon"
       ],
-      "source_title": "McMurry reaction",
-      "source_url": "https://en.wikipedia.org/wiki/McMurry_reaction"
+      "source_title": "Chemistry LibreTexts: McMurry coupling",
+      "source_url": "https://chem.libretexts.org/Courses/Smith_College/CHM_321%3A_Organic_Synthesis_%28Shea%29/04%3A_Radical_Reactions"
     },
     {
       "id": "birch_reduction",
@@ -3072,8 +3090,8 @@
         "aromaticity_eas",
         "radicals"
       ],
-      "source_title": "Birch reduction",
-      "source_url": "https://en.wikipedia.org/wiki/Birch_reduction"
+      "source_title": "Chemistry LibreTexts: Birch reduction",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Supplemental_Modules_%28Organic_Chemistry%29/Reactions/Named_Reactions/Birch_Reduction"
     },
     {
       "id": "wacker_oxidation",
@@ -3091,8 +3109,8 @@
         "markovnikov",
         "catalytic_cycle"
       ],
-      "source_title": "Wacker process",
-      "source_url": "https://en.wikipedia.org/wiki/Wacker_process"
+      "source_title": "Chemistry LibreTexts: Wacker oxidation",
+      "source_url": "https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Inorganic_Chemistry_%28LibreTexts%29/14%3A_Organometallic_Reactions_and_Catalysis/14.03%3A_Organometallic_Catalysts/14.3.04%3A_Wacker_%28Smidt%29_Process"
     },
     {
       "id": "hydroformylation",
@@ -3109,8 +3127,8 @@
       "concepts": [
         "catalytic_cycle"
       ],
-      "source_title": "Hydroformylation",
-      "source_url": "https://en.wikipedia.org/wiki/Hydroformylation"
+      "source_title": "Organic Reactions: Hydroformylation",
+      "source_url": "https://www.organicreactions.org/pubchapter/the-hydroformylation-reaction/"
     },
     {
       "id": "oxy_cope",
@@ -3128,8 +3146,8 @@
         "pericyclic",
         "enol_enolate"
       ],
-      "source_title": "Oxy-Cope rearrangement",
-      "source_url": "https://en.wikipedia.org/wiki/Oxy-Cope_rearrangement"
+      "source_title": "Organic Reactions: Oxy-Cope rearrangement",
+      "source_url": "https://www.organicreactions.org/pubchapter/anion-assisted-sigmatropic-rearrangements/"
     }
   ]
 }

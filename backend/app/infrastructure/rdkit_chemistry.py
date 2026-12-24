@@ -470,16 +470,20 @@ class RdkitChemistry:
         center_maps = {template_maps[index] for index in center['reactant_atoms'] if template_maps[index]}
 
         outcomes, seen = [], set()
+        reactant_components = tuple(sorted(Chem.MolToSmiles(molecule) for molecule in molecules))
         for products in reaction.RunReactants(tuple(molecules), 100):
             try:
                 for product in products:
                     Chem.SanitizeMol(product)
             except Exception:
                 continue
-            key = '.'.join(Chem.MolToSmiles(product) for product in products)
-            if key in seen:
+            components = tuple(sorted(Chem.MolToSmiles(product) for product in products))
+            # A self-exchange can regenerate the input (notably in alkene
+            # metathesis). Product order is not a distinct chemical outcome.
+            if components == reactant_components or components in seen:
                 continue
-            seen.add(key)
+            seen.add(components)
+            key = '.'.join(Chem.MolToSmiles(product) for product in products)
             outcomes.append(self._draw_outcome(molecules, products, center_maps, key))
             if len(outcomes) == limit:
                 break
