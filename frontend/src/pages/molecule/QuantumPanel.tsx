@@ -43,12 +43,12 @@ export function QuantumPanel({ smiles, charge, profile, active }: { smiles: stri
     {error && <p className="quantum-error" role="alert">{error}</p>}
     {result && <div className="quantum-result">
       <div className="quantum-result-head" title="Semiempirical gas-phase calculation on an optimized 3D structure"><strong>{result.method}</strong><span>xTB {result.xtb_version}</span></div>
-      <div className="orbital-diagram" aria-label="HOMO and LUMO energy levels">
+      <div className="orbital-diagram" aria-label="HOMO and LUMO energy levels" title="Calculated orbital gap; not a measured optical gap">
         <div className="orbital-level lumo"><span>LUMO</span><i /><strong>{result.lumo_ev.toFixed(3)} eV</strong></div>
         <div className="orbital-gap">Gap {result.gap_ev.toFixed(3)} eV</div>
         <div className="orbital-level homo"><span>{result.unpaired_electrons ? 'HOMO / SOMO' : 'HOMO'}</span><i /><strong>{result.homo_ev.toFixed(3)} eV</strong></div>
       </div>
-      <section className="fukui-section"><h3>Where electrons change</h3><p>Fukui index · larger values mark stronger response within this calculation</p>
+      <section className="fukui-section"><h3>Atomic Fukui indices</h3>
         <div className="fukui-highlights">
           {topGain && topGain.f_plus > 0 && <div><span>Electron gain · f+</span><strong>{topGain.element}{topGain.atom}</strong></div>}
           {topLoss && topLoss.f_minus > 0 && <div><span>Electron loss · f−</span><strong>{topLoss.element}{topLoss.atom}</strong></div>}
@@ -62,7 +62,6 @@ export function QuantumPanel({ smiles, charge, profile, active }: { smiles: stri
         <div className="quantum-metrics"><div><span>Dipole moment</span><strong>{result.dipole_debye.toFixed(3)} D</strong></div><div><span>Total energy</span><strong>{result.total_energy_hartree.toFixed(6)} Eh</strong></div></div>
         <details className="quantum-charges"><summary>Atomic partial charges</summary><div>{result.atom_charges.map(item => <div key={item.atom}><span>{item.atom} · {item.element}</span><strong>{item.charge >= 0 ? '+' : ''}{item.charge.toFixed(3)}</strong></div>)}</div></details>
       </details>
-      <p className="quantum-note">Model orbital gap · not an optical gap</p>
     </div>}
   </div>
 }
