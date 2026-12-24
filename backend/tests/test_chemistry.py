@@ -1,7 +1,7 @@
 import unittest
 from fastapi.testclient import TestClient
 from rdkit import Chem
-from rdkit.Chem import rdChemReactions
+from rdkit.Chem import AllChem, rdChemReactions
 from app.main import app
 
 
@@ -78,12 +78,14 @@ class ChemistryApiTests(unittest.TestCase):
     def test_curated_functional_groups_have_matches(self):
         samples = {
             'fg_hydroxyl': 'CCO', 'fg_phenol': 'Oc1ccccc1', 'fg_ether': 'COC',
-            'fg_carbonyl': 'CC=O', 'fg_aldehyde': 'CC=O', 'fg_ketone': 'CC(=O)C',
+            'fg_carbonyl': 'CC=O', 'fg_aldehyde': 'C=O', 'fg_ketone': 'CC(=O)C',
             'fg_amine': 'CCN', 'fg_amide': 'CC(=O)N',
-            'fg_carbonyl_nitrogen': 'COC(=O)N', 'fg_carboxylic_acid': 'CC(=O)O',
+            'fg_carbonyl_nitrogen': 'COC(=O)N', 'fg_carbamic_acid': 'NC(=O)O',
+            'fg_carboxylic_acid': 'CC(=O)O', 'fg_carboxylate': 'CC(=O)[O-]',
             'fg_ester': 'CC(=O)OC', 'fg_carbamate': 'COC(=O)N',
             'fg_carbonate': 'COC(=O)OC', 'fg_anhydride': 'CC(=O)OC(=O)C',
-            'fg_acyl_halide': 'CC(=O)Cl', 'fg_nitrile': 'CC#N',
+            'fg_acyl_halide': 'CC(=O)Cl', 'fg_thioester': 'CC(=O)SC',
+            'fg_other_carbonyl': 'CC(=O)P(C)C', 'fg_nitrile': 'CC#N',
             'fg_nitro': 'O=[N+]([O-])c1ccccc1', 'fg_halide': 'CCCl',
             'fg_thiol': 'CCS', 'fg_thioether': 'CSC',
             'fg_sulfonamide': 'CS(=O)(=O)N', 'fg_sulfone': 'CS(=O)(=O)C',
@@ -103,14 +105,32 @@ class ChemistryApiTests(unittest.TestCase):
             'COC(=O)N': {'fg_carbamate': 1, 'fg_ester': 0, 'fg_amide': 0,
                          'fg_carbonyl_nitrogen': 1, 'fg_carbonyl': 1},
             'COC(=O)OC': {'fg_carbonate': 1, 'fg_ester': 0, 'fg_carbonyl': 1},
+            'COC(=O)O': {'fg_carbonate': 1, 'fg_ester': 0,
+                          'fg_carboxylic_acid': 0, 'fg_carbonyl': 1},
+            'COC(=O)[O-]': {'fg_carbonate': 1, 'fg_ester': 0,
+                            'fg_carboxylate': 0, 'fg_carbonyl': 1},
             'CC(=O)OC(=O)C': {'fg_anhydride': 1, 'fg_ester': 0, 'fg_carbonyl': 2},
             'CC(=O)Cl': {'fg_acyl_halide': 1, 'fg_halide': 0, 'fg_carbonyl': 1},
+            'ClC(Cl)=O': {'fg_acyl_halide': 1, 'fg_halide': 0, 'fg_carbonyl': 1},
             'NC(=O)N': {'fg_amide': 1, 'fg_carbonyl_nitrogen': 1,
                         'fg_carbonyl': 1, 'fg_amine': 0},
             'NS(=O)(=O)N': {'fg_sulfonamide': 1, 'fg_amine': 0},
-            'NC(=O)O': {'fg_carboxylic_acid': 1, 'fg_amide': 0,
-                        'fg_carbonyl_nitrogen': 0, 'fg_carbonyl': 1},
+            'NC(=O)O': {'fg_carbamic_acid': 1, 'fg_carboxylic_acid': 0,
+                        'fg_amide': 0, 'fg_carbonyl_nitrogen': 1, 'fg_carbonyl': 1},
             'NC(=O)Cl': {'fg_acyl_halide': 1, 'fg_amide': 0, 'fg_halide': 0},
+            'CC(=O)[O-]': {'fg_carboxylate': 1, 'fg_carboxylic_acid': 0,
+                           'fg_other_carbonyl': 0, 'fg_carbonyl': 1},
+            'CC(=O)SC': {'fg_thioester': 1, 'fg_thioether': 0,
+                          'fg_other_carbonyl': 0, 'fg_carbonyl': 1},
+            'C=O': {'fg_aldehyde': 1, 'fg_other_carbonyl': 0, 'fg_carbonyl': 1},
+            'NC=O': {'fg_aldehyde': 0, 'fg_amide': 1, 'fg_carbonyl': 1},
+            'COP(=O)([O-])[O-]': {'fg_phosphate': 1},
+            'NP(=O)(OC)OC': {'fg_amine': 0},
+            'NC(=N)N': {'fg_amine': 0},
+            'NC(=S)C': {'fg_amine': 0},
+            'Cn1c(=O)c2c(ncn2C)n(C)c1=O': {'fg_carbonyl': 2, 'fg_amide': 2,
+                                            'fg_other_carbonyl': 0},
+            'O=c1cc[nH]c(=O)[nH]1': {'fg_carbonyl': 2, 'fg_amide': 2},
             'CC(=O)OC': {'fg_ester': 1, 'fg_carbamate': 0, 'fg_carbonate': 0},
             'CC(=O)N': {'fg_amide': 1, 'fg_carbamate': 0},
             'Oc1ccccc1': {'fg_phenol': 1, 'fg_hydroxyl': 0, 'fg_ether': 0},
@@ -133,6 +153,21 @@ class ChemistryApiTests(unittest.TestCase):
                     self.assertEqual(self.client.post('/api/molecules/highlight',
                                      json={'molfile': molfile, 'feature': 'fg_sulfonamide'}).json()['atom_indices'],
                                      [0, 1, 2, 3, 4])
+
+    def test_explicit_hydrogen_highlight_agrees_with_group_count(self):
+        for smiles, feature in [('C=O', 'fg_aldehyde'),
+                                ('OC=O', 'fg_carboxylic_acid'),
+                                ('[O-]C=O', 'fg_carboxylate')]:
+            with self.subTest(smiles=smiles):
+                molecule = Chem.AddHs(Chem.MolFromSmiles(smiles))
+                AllChem.Compute2DCoords(molecule)
+                count = self.client.post('/api/molecules/properties',
+                                         json={'smiles': smiles}).json()['functional_groups'][feature]
+                highlighted = self.client.post('/api/molecules/highlight',
+                                               json={'molfile': Chem.MolToMolBlock(molecule),
+                                                     'feature': feature}).json()
+                self.assertEqual(count, 1)
+                self.assertTrue(highlighted['atom_indices'])
 
     def test_stereocenter_counts_and_highlight(self):
         assigned = 'N[C@@](C)(O)F'

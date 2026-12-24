@@ -6,32 +6,37 @@ FUNCTIONAL_GROUPS = {
     'fg_hydroxyl': Chem.MolFromSmarts('[OX2H][CX4]'),
     'fg_phenol': Chem.MolFromSmarts('[OX2H]-[c]'),
     'fg_ether': Chem.MolFromSmarts('[OD2]([#6;!$(C=O)])[#6;!$(C=O)]'),
-    'fg_carbonyl': Chem.MolFromSmarts('[CX3]=[OX1]'),
-    'fg_aldehyde': Chem.MolFromSmarts('[CX3H1](=[OX1])[#6]'),
+    'fg_carbonyl': Chem.MolFromSmarts('[#6X3]=[OX1]'),
+    'fg_aldehyde': Chem.MolFromSmarts('[#6X3H1,#6X3H2](=[OX1])'),
     'fg_ketone': Chem.MolFromSmarts('[CX3](=[OX1])([#6])[#6]'),
-    'fg_amine': Chem.MolFromSmarts('[NX3;!$([N+](=O)[O-]);!$(NC=O);!$(NS(=O)=O)]'),
-    'fg_amide': Chem.MolFromSmarts('[NX3][CX3](=[OX1])'),
-    'fg_carbonyl_nitrogen': Chem.MolFromSmarts('[NX3][CX3](=[OX1])'),
+    'fg_amine': Chem.MolFromSmarts('[NX3;!$([N+](=O)[O-]);!$(NC=O);!$(NC=S);!$(NS(=O)=O);!$(NP=O);!$(NC(=N))]'),
+    'fg_amide': Chem.MolFromSmarts('[#7X3][#6X3](=[OX1])'),
+    'fg_carbonyl_nitrogen': Chem.MolFromSmarts('[#7X3][#6X3](=[OX1])'),
+    'fg_carbamic_acid': Chem.MolFromSmarts('[NX3][CX3](=[OX1])[OX2H1]'),
     'fg_carboxylic_acid': Chem.MolFromSmarts('[CX3](=[OX1])[OX2H1]'),
+    'fg_carboxylate': Chem.MolFromSmarts('[CX3](=[OX1])[O-]'),
     'fg_ester': Chem.MolFromSmarts('[CX3](=[OX1])[OX2][#6]'),
     'fg_carbamate': Chem.MolFromSmarts('[NX3][CX3](=[OX1])[OX2][#6;!$(C=O)]'),
-    'fg_carbonate': Chem.MolFromSmarts('[OX2]([#6;!$(C=O)])[CX3](=[OX1])[OX2][#6;!$(C=O)]'),
+    'fg_carbonate': Chem.MolFromSmarts('[OX2]([#6;!$(C=O)])[CX3](=[OX1])[O;X2,X1-]'),
     'fg_anhydride': Chem.MolFromSmarts('[CX3](=[OX1])[OX2][CX3](=[OX1])'),
     'fg_acyl_halide': Chem.MolFromSmarts('[CX3](=[OX1])[F,Cl,Br,I]'),
+    'fg_thioester': Chem.MolFromSmarts('[CX3](=[OX1])[SX2][#6]'),
+    'fg_other_carbonyl': Chem.MolFromSmarts('[#6X3]=[OX1]'),
     'fg_nitrile': Chem.MolFromSmarts('[CX2]#[NX1]'),
     'fg_nitro': Chem.MolFromSmarts('[N+](=[OX1])[O-]'),
     'fg_halide': Chem.MolFromSmarts('[#6][F,Cl,Br,I]'),
     'fg_thiol': Chem.MolFromSmarts('[SX2H]'),
-    'fg_thioether': Chem.MolFromSmarts('[SX2]([#6])[#6]'),
+    'fg_thioether': Chem.MolFromSmarts('[SX2]([#6;!$([#6]=O)])[#6;!$([#6]=O)]'),
     'fg_sulfonamide': Chem.MolFromSmarts('[SX4](=[OX1])(=[OX1])[NX3]'),
     'fg_sulfone': Chem.MolFromSmarts('[SX4](=[OX1])(=[OX1])([#6])[#6]'),
-    'fg_phosphate': Chem.MolFromSmarts('[PX4](=[OX1])([OX2])([OX2])[OX2]'),
+    'fg_phosphate': Chem.MolFromSmarts('[PX4](=[OX1])([O;X2,X1-])([O;X2,X1-])[O;X2,X1-]'),
     'fg_alkene': Chem.MolFromSmarts('[CX3]=[CX3]'),
     'fg_alkyne': Chem.MolFromSmarts('[CX2]#[CX2]'),
 }
 
 CARBONYL_SUBTYPES = (
-    'fg_anhydride', 'fg_carbamate', 'fg_carbonate', 'fg_acyl_halide',
+    'fg_anhydride', 'fg_carbamate', 'fg_carbamic_acid', 'fg_carbonate',
+    'fg_acyl_halide', 'fg_thioester', 'fg_carboxylate',
     'fg_carboxylic_acid', 'fg_ester', 'fg_amide', 'fg_aldehyde', 'fg_ketone',
 )
 
@@ -50,7 +55,7 @@ class RdkitChemistry:
         def centers(feature, match):
             if feature == 'fg_anhydride':
                 return {match[0], match[3]}
-            if feature in ('fg_carbamate', 'fg_amide'):
+            if feature in ('fg_carbamate', 'fg_carbamic_acid', 'fg_amide'):
                 return {match[1]}
             if feature == 'fg_carbonate':
                 return {match[2]}
@@ -62,16 +67,30 @@ class RdkitChemistry:
             feature_centers = set()
             for match in matches[feature]:
                 matched_centers = centers(feature, match)
+                if feature == 'fg_aldehyde':
+                    carbon = molecule.GetAtomWithIdx(match[0])
+                    if carbon.GetTotalNumHs(includeNeighbors=True) != 2 and not any(
+                            neighbor.GetAtomicNum() == 6 for neighbor in carbon.GetNeighbors()):
+                        continue
+                if feature in ('fg_carboxylic_acid', 'fg_carboxylate'):
+                    carbon = molecule.GetAtomWithIdx(match[0])
+                    if not carbon.GetTotalNumHs(includeNeighbors=True) and not any(
+                            neighbor.GetAtomicNum() == 6 for neighbor in carbon.GetNeighbors()):
+                        continue
                 if matched_centers.isdisjoint(classified_centers):
                     selected.append(match)
                     feature_centers.update(matched_centers)
             matches[feature] = tuple(selected)
             classified_centers.update(feature_centers)
 
-        # The parent C=O-N row includes the mutually classified amides and
-        # carbamates, without pulling in acid or acyl-halide centers.
+        matches['fg_other_carbonyl'] = tuple(
+            match for match in matches['fg_carbonyl']
+            if match[0] not in classified_centers)
+
+        # This parent covers the amide-like classes selected above.
         nitrogen_carbonyl_centers = ({match[1] for match in matches['fg_amide']}
-                                     | {match[1] for match in matches['fg_carbamate']})
+                                     | {match[1] for match in matches['fg_carbamate']}
+                                     | {match[1] for match in matches['fg_carbamic_acid']})
         matches['fg_carbonyl_nitrogen'] = tuple(
             match for match in matches['fg_carbonyl_nitrogen']
             if match[1] in nitrogen_carbonyl_centers)
@@ -87,6 +106,8 @@ class RdkitChemistry:
         # Count the functional center once, while highlighting both bonds.
         counts['fg_amide'] = len({match[1] for match in matches['fg_amide']})
         counts['fg_carbonyl_nitrogen'] = len({match[1] for match in matches['fg_carbonyl_nitrogen']})
+        counts['fg_acyl_halide'] = len({match[0] for match in matches['fg_acyl_halide']})
+        counts['fg_carbonate'] = len({match[2] for match in matches['fg_carbonate']})
         counts['fg_sulfonamide'] = len({match[0] for match in matches['fg_sulfonamide']})
         return counts
 
