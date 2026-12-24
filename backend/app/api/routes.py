@@ -5,14 +5,19 @@ from app.application.use_cases import MoleculeUseCases
 from app.infrastructure.postgres_repository import PostgresMoleculeRepository
 from app.infrastructure.rdkit_chemistry import InvalidStructure, RdkitChemistry
 from app.infrastructure.pubchem_names import PubChemNameLookup
+from app.infrastructure.xtb_quantum import XtbQuantumCalculator
 
 router = APIRouter(prefix='/api')
 service = MoleculeUseCases(RdkitChemistry(), PostgresMoleculeRepository() if os.getenv('DATABASE_URL') else None,
-                           PubChemNameLookup())
+                           PubChemNameLookup(), XtbQuantumCalculator())
 
 
 class SmilesInput(BaseModel):
     smiles: str = Field(min_length=1, max_length=2000)
+
+
+class QuantumInput(SmilesInput):
+    unpaired_electrons: int = Field(default=0, ge=0, le=4)
 
 
 class SmirksInput(BaseModel):
@@ -64,6 +69,11 @@ def properties(body: SmilesInput):
 @router.post('/molecules/iupac-name')
 def iupac_name(body: SmilesInput):
     return run(lambda: service.iupac_name(body.smiles))
+
+
+@router.post('/molecules/quantum')
+def quantum(body: QuantumInput):
+    return run(lambda: service.quantum(body.smiles, body.unpaired_electrons))
 
 
 @router.post('/molecules/highlight')

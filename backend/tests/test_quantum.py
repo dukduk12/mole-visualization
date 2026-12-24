@@ -1,0 +1,96 @@
+import subprocess
+import shutil
+import unittest
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+from app.api.routes import service
+from app.infrastructure.xtb_quantum import XtbQuantumCalculator
+from app.main import app
+
+
+class FakeXtb(XtbQuantumCalculator):
+    def _run_xtb(self, xyz, charge, unpaired_electrons):
+        atom_count = int(xyz.splitlines()[0])
+        if unpaired_electrons:
+            energies, occupations = [-20.0, -10.0, -10.0, 1.0], [2, 1, 1, 0]
+        else:
+            energies, occupations = [-10.0, 1.0], [2, 0]
+        return {
+            'method': 'GFN2-xTB', 'xtb version': 'test',
+            'number of unpaired electrons': unpaired_electrons,
+            'orbital energies / eV': energies,
+            'fractional occupation': occupations,
+            'HOMO-LUMO gap / eV': 11.0,
+            'total energy': -5.0,
+            'dipole / a.u.': [0.0, 1.0, 0.0],
+            'partial charges': [0.0] * atom_count,
+        }
+
+
+class QuantumTests(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(app)
+
+    def test_closed_shell_result_and_charge_are_returned(self):
+        with patch.object(service, 'quantum_calculator', FakeXtb()):
+            response = self.client.post('/api/molecules/quantum',
+                                        json={'smiles': 'CCO', 'unpaired_electrons': 0})
+        self.assertEqual(response.status_code, 200)
+        result = response.json()
+        self.assertEqual(result['method'], 'GFN2-xTB')
+        self.assertEqual(result['charge'], 0)
+        self.assertEqual((result['homo_ev'], result['lumo_ev'], result['gap_ev']), (-10.0, 1.0, 11.0))
+        self.assertEqual(result['dipole_debye'], 2.541746)
+        self.assertEqual(len(result['atom_charges']), 3)
+        with patch.object(service, 'quantum_calculator', FakeXtb()):
+            water = self.client.post('/api/molecules/quantum', json={'smiles': 'O'}).json()
+            ammonium = self.client.post('/api/molecules/quantum', json={'smiles': '[NH4+]'}).json()
+        self.assertEqual(water['charge'], 0)
+        self.assertEqual(ammonium['charge'], 1)
+
+    def test_open_shell_uses_selected_unpaired_electrons(self):
+        with patch.object(service, 'quantum_calculator', FakeXtb()):
+            result = self.client.post('/api/molecules/quantum',
+                                      json={'smiles': 'O=O', 'unpaired_electrons': 2}).json()
+        self.assertEqual(result['unpaired_electrons'], 2)
+        self.assertEqual((result['homo_ev'], result['lumo_ev']), (-10.0, 1.0))
+
+    def test_unsupported_structures_and_spin_are_rejected(self):
+        with patch.object(service, 'quantum_calculator', FakeXtb()):
+            cases = [
+                ('CCO.[Na+]', 0),
+                ('[Fe+2]', 0),
+                ('C[O]', 0),
+                ('CCO', 1),
+                ('CCO', 5),
+            ]
+            for smiles, spin in cases:
+                with self.subTest(smiles=smiles, spin=spin):
+                    response = self.client.post('/api/molecules/quantum',
+                                                json={'smiles': smiles, 'unpaired_electrons': spin})
+                    self.assertEqual(response.status_code, 422)
+
+    def test_timeout_and_missing_output_are_reported(self):
+        calculator = XtbQuantumCalculator()
+        with patch('app.infrastructure.xtb_quantum.shutil.which', return_value='/usr/bin/xtb'), \
+             patch('app.infrastructure.xtb_quantum.subprocess.run',
+                   side_effect=subprocess.TimeoutExpired('xtb', 60)):
+            with self.assertRaisesRegex(RuntimeError, 'exceeded 60 seconds'):
+                calculator._run_xtb('2\ntest\nH 0 0 0\nH 0 0 1\n', 0, 0)
+        with self.assertRaisesRegex(RuntimeError, 'incomplete or inconsistent'):
+            calculator._parse_output({'method': 'GFN2-xTB', 'number of unpaired electrons': 0},
+                                     None, 'CCO', 0, 0)
+
+    @unittest.skipUnless(shutil.which('xtb'), 'xTB is not installed outside Docker')
+    def test_real_xtb_calculates_water(self):
+        result = XtbQuantumCalculator().calculate('O', 0)
+        self.assertEqual(result['method'], 'GFN2-xTB')
+        self.assertLess(result['homo_ev'], result['lumo_ev'])
+        self.assertAlmostEqual(result['lumo_ev'] - result['homo_ev'], result['gap_ev'], places=2)
+        self.assertEqual(len(result['atom_charges']), 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

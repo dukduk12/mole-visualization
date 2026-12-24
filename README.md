@@ -8,6 +8,8 @@ Docker Desktop을 켠 뒤 저장소 루트에서 `docker compose up --build`를 
 
 로컬 개발은 프론트엔드에서 `npm ci && npm run dev`, 백엔드에서 `pip install -r requirements.txt && uvicorn app.main:app --reload`로 실행합니다. 개발 서버는 `/api`를 `localhost:8000`으로 프록시합니다. DB 저장 API는 `DATABASE_URL`이 설정되어 있어야 합니다.
 
+백엔드 테스트는 `pip install -r backend/requirements-dev.txt` 후 `cd backend && python -m unittest discover -s tests`로 실행합니다. Quantum 탭의 GFN2-xTB 계산은 Docker 백엔드에 설치된 xTB를 사용합니다.
+
 ## 구조
 
 - `frontend/src/pages`: 페이지 조립
@@ -32,3 +34,5 @@ SMIRKS 아래 반응 라이브러리는 가수분해, 산화, 환원, 치환, �
 Reaction 모드를 열면 SMIRKS가 비어 있을 때 첫 라이브러리 규칙을 불러오고, 규칙마다 실제 분자로 만든 예시 반응을 그립니다. 라이브러리 규칙은 그 규칙의 예제 분자를, 직접 입력한 규칙은 Molecule 모드에서 그린 분자를 예시로 씁니다. 맞는 분자가 없으면 규칙 템플릿을 보여 줍니다. `Rule template` 탭으로 템플릿 그림을 따로 볼 수 있습니다.
 
 `Apply to drawn molecule`은 Molecule 모드에서 그린 분자에 라이브러리 규칙을 모두 적용해, 맞는 규칙과 예상 생성물을 규칙당 최대 4개까지 보여 줍니다. 생성물을 누르면 실제 분자로 반응식을 그리고 반응 중심을 표시합니다. 반응물이 둘인 규칙은 `CC(=O)O.CCO`처럼 두 분자를 함께 그려야 적용됩니다. 규칙 기반 예측이므로 반응성, 선택성, 조건은 고려하지 않습니다.
+
+Quantum 탭은 한 개의 연결된 비금속 분자 또는 이온(최대 중원자 50개, 전체 원자 100개)에 대해 RDKit으로 3D 시작 구조를 만들고 GFN2-xTB로 최적화합니다. SMILES에서 순전하를 가져오며, 짝짓지 않은 전자 수는 사용자가 지정합니다. HOMO/LUMO 에너지와 간격, 쌍극자 모멘트, 전체 에너지, 원자별 부분전하를 표시합니다. 결과는 기체상 반경험적 계산값이며, 고체의 밴드갭이나 실험 광학 갭을 뜻하지 않습니다. 금속 배위 화합물과 고체는 이 계산의 입력 범위에서 제외합니다.

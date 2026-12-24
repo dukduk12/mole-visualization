@@ -1,14 +1,15 @@
 from dataclasses import asdict
 from app.domain.reaction_library import REACTION_LIBRARY
-from app.domain.models import ChemistryPort, MoleculeRepository, MoleculeRecord, NameLookupPort
+from app.domain.models import ChemistryPort, MoleculeRepository, MoleculeRecord, NameLookupPort, QuantumPort
 
 
 class MoleculeUseCases:
     def __init__(self, chemistry: ChemistryPort, repository: MoleculeRepository | None = None,
-                 name_lookup: NameLookupPort | None = None):
+                 name_lookup: NameLookupPort | None = None, quantum_calculator: QuantumPort | None = None):
         self.chemistry = chemistry
         self.repository = repository
         self.name_lookup = name_lookup
+        self.quantum_calculator = quantum_calculator
 
     def properties(self, smiles: str) -> dict:
         return self.chemistry.properties(smiles)
@@ -18,6 +19,12 @@ class MoleculeUseCases:
         if self.name_lookup is None:
             raise RuntimeError('Name lookup is not configured')
         return self.name_lookup.iupac_name(canonical_smiles)
+
+    def quantum(self, smiles: str, unpaired_electrons: int) -> dict:
+        canonical_smiles = self.chemistry.properties(smiles)['canonical_smiles']
+        if self.quantum_calculator is None:
+            raise RuntimeError('Quantum calculator is not configured')
+        return self.quantum_calculator.calculate(canonical_smiles, unpaired_electrons)
 
     def highlight(self, molfile: str, feature: str) -> dict:
         return self.chemistry.highlight(molfile, feature)
