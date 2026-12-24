@@ -1,15 +1,23 @@
 from dataclasses import asdict
 from app.domain.reaction_library import REACTION_LIBRARY
-from app.domain.models import ChemistryPort, MoleculeRepository, MoleculeRecord
+from app.domain.models import ChemistryPort, MoleculeRepository, MoleculeRecord, NameLookupPort
 
 
 class MoleculeUseCases:
-    def __init__(self, chemistry: ChemistryPort, repository: MoleculeRepository | None = None):
+    def __init__(self, chemistry: ChemistryPort, repository: MoleculeRepository | None = None,
+                 name_lookup: NameLookupPort | None = None):
         self.chemistry = chemistry
         self.repository = repository
+        self.name_lookup = name_lookup
 
     def properties(self, smiles: str) -> dict:
         return self.chemistry.properties(smiles)
+
+    def iupac_name(self, smiles: str) -> dict | None:
+        canonical_smiles = self.chemistry.properties(smiles)['canonical_smiles']
+        if self.name_lookup is None:
+            raise RuntimeError('Name lookup is not configured')
+        return self.name_lookup.iupac_name(canonical_smiles)
 
     def highlight(self, molfile: str, feature: str) -> dict:
         return self.chemistry.highlight(molfile, feature)

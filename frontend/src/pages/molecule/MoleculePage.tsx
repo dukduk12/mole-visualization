@@ -3,7 +3,7 @@ import { MoleculeEditor, type KetcherInstance } from '../../features/molecule-ed
 import { AtomIdOverlay } from '../../features/molecule-editor/ui/AtomIdOverlay'
 import { SmilesInput } from '../../features/smiles-input/ui/SmilesInput'
 import { SmilesAtomMap } from '../../features/smiles-input/ui/SmilesAtomMap'
-import { chemistryApi, type FunctionalGroup, type Properties, type StructureFeature } from '../../shared/api/chemistry'
+import { chemistryApi, type FunctionalGroup, type IupacName, type Properties, type StructureFeature } from '../../shared/api/chemistry'
 import { ErrorDialog } from '../../shared/ui/ErrorDialog'
 import { StructureFilters } from './StructureFilters'
 import { ReactionPanel } from './ReactionPanel'
@@ -52,6 +52,7 @@ export function MoleculePage(){
  const [editor,setEditor]=useState<KetcherInstance|null>(null)
  const [smiles,setSmiles]=useState(starter),[input,setInput]=useState(starter)
  const [properties,setProperties]=useState<Properties|null>(null)
+ const [iupacLookup,setIupacLookup]=useState<{smiles:string;status:'loading'|'found'|'missing'|'error';result?:IupacName}|null>(null)
  const [infoTab,setInfoTab]=useState<'basic'|'structure'>('basic')
  const [selectedFeature,setSelectedFeature]=useState<StructureFeature|null>(null)
  const [showAllGroups,setShowAllGroups]=useState(true)
@@ -70,6 +71,15 @@ export function MoleculePage(){
  const refresh=useCallback(async(instance:KetcherInstance)=>{try{const value=await instance.getSmiles();if(numberedMolfile.current===await instance.getMolfile())return;setSmiles(value);setInput(value);setSelectedFeature(null);await hideNumbers(instance);setError('')}catch{setError('This drawing cannot be converted to SMILES. Save reactions as RXN files.')}},[hideNumbers])
  useEffect(()=>{if(!editor)return;const subscription=editor.editor.subscribe('change',()=>{if(modeRef.current==='reaction'||suppressChange.current)return;if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(async()=>{if(numberedMolfile.current){try{if(await editor.getMolfile()===numberedMolfile.current)return}catch{}}await refresh(editor)},400)});void editor.setMolecule(starter).then(()=>refresh(editor)).catch(()=>setError('Could not load the initial molecule.'));return()=>{if(timer.current)clearTimeout(timer.current);editor.editor.unsubscribe('change',subscription)}},[editor,refresh])
  useEffect(()=>{if(!smiles){setProperties(null);return}let active=true;chemistryApi.properties(smiles).then(data=>{if(active)setProperties(data)}).catch(()=>{if(active)setProperties(null)});return()=>{active=false}},[smiles])
+ async function lookupIupac(){
+  if(!properties)return
+  const requestedSmiles=smiles
+  setIupacLookup({smiles:requestedSmiles,status:'loading'})
+  try{
+   const result=await chemistryApi.iupacName(properties.canonical_smiles)
+   setIupacLookup({smiles:requestedSmiles,status:result?'found':'missing',result:result??undefined})
+  }catch{setIupacLookup({smiles:requestedSmiles,status:'error'})}
+ }
  async function load(){if(!editor)return;if(!input.trim()){setLoadError('Enter a SMILES string before loading.');return}setBusy(true);try{await chemistryApi.properties(input.trim());suppressChange.current=true;await hideNumbers(editor);await editor.setMolecule(input.trim());if(timer.current)clearTimeout(timer.current);await refresh(editor);setLoadError('')}catch(cause){setLoadError(cause instanceof Error?cause.message:'Check the SMILES syntax and try again.')}finally{suppressChange.current=false;setBusy(false)}}
  async function showFeature(feature:StructureFeature){
   if(!editor)return
@@ -138,6 +148,10 @@ export function MoleculePage(){
       </section>
       <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('groups')}}>Structure</button></div>{infoTab==='structure' && <StructureFilters selected={infoFilter} onSelect={key=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} />}{properties ? <div className={`property-list${infoTab==='basic'?' basic-info':''}`}>
        {infoTab==='basic' ? <>
+        <div className="property iupac-property"><span>IUPAC name <small>PubChem</small></span><button onClick={()=>void lookupIupac()} disabled={iupacLookup?.smiles===smiles&&iupacLookup.status==='loading'}>{iupacLookup?.smiles===smiles&&iupacLookup.status==='loading'?'Looking up…':'Look up'}</button></div>
+        {iupacLookup?.smiles===smiles&&iupacLookup.status==='found'&&iupacLookup.result&&<a className="iupac-result" href={iupacLookup.result.url} target="_blank" rel="noopener noreferrer">{iupacLookup.result.name} ↗</a>}
+        {iupacLookup?.smiles===smiles&&iupacLookup.status==='missing'&&<p className="iupac-message">No matching PubChem name found.</p>}
+        {iupacLookup?.smiles===smiles&&iupacLookup.status==='error'&&<p className="iupac-message" role="alert">PubChem lookup is unavailable. Try again.</p>}
         <Property label="Molecular formula" value={properties.formula} />
         <Property label="Molecular weight" value={`${properties.molecular_weight.toFixed(2)} g/mol`} />
         <Property label="Exact mass" value={`${properties.exact_mass.toFixed(4)} Da`} />
@@ -157,7 +171,7 @@ export function MoleculePage(){
         ]} selected={selectedFeature} onClick={showFeature} />
         </section>}
         {visible('other') && <section className="info-section"><h3>Other structure</h3>
-        <div className="property" title="RDKit quantitative estimate of drug-likeness (0–1)"><span>QED</span><strong>{properties.qed.toFixed(3)}</strong></div>
+        {properties.qed_applicable&&<div className="property" title="RDKit quantitative estimate of drug-likeness (0–1)"><span>QED</span><strong>{properties.qed.toFixed(3)}</strong></div>}
         <FeatureRows items={[
          {label:'Aromatic atoms',value:properties.aromatic_atom_count,feature:'aromatic_atoms'},
          {label:'Formal charge',value:properties.formal_charge,feature:'formal_charge'},

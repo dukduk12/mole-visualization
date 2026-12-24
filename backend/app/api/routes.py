@@ -4,9 +4,11 @@ from pydantic import BaseModel, Field
 from app.application.use_cases import MoleculeUseCases
 from app.infrastructure.postgres_repository import PostgresMoleculeRepository
 from app.infrastructure.rdkit_chemistry import InvalidStructure, RdkitChemistry
+from app.infrastructure.pubchem_names import PubChemNameLookup
 
 router = APIRouter(prefix='/api')
-service = MoleculeUseCases(RdkitChemistry(), PostgresMoleculeRepository() if os.getenv('DATABASE_URL') else None)
+service = MoleculeUseCases(RdkitChemistry(), PostgresMoleculeRepository() if os.getenv('DATABASE_URL') else None,
+                           PubChemNameLookup())
 
 
 class SmilesInput(BaseModel):
@@ -57,6 +59,11 @@ def health():
 @router.post('/molecules/properties')
 def properties(body: SmilesInput):
     return run(lambda: service.properties(body.smiles))
+
+
+@router.post('/molecules/iupac-name')
+def iupac_name(body: SmilesInput):
+    return run(lambda: service.iupac_name(body.smiles))
 
 
 @router.post('/molecules/highlight')
