@@ -68,7 +68,7 @@ export function MoleculePage(){
  const numberedMolfile=useRef<string|null>(null)
  const [smirks,setSmirks]=useState('')
  const [error,setError]=useState(''),[busy,setBusy]=useState(false)
- const [mode,setMode]=useState<'molecule'|'reaction'>('molecule')
+ const [mode,setMode]=useState<'molecule'|'reaction'>(new URLSearchParams(window.location.search).get('mode') === 'reaction' || new URLSearchParams(window.location.search).has('rule') ? 'reaction' : 'molecule')
  const modeRef=useRef(mode)
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null)
  const hideNumbers=useCallback(async(instance:KetcherInstance)=>{numberedMolfile.current=null;setAtomIds(null);await instance.settingsService?.updateSettings({showAtomIds:false})},[])

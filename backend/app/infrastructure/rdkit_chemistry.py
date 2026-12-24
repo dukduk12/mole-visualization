@@ -406,6 +406,23 @@ class RdkitChemistry:
                 'changes': {key: center[key] for key in ('broken', 'formed', 'changed')},
                 'warning': f'{warnings} mapping warning(s)' if warnings else None}
 
+    def reaction_signature(self, smirks: str) -> dict:
+        """Describe a rule in three comparable sets.
+
+        ``bonds`` names each bond the rule breaks, forms or changes; ``atoms``
+        names the reactant atoms at the reaction center, telling an aromatic
+        carbon from an aliphatic one; ``bits`` is RDKit's structural reaction
+        fingerprint, which says what the reactant and product patterns contain.
+        """
+        reaction, _ = self._reaction(smirks)
+        center = self._reaction_center(reaction)
+        bonds = [f'{kind}:{label}' for kind in ('broken', 'formed', 'changed') for label in center[kind]]
+        atoms = [atom for template in reaction.GetReactants() for atom in template.GetAtoms()]
+        names = [('ar:' if atoms[index].GetIsAromatic() else '') + center['atom_symbols'][index]
+                 for index in center['reactant_atoms'] if index < len(atoms)]
+        fingerprint = rdChemReactions.CreateStructuralFingerprintForReaction(reaction)
+        return {'bonds': bonds, 'atoms': names, 'bits': list(fingerprint.GetOnBits())}
+
     def reaction_preview(self, smirks: str) -> dict:
         reaction, warnings = self._reaction(smirks)
         center = self._reaction_center(reaction)
@@ -448,6 +465,29 @@ class RdkitChemistry:
             raise InvalidStructure('Could not draw this example') from exc
         return drawer.GetDrawingText()
 
+    @staticmethod
+    def _single_product(reaction):
+        """Join every product template into one before running a rule.
+
+        RDKit copies the untouched atoms of a reactant into each product
+        template they connect to. When a rule cuts a ring bond, the two halves
+        are still one chain, so separate templates would each receive the whole
+        chain twice. One joined template receives it once; the molecules are
+        split apart afterwards.
+        """
+        if reaction.GetNumProductTemplates() < 2:
+            return reaction
+        joined = rdChemReactions.ChemicalReaction()
+        for template in reaction.GetReactants():
+            joined.AddReactantTemplate(template)
+        products = list(reaction.GetProducts())
+        product = products[0]
+        for other in products[1:]:
+            product = Chem.CombineMols(product, other)
+        joined.AddProductTemplate(product)
+        joined.Initialize()
+        return joined
+
     def apply_reaction(self, smirks: str, reactants: str, limit: int = 4) -> list[dict]:
         """Run a rule on real molecules and draw each distinct outcome.
 
@@ -470,8 +510,9 @@ class RdkitChemistry:
         center_maps = {template_maps[index] for index in center['reactant_atoms'] if template_maps[index]}
 
         outcomes, seen = [], set()
-        for products in reaction.RunReactants(tuple(molecules), 100):
+        for merged in self._single_product(reaction).RunReactants(tuple(molecules), 100):
             try:
+                products = Chem.GetMolFrags(merged[0], asMols=True, sanitizeFrags=False)
                 for product in products:
                     Chem.SanitizeMol(product)
             except Exception:

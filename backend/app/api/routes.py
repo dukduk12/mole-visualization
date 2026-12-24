@@ -110,6 +110,11 @@ def apply_reaction(body: ApplyReactionInput):
     return run(lambda: service.apply_reaction(body.reactants, body.smirks))
 
 
+@router.post('/reactions/similar')
+def similar_reactions(body: SmirksInput):
+    return run(lambda: service.similar_reactions(body.smirks))
+
+
 @router.get('/reactions/map-data')
 def reaction_map_data():
     return run(service.reaction_map_data)
@@ -118,8 +123,9 @@ def reaction_map_data():
 @router.get('/reactions/map')
 def reaction_map():
     svg = run(service.reaction_map)
+    # Revalidate every time: the map changes whenever the rules do.
     return Response(content=svg, media_type='image/svg+xml',
-                    headers={'Cache-Control': 'public, max-age=3600',
+                    headers={'Cache-Control': 'no-cache',
                              'Content-Disposition': 'inline; filename="mole-studio-reaction-map.svg"'})
 
 

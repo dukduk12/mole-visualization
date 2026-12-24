@@ -164,6 +164,75 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertEqual(self._apply('haloform_reaction', 'CC(C)=O'), ['CC(=O)O.IC(I)I'])
         self.assertEqual(self._apply('nazarov_cyclization', 'C=CC(=O)C=C'), ['O=C1C=CCC1'])
 
+    def test_cutting_a_ring_bond_opens_the_ring_into_one_molecule(self):
+        """A rule written as A.B on the product side must not copy the rest of a ring into both halves."""
+        self.assertEqual(self._apply('ester_hydrolysis', 'O=C1CCCO1'), ['O=C(O)CCCO'])
+        self.assertEqual(self._apply('amide_hydrolysis', 'O=C1CCCN1'), ['NCCCC(=O)O'])
+        self.assertEqual(self._apply('ozonolysis', 'C1=CCCCC1'), ['O=CCCCCC=O'])
+        # Open chains still fall apart into two molecules.
+        self.assertEqual(self._apply('ester_hydrolysis', 'CC(=O)OCC'), ['CC(=O)O.CCO'])
+
+    def test_map_carries_mechanism_foundations_and_priority_orders(self):
+        """Each mechanism type sits on the map with ordered ladders, and every rule belongs to one."""
+        foundations = self.client.get('/api/reactions/map-data').json()['foundations']
+        classes = {item['id']: item for item in foundations['classes']}
+        self.assertEqual(len(classes), 17)
+        self.assertEqual(sum(len(item['rules']) for item in classes.values()), 168)
+        for item in classes.values():
+            with self.subTest(mechanism=item['id']):
+                self.assertIn(item['family'], foundations['families'])
+                self.assertGreaterEqual(len(item['priorities']), 3)
+                for ladder in item['priorities']:
+                    self.assertTrue(ladder['label'] and ladder['note'] and ladder['order'])
+                    self.assertIn(ladder['kind'], ('order', 'sequence', 'cases'))
+        # SNAr's leaving-group order is the reverse of SN2's, which is the point of showing both.
+        def ladder(mechanism, label):
+            return next(item['order'] for item in classes[mechanism]['priorities'] if item['label'].startswith(label))
+        self.assertTrue(ladder('snar', 'Leaving group')[0].startswith('F'))
+        self.assertIn('I⁻', ladder('sn2', 'Leaving group')[0])
+        self.assertEqual(ladder('acyl_substitution', 'Acyl derivative')[0], 'acid chloride')
+        svg = self.client.get('/api/reactions/map').text
+        self.assertEqual(svg.count('class="foundation"'), 17)
+        self.assertIn('Mechanism foundations and priority orders', svg)
+
+    def test_smirks_guide_examples(self):
+        """The README explains dots, parentheses and rings with these exact results; keep them true."""
+        def run(smirks, reactants):
+            response = self.client.post('/api/reactions/apply', json={'reactants': reactants, 'smirks': smirks})
+            self.assertEqual(response.status_code, 200)
+            return sorted(outcome['products'] for result in response.json() for outcome in result['outcomes'])
+        lactonise = '([OH:1][CX4:4].[C:2](=[O:3])[OH])>>[C:2](=[O:3])[O:1][C:4]'
+        open_ester = '[C:1](=[O:2])[O:3][CX4:4]>>[C:1](=[O:2])[OH].[OH:3][C:4]'
+        cases = [('[CX3:1]=[O:2]>>[C:1][OH:2]', 'CC=O', ['CCO']),
+                 ('[CH3:1][Br:2].[OH2:3]>>[CH3:1][OH:3].[Br:2]', 'CBr.O', ['CO.Br']),
+                 # Without parentheses the two pieces must be two molecules.
+                 ('[OH:1][CX4:4].[C:2](=[O:3])[OH]>>[C:2](=[O:3])[O:1][C:4]', 'OCCCC(=O)O', []),
+                 (lactonise, 'OCCCC(=O)O', ['O=C1CCCO1']),
+                 (lactonise, 'CCO.CC(=O)O', ['CCOC(C)=O']),
+                 (open_ester, 'O=C1CCCO1', ['O=C(O)CCCO']),
+                 (open_ester, 'CC(=O)OCC', ['CC(=O)O.CCO']),
+                 ('[C:1]=[C:2][C:3]=[C:4].[C:5]=[C:6]>>[C:1]1[C:2]=[C:3][C:4][C:5][C:6]1', 'C=CC=C.C=C', ['C1=CCCCC1'])]
+        for smirks, reactants, expected in cases:
+            with self.subTest(smirks=smirks, reactants=reactants):
+                self.assertEqual(run(smirks, reactants), expected)
+
+    def test_similar_reactions_share_bond_changes(self):
+        """A hand-written lactonisation should find the esterifications, and say which bonds they share."""
+        response = self.client.post('/api/reactions/similar', json={
+            'smirks': '([OH:1][CX4:4].[C:2](=[O:3])[OH])>>[C:2](=[O:3])[O:1][C:4]'})
+        self.assertEqual(response.status_code, 200)
+        similar = response.json()
+        self.assertLessEqual(len(similar), 5)
+        self.assertIn('fischer_esterification', [item['id'] for item in similar])
+        self.assertIn('Formed C–O', similar[0]['shared'])
+        self.assertEqual([item['score'] for item in similar], sorted((item['score'] for item in similar), reverse=True))
+        # A library rule is never listed as similar to itself.
+        library = self.client.get('/api/reactions/library').json()['reactions']
+        rule = next(item for item in library if item['id'] == 'ester_hydrolysis')
+        others = self.client.post('/api/reactions/similar', json={'smirks': rule['smirks']}).json()
+        self.assertNotIn('ester_hydrolysis', [item['id'] for item in others])
+        self.assertEqual(self.client.post('/api/reactions/similar', json={'smirks': 'not a rule'}).status_code, 422)
+
     def test_grignard_adds_once_only_to_aldehydes_and_ketones(self):
         """An ester takes two equivalents, so the single-addition rule must not offer a product for it."""
         for reactants in ('CC(=O)OC.C[Mg]Br', 'CC(=O)O.C[Mg]Br', 'CC(N)=O.C[Mg]Br'):
