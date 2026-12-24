@@ -19,3 +19,20 @@
 .rule.applied{flex-direction:column;gap:4px;padding:10px 11px;font-size:12px}.rule.applied strong{font-size:13px}
 .outcome{display:flex;gap:7px;align-items:baseline;width:100%;border:1px solid #e1e5ea;border-radius:7px;background:#fff;padding:6px 8px;text-align:left;cursor:pointer;color:#586575}.outcome:hover{background:#f6f8fa}.outcome.active{border-color:#a8d3d7;background:#e5f3f4;color:#126b75}
 .outcome code{font:11px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:#303840}
+.stress-row{margin-top:4px}.stress-row button{font-size:11px;padding:4px 9px}
+.library-count{margin:7px 0 0!important;color:#8b97a2;font-size:11px!important}
+.rule{flex-direction:column}.rule .rule-main{width:100%}
+.rule-concepts{display:flex;flex-wrap:wrap;gap:4px;padding:0 11px 9px}
+.concept-chip{border:1px solid #d8e0e6;background:#fff;border-radius:999px;padding:3px 9px;color:#586575;font-size:11px;font-weight:650;cursor:pointer}
+.concept-chip:hover,.concept-chip[aria-expanded="true"]{background:#e5f3f4;border-color:#a8d3d7;color:#126b75}
+.concept-note{margin:0 11px 11px;padding:10px 11px;border-left:3px solid #a8d3d7;background:#f8fbfb;border-radius:0 8px 8px 0;font-size:12px;line-height:1.5;color:#3d4753}
+.concept-note strong{display:block;font-size:12px;color:#126b75;margin-bottom:4px}
+.concept-note p{margin:0 0 6px;font-size:12px!important;color:#3d4753!important}
+.concept-summary{font-weight:650;color:#303840!important}
+.concept-note ul{margin:6px 0 0;padding-left:16px;color:#67737e}.concept-note li{margin-bottom:2px}
+.rule.applied{flex-direction:column}
+.rule-caveat{display:block;padding:5px 8px;border-radius:7px;background:#fff8e8;color:#93370d;font-size:11px;line-height:1.45}
+.rule-caveat::before{content:"Not modelled: ";font-weight:750}
+.rule-figure{display:block;width:100%;height:auto;margin:2px 0;border:1px solid #e8edf1;border-radius:8px;background:#fff}
+.rule-source{border:1px solid #d8e0e6;border-radius:999px;padding:3px 9px;color:#126b75;font-size:11px;font-weight:650;text-decoration:none}
+.rule-source:hover{background:#e5f3f4;border-color:#a8d3d7}

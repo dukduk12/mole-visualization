@@ -74,18 +74,123 @@ class ChemistryApiTests(unittest.TestCase):
     def test_reaction_library_rules_run_on_their_examples(self):
         response = self.client.get('/api/reactions/library')
         self.assertEqual(response.status_code, 200)
-        library = response.json()
-        self.assertGreaterEqual(len(library), 20)
+        payload = response.json()
+        library = payload['reactions']
+        self.assertGreaterEqual(len(library), 165)
         self.assertEqual(len({rule['id'] for rule in library}), len(library))
+        self.assertEqual(len(payload['categories']), 6)
+        concept_ids = {concept['id'] for concept in self.client.get('/api/reactions/concepts').json()}
         for rule in library:
             with self.subTest(rule=rule['id']):
                 self.assertTrue(rule['example_products'], 'rule produced nothing from its example')
                 changes = rule['changes']
                 self.assertTrue(changes['broken'] or changes['formed'] or changes['changed'])
+                self.assertIn(rule['category'], payload['categories'])
+                self.assertIn(rule['stress'], payload['stresses'])
+                self.assertIn(rule['topic'], payload['topics'])
+                self.assertTrue(rule['concepts'], 'rule links to no concept')
+                for concept in rule['concepts']:
+                    self.assertIn(concept, concept_ids)
+                for field in ('name', 'transformation', 'conditions', 'description'):
+                    self.assertTrue(rule[field].strip(), f'{field} is empty')
         by_id = {rule['id']: rule for rule in library}
         self.assertEqual(by_id['ester_hydrolysis']['example_products'], 'CC(=O)O.O=C(O)c1ccccc1O')
         self.assertEqual(by_id['nitro_reduction']['example_products'], 'Nc1ccccc1')
         self.assertEqual(by_id['diels_alder']['example_products'], 'C1=CCCCC1')
+        # Markovnikov and anti-Markovnikov additions must differ on the same alkene.
+        self.assertEqual(by_id['alkene_hydration']['example_products'], 'CC(C)O')
+        self.assertEqual(by_id['hydroboration_oxidation']['example_products'], 'CCCO')
+        self.assertEqual(by_id['alkyne_hydration']['example_products'], 'CC(C)=O')
+        self.assertEqual(by_id['alkyne_hydroboration']['example_products'], 'CCC=O')
+        self.assertEqual(by_id['benzylic_oxidation']['example_products'], 'O=C(O)c1ccccc1')
+        self.assertEqual(by_id['claisen_condensation']['example_products'], 'CCOC(=O)CC(C)=O.CCO')
+
+    def _apply(self, rule_id: str, reactants: str) -> list[str]:
+        rule = next(rule for rule in self.client.get('/api/reactions/library').json()['reactions']
+                    if rule['id'] == rule_id)
+        response = self.client.post('/api/reactions/apply', json={'reactants': reactants, 'smirks': rule['smirks']})
+        self.assertEqual(response.status_code, 200)
+        return sorted(outcome['products'] for outcome in response.json()[0]['outcomes'])
+
+    def test_rules_that_over_match_say_what_they_over_match(self):
+        """The SMIRKS stay plain, so a rule that can fire on the wrong group must say so."""
+        library = {rule['id']: rule for rule in self.client.get('/api/reactions/library').json()['reactions']}
+        for rule_id, wrong_group in (('ether_autoxidation', 'ester'), ('alpha_halogenation', 'acid'),
+                                     ('grignard_addition', 'ester'), ('williamson_ether', 'carboxylic acid'),
+                                     ('halide_to_alcohol', 'chloroform'), ('friedel_crafts_acylation', 'nitrobenzene')):
+            with self.subTest(rule=rule_id):
+                caveat = library[rule_id]['caveat']
+                self.assertTrue(caveat.strip(), 'rule over-matches but declares nothing')
+                self.assertIn(wrong_group.split()[-1], caveat.lower())
+
+    def test_every_rule_cites_a_source(self):
+        for rule in self.client.get('/api/reactions/library').json()['reactions']:
+            with self.subTest(rule=rule['id']):
+                self.assertTrue(rule['source_title'].strip())
+                self.assertTrue(rule['source_url'].startswith('https://en.wikipedia.org/wiki/'))
+
+    def test_rules_still_fire_on_their_own_group(self):
+        must_fire = [
+            ('ether_autoxidation', 'CCOCC', 'CCOC(C)OO'),
+            ('ether_autoxidation', 'C1COCCO1', 'OOC1COCCO1'),
+            ('alpha_halogenation', 'CC(C)=O', 'CC(=O)CBr'),
+            ('grignard_addition', 'CC(C)=O.C[Mg]Br', 'CC(C)(C)O'),
+            ('williamson_ether', 'CCO.CBr', 'CCOC'),
+            ('halide_to_alcohol', 'CCBr', 'CCO'),
+            ('friedel_crafts_acylation', 'c1ccccc1.CC(=O)Cl', 'CC(=O)c1ccccc1'),
+        ]
+        for rule_id, reactants, expected in must_fire:
+            with self.subTest(rule=rule_id):
+                self.assertIn(expected, self._apply(rule_id, reactants))
+
+    def test_regiochemistry_of_alkene_additions(self):
+        """Markovnikov and anti-Markovnikov must disagree, and internal alkenes must work."""
+        self.assertEqual(self._apply('alkene_hydration', 'CC=C'), ['CC(C)O'])
+        self.assertEqual(self._apply('hydroboration_oxidation', 'CC=C'), ['CCCO'])
+        # A trisubstituted alkene puts the OH on the more substituted carbon.
+        self.assertEqual(self._apply('alkene_hydration', 'CC=C(C)C'), ['CCC(C)(C)O'])
+        # Internal alkenes were missed by the earlier terminal-only pattern.
+        self.assertEqual(self._apply('alkene_hydrohalogenation', 'CC=CC'), ['CCC(C)Br'])
+        self.assertEqual(self._apply('alkyne_hydration', 'CC#C'), ['CC(C)=O'])
+        self.assertEqual(self._apply('alkyne_hydroboration', 'CC#C'), ['CCC=O'])
+
+    def test_rules_that_cannot_model_everything_say_so(self):
+        """Stereochemistry and ring directing effects are not carried by these SMIRKS."""
+        library = {rule['id']: rule for rule in self.client.get('/api/reactions/library').json()['reactions']}
+        for rule_id in ('alkyne_lindlar', 'epoxidation', 'alkene_halogenation', 'diels_alder',
+                        'aromatic_nitration', 'friedel_crafts_alkylation', 'dehydrohalogenation'):
+            with self.subTest(rule=rule_id):
+                self.assertTrue(library[rule_id]['caveat'].strip(), 'rule needs a caveat')
+        # Ring substitution offers every free position because directing effects are not modelled.
+        self.assertEqual(len(self._apply('aromatic_nitration', 'Oc1ccccc1')), 3)
+
+    def test_every_rule_draws_its_example(self):
+        """Figures are generated from the rule's own example, so no rule can be left without one."""
+        rules = self.client.get('/api/reactions/library').json()['reactions']
+        for rule in rules:
+            with self.subTest(rule=rule['id']):
+                response = self.client.get(f"/api/reactions/{rule['id']}/image")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.headers['content-type'], 'image/svg+xml')
+                body = response.text
+                self.assertIn('<svg', body)
+                self.assertGreater(len(body), 1000, 'drawing looks empty')
+        self.assertEqual(self.client.get('/api/reactions/not_a_rule/image').status_code, 404)
+
+    def test_every_concept_is_linked_and_complete(self):
+        concepts = self.client.get('/api/reactions/concepts').json()
+        self.assertGreaterEqual(len(concepts), 14)
+        self.assertEqual(len({concept['id'] for concept in concepts}), len(concepts))
+        linked = {name for rule in self.client.get('/api/reactions/library').json()['reactions']
+                  for name in rule['concepts']}
+        for concept in concepts:
+            with self.subTest(concept=concept['id']):
+                self.assertTrue(concept['title'].strip())
+                self.assertTrue(concept['summary'].strip())
+                self.assertGreaterEqual(len(concept['body']), 2)
+                self.assertTrue(all(paragraph.strip() for paragraph in concept['body']))
+                self.assertTrue(concept['examples'])
+                self.assertIn(concept['id'], linked, 'concept is not referenced by any rule')
 
     def test_apply_library_to_drawn_molecule(self):
         response = self.client.post('/api/reactions/apply', json={'reactants': 'CC(=O)Oc1ccccc1C(=O)O'})
