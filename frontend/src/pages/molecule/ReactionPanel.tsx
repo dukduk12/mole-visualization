@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KetcherInstance } from '../../features/molecule-editor/ui/MoleculeEditor'
-import { chemistryApi, type ApplyOutcome, type ApplyResult, type Concept, type MechanismElement, type ReactionCenter, type ReactionChanges, type ReactionPreview, type ReactionRule } from '../../shared/api/chemistry'
+import { chemistryApi, type ApplyOutcome, type Concept, type MechanismElement, type ReactionCenter, type ReactionChanges, type ReactionPreview, type ReactionRule } from '../../shared/api/chemistry'
 import './ReactionPanel.css'
 
 const COLORS = { broken: '#fda29b', formed: '#86e3a8', changed: '#fcd77a' }
 const CUSTOM_KEY = 'mole-studio.custom-reactions'
 interface CustomRule { id: string; name: string; smirks: string }
+
+const PAGE_SIZE = 20
 
 function loadCustom(): CustomRule[] {
  try { const value = JSON.parse(localStorage.getItem(CUSTOM_KEY) ?? '[]'); return Array.isArray(value) ? value : [] } catch { return [] }
@@ -41,7 +43,6 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  const [preview, setPreview] = useState<ReactionPreview | null>(null)
  const [example, setExample] = useState<Example | null>(null)
  const [view, setView] = useState<'example' | 'rule'>('example')
- const pinned = useRef<(Example & { smirks: string }) | null>(null)
  const [showCenter, setShowCenter] = useState(true)
  const [centerDrawn, setCenterDrawn] = useState(true)
  const [library, setLibrary] = useState<ReactionRule[]>([])
@@ -54,10 +55,10 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  const [stress, setStress] = useState('All')
  const [openConcept, setOpenConcept] = useState<string | null>(null)
  const [libraryError, setLibraryError] = useState('')
- const [applied, setApplied] = useState<ApplyResult[] | null>(null)
- const [applyError, setApplyError] = useState('')
  const [category, setCategory] = useState('All')
  const [query, setQuery] = useState('')
+ const [page, setPage] = useState(1)
+ const listTop = useRef<HTMLParagraphElement>(null)
  const [custom, setCustom] = useState<CustomRule[]>(loadCustom)
  const [customName, setCustomName] = useState('')
 
@@ -74,15 +75,6 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  useEffect(() => { localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)) }, [custom])
  useEffect(() => () => { editor?.editor.highlights.clear() }, [editor])
 
- useEffect(() => {
-  if (!moleculeSmiles) return
-  let active = true
-  chemistryApi.applyReaction(moleculeSmiles)
-   .then(results => { if (active) { setApplied(results); setApplyError('') } })
-   .catch(cause => { if (active) { setApplied(null); setApplyError(cause instanceof Error ? cause.message : 'Could not apply the rules.') } })
-  return () => { active = false }
- }, [moleculeSmiles])
-
  // Fetch the rule template and one concrete example: the library example,
  // otherwise the drawn molecule when the rule applies to it.
  useEffect(() => {
@@ -92,22 +84,20 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
   const debounce = setTimeout(async () => {
    try {
     const result = await chemistryApi.reactionPreview(value)
-    let next: Example | null = pinned.current?.smirks === value ? pinned.current : null
-    if (!next) {
-     const rule = library.find(item => item.smirks === value)
-     const sources = [rule && { title: 'Library example', reactants: rule.example }, moleculeSmiles && { title: 'Drawn molecule', reactants: moleculeSmiles }]
-     for (const source of sources) {
-      if (!source) continue
-      try {
-       const outcome = (await chemistryApi.applyReaction(source.reactants, value))[0]?.outcomes[0]
-       if (outcome) { next = { ...source, outcome }; break }
-      } catch { /* try the next source */ }
-     }
+    let next: Example | null = null
+    const rule = library.find(item => item.smirks === value)
+    const sources = [rule && { title: 'Library example', reactants: rule.example }, moleculeSmiles && { title: 'Drawn molecule', reactants: moleculeSmiles }]
+    for (const source of sources) {
+     if (!source) continue
+     try {
+      const outcome = (await chemistryApi.applyReaction(source.reactants, value))[0]?.outcomes[0]
+      if (outcome) { next = { ...source, outcome }; break }
+     } catch { /* try the next source */ }
     }
     if (cancelled) return
     setPreview(result); setExample(next); onError('')
    } catch (cause) { if (!cancelled) { setPreview(null); setExample(null); onError(cause instanceof Error ? cause.message : 'Could not draw this reaction.') } }
-  }, pinned.current?.smirks === value ? 0 : 650)
+  }, 650)
   return () => { cancelled = true; clearTimeout(debounce) }
  }, [smirks, library, moleculeSmiles, onError])
 
@@ -130,14 +120,14 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  const conceptById = new Map(concepts.map(concept => [concept.id, concept]))
  const elementById = new Map(elements.map(element => [element.id, element]))
  const customRules = custom.filter(rule => category === 'All' && (!term || rule.name.toLowerCase().includes(term)))
- const select = (value: string, showExample = false) => { pinned.current = null; onSmirksChange(value); if (showExample) setView('example') }
- const showOutcome = (result: ApplyResult, outcome: ApplyOutcome) => {
-  const shown = { title: `Drawn molecule · ${result.name}`, reactants: moleculeSmiles, outcome }
-  pinned.current = { ...shown, smirks: result.smirks }
-  setView('example')
-  if (result.smirks === smirks.trim()) setExample(shown)
-  else onSmirksChange(result.smirks)
- }
+ const pageCount = Math.max(1, Math.ceil(rules.length / PAGE_SIZE))
+ const current = Math.min(page, pageCount)
+ const start = (current - 1) * PAGE_SIZE
+ const shown = rules.slice(start, start + PAGE_SIZE)
+ // Any change to the filters starts the list again from the first page.
+ const filterBy = <T,>(apply: (value: T) => void) => (value: T) => { apply(value); setPage(1) }
+ const goTo = (next: number) => { setPage(next); listTop.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }
+ const select = (value: string, showExample = false) => { onSmirksChange(value); if (showExample) setView('example') }
  const saveCustom = () => {
   const name = customName.trim() || `Custom rule ${custom.length + 1}`
   setCustom(rules => [...rules, { id: crypto.randomUUID(), name, smirks: smirks.trim() }]); setCustomName('')
@@ -159,15 +149,6 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
    </div>}
    {smirks.trim() && <div className="save-rule"><input value={customName} onChange={event => setCustomName(event.target.value)} placeholder="Name this rule" aria-label="Custom rule name" /><button onClick={saveCustom}>Save rule</button></div>}
   </section>
-  <section className="card"><h2>Apply to drawn molecule</h2>
-   {moleculeSmiles ? <p className="example-line"><span>Molecule</span><code>{moleculeSmiles}</code></p> : <p className="muted">Draw or load a molecule in Molecule mode first.</p>}
-   {applyError && <p className="muted">{applyError}</p>}
-   {applied && !applied.length && <p className="muted">No library rule applies to this molecule. Two-reactant rules need both molecules drawn, e.g. CC(=O)O.CCO.</p>}
-   {applied && applied.length > 0 && <div className="rule-list">{applied.map(result => <article key={result.rule_id ?? result.smirks} className="rule applied">
-    <span className="rule-head"><strong>{result.name}</strong><span className="rule-category">{result.category}</span></span>
-    {result.outcomes.map(outcome => <button key={outcome.products} className={`outcome${showingExample && example.outcome.rxn_block === outcome.rxn_block ? ' active' : ''}`} onClick={() => showOutcome(result, outcome)} title="Draw this outcome"><span>→</span><code>{outcome.products}</code></button>)}
-   </article>)}</div>}
-  </section>
   <section className="card"><h2>Reaction map</h2>
    <p className="map-intro">Every rule drawn as an arrow between functional groups, with the mechanism steps they are built from. Open it full size to zoom, print or save it.</p>
    <a className="map-link" href="/api/reactions/map" target="_blank" rel="noopener noreferrer"><img src="/api/reactions/map" alt={`Reaction map: ${library.length} rules between functional groups`} loading="lazy" /></a>
@@ -175,10 +156,10 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
    {mechanismSource && <p className="map-source">{mechanismSource}</p>}
   </section>
   <section className="card"><h2>Reaction library</h2>
-   <input className="library-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search reactions" aria-label="Search reactions" />
-   <div className="library-categories">{['All', ...categories].map(name => <button key={name} className={category === name ? 'active' : ''} onClick={() => setCategory(name)}>{name}</button>)}</div>
-   <div className="library-categories stress-row">{['All', ...stresses].map(name => <button key={name} className={stress === name ? 'active' : ''} onClick={() => setStress(name)}>{name === 'All' ? 'Any condition' : name}</button>)}</div>
-   <p className="library-count">{rules.length} of {library.length} reactions</p>
+   <input className="library-search" value={query} onChange={event => filterBy(setQuery)(event.target.value)} placeholder="Search reactions" aria-label="Search reactions" />
+   <div className="library-categories">{['All', ...categories].map(name => <button key={name} className={category === name ? 'active' : ''} onClick={() => filterBy(setCategory)(name)}>{name}</button>)}</div>
+   <div className="library-categories stress-row">{['All', ...stresses].map(name => <button key={name} className={stress === name ? 'active' : ''} onClick={() => filterBy(setStress)(name)}>{name === 'All' ? 'Any condition' : name}</button>)}</div>
+   <p className="library-count" ref={listTop}>{rules.length ? `${start + 1}-${start + shown.length} of ${rules.length}` : '0'} reaction{rules.length === 1 ? '' : 's'}{rules.length !== library.length && ` · filtered from ${library.length}`}</p>
    {libraryError && <p className="muted">{libraryError}</p>}
    <div className="rule-list">
     {customRules.length > 0 && <h4 className="rule-group">My rules</h4>}
@@ -187,7 +168,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
      <button className="rule-remove" onClick={() => setCustom(rules => rules.filter(item => item.id !== rule.id))} aria-label={`Remove ${rule.name}`} title="Remove this rule">×</button>
     </article>)}
     {customRules.length > 0 && rules.length > 0 && <h4 className="rule-group">Built-in</h4>}
-    {rules.map(rule => <article key={rule.id} className={`rule${smirks.trim() === rule.smirks ? ' active' : ''}`}>
+    {shown.map(rule => <article key={rule.id} className={`rule${smirks.trim() === rule.smirks ? ' active' : ''}`}>
      <button className="rule-main" onClick={() => select(rule.smirks, true)}>
       <span className="rule-head"><strong>{rule.name}</strong><span className="rule-category">{rule.topic}</span></span>
       <span className="rule-field"><span>Type</span>{rule.category} · {rule.stress}</span>
@@ -217,8 +198,23 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
     </article>)}
     {!rules.length && !customRules.length && !libraryError && <p className="muted">No reactions match.</p>}
    </div>
+   {pageCount > 1 && <Pager page={current} pageCount={pageCount} onGo={goTo} />}
   </section>
  </>
+}
+
+function Pager({ page, pageCount, onGo }: { page: number; pageCount: number; onGo: (page: number) => void }) {
+ // Always offer the first and last page, with a short window around the current one.
+ const window = [page - 1, page, page + 1].filter(value => value > 1 && value < pageCount)
+ const numbers = [1, ...window, pageCount].filter((value, index, all) => all.indexOf(value) === index)
+ return <nav className="pager" aria-label="Reaction library pages">
+  <button onClick={() => onGo(page - 1)} disabled={page === 1} aria-label="Previous page">Previous</button>
+  <span className="pager-pages">{numbers.map((value, index) => <span key={value}>
+   {index > 0 && value - numbers[index - 1] > 1 && <span className="pager-gap">…</span>}
+   <button className={value === page ? 'active' : ''} onClick={() => onGo(value)} aria-current={value === page ? 'page' : undefined}>{value}</button>
+  </span>)}</span>
+  <button onClick={() => onGo(page + 1)} disabled={page === pageCount} aria-label="Next page">Next</button>
+ </nav>
 }
 
 function ConceptNote({ concept }: { concept: Concept }) {

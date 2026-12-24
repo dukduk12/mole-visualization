@@ -58,3 +58,14 @@
  display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 999px;
  background: #e0e7ff; color: #3730a3; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: help;
 }
+
+.pager { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.pager-pages { display: flex; align-items: center; gap: 4px; }
+.pager-gap { padding: 0 2px; color: #94a3b8; }
+.pager button {
+ min-width: 32px; padding: 5px 10px; border: 1px solid #e2e8f0; border-radius: 6px;
+ background: #fff; color: #334155; font: inherit; font-size: 12.5px; cursor: pointer;
+}
+.pager button:hover:not(:disabled) { border-color: #94a3b8; }
+.pager button:disabled { color: #cbd5e1; cursor: default; }
+.pager button.active { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 600; }
