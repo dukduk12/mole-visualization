@@ -25,7 +25,6 @@ export function InorganicPanel({ profile }: { profile: InorganicProfile }) {
       <div><span>Net formal charge</span><strong>{profile.net_charge > 0 ? `+${profile.net_charge}` : profile.net_charge}</strong></div>
       <div><span>Components</span><strong>{profile.fragment_count}</strong></div>
       <div><span>Metals</span><strong>{profile.metal_symbols.join(', ') || 'None'}</strong></div>
-      <div><span>Solid / crystal</span><strong>Unknown · CIF needed</strong></div>
     </div>
     <CoordinationGeometryPanel />
   </div>

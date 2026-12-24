@@ -58,8 +58,7 @@ export function CoordinationGeometryPanel() {
   }
 
   return <section className="coordination-geometry">
-    <h3>3D coordination geometry</h3>
-    <p>Supply XYZ coordinates in Å. Shape is inferred from nearby atoms, not from the 2D drawing.</p>
+    <h3>3D geometry</h3>
     <textarea value={xyz} onChange={event => { setXyz(event.target.value); setAnalysis(null) }} rows={5} aria-label="XYZ coordinates" placeholder={'7\nFe–N6 example\nFe 0 0 0\nN 2 0 0\nN -2 0 0\nN 0 2 0\nN 0 -2 0\nN 0 0 2\nN 0 0 -2'} />
     <div className="coordination-actions">
       <label>Open .xyz<input type="file" accept=".xyz,text/plain" onChange={event => {
@@ -68,7 +67,7 @@ export function CoordinationGeometryPanel() {
         if (file.size > 50_000) { setError('XYZ file must be 50 KB or smaller.'); return }
         void file.text().then(text => { setXyz(text); setAnalysis(null); setError('') })
       }} /></label>
-      <button type="button" onClick={() => void analyze()} disabled={!xyz.trim() || busy}>{busy ? 'Analyzing…' : 'Analyze shape'}</button>
+      <button type="button" onClick={() => void analyze()} disabled={!xyz.trim() || busy}>{busy ? 'Analyzing…' : 'Analyze'}</button>
     </div>
     {error && <p className="coordination-error" role="alert">{error}</p>}
     {analysis && <div className="coordination-results">
