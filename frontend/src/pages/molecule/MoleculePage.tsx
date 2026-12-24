@@ -161,8 +161,8 @@ export function MoleculePage(){
         <Property label="Molecular formula" value={properties.formula} />
         <Property label="Molecular weight" value={`${properties.molecular_weight.toFixed(2)} g/mol`} />
         <Property label="Exact mass" value={`${properties.exact_mass.toFixed(4)} Da`} />
-        <Property label="LogP" value={properties.logp.toFixed(2)} />
-        <Property label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} />
+        <ExplainedProperty label="LogP" value={properties.logp.toFixed(2)} explanation="Estimated octanol/water partition coefficient. Higher values mean greater lipophilicity." />
+        <ExplainedProperty label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} explanation="Topological polar surface area estimated from the molecule's polar atoms." />
         <Property label="H-bond donors / acceptors" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
        </> : infoTab==='inorganic' ? <InorganicPanel profile={properties.inorganic_profile} /> : <>
         {visible('rings') && <section className="info-section"><h3>Ring types</h3>
@@ -210,6 +210,7 @@ export function MoleculePage(){
  )
 }
 function Property({label,value}:{label:string;value:string}){return <div className="property"><span>{label}</span><strong>{value}</strong></div>}
+function ExplainedProperty({label,value,explanation}:{label:string;value:string;explanation:string}){return <div className="property"><span className="property-with-help">{label}<details className="property-help"><summary aria-label={`About ${label}`}>i</summary><span className="property-help-text">{explanation}</span></details></span><strong>{value}</strong></div>}
 type FeatureItem={label:string;value:number;display?:string;feature:StructureFeature;description?:string}
 function groupItems(features:FunctionalGroup[],properties:Properties,showAll:boolean):FeatureItem[]{return functionalGroups.filter(({feature})=>features.includes(feature)&&(showAll||properties.functional_groups[feature]>0)).map(({feature,label})=>({feature,label,value:properties.functional_groups[feature]}))}
 function CarbonylNitrogenGroup({properties,showAll,selected,onClick}:{properties:Properties;showAll:boolean;selected:StructureFeature|null;onClick:(feature:StructureFeature)=>void}){const count=properties.functional_groups.fg_carbonyl_nitrogen;return <div className="group-family group-family-nested"><Feature label="Amide-related (C=O–N)" value={String(count)} zero={count===0} feature="fg_carbonyl_nitrogen" selected={selected} onClick={onClick} /><div className="group-children"><FeatureRows items={groupItems(carbonylNitrogenSubtypes,properties,showAll)} selected={selected} onClick={onClick} /></div></div>}
