@@ -1,3 +1,4 @@
+from collections import Counter
 from rdkit import Chem
 from rdkit.Chem import Crippen, Descriptors, Lipinski, QED, rdMolDescriptors, rdChemReactions
 from rdkit.Chem.Scaffolds import MurckoScaffold
@@ -309,9 +310,21 @@ class RdkitChemistry:
         symbols = {Chem.BondType.SINGLE: '–', Chem.BondType.DOUBLE: '=',
                    Chem.BondType.TRIPLE: '≡', Chem.BondType.AROMATIC: ':'}
 
+        def element(atom):
+            symbol = atom.GetSymbol()
+            if symbol == '*':
+                smarts = atom.GetSmarts()
+                symbol = 'X' if any(halogen in smarts for halogen in ('F', 'Cl', 'Br', 'I')) else 'R'
+            return symbol
+
+        def charge(atom):
+            value = atom.GetFormalCharge()
+            return {0: '', 1: '⁺', -1: '⁻'}.get(value, f'{value:+d}')
+
         def label(bond, bond_type=None):
-            return (f'{bond.GetBeginAtom().GetSymbol()}{symbols.get(bond_type or bond.GetBondType(), "~")}'
-                    f'{bond.GetEndAtom().GetSymbol()}')
+            first, second = sorted((element(bond.GetBeginAtom()), element(bond.GetEndAtom())),
+                                   key=lambda symbol: (symbol != 'C', symbol))
+            return f'{first}{symbols.get(bond_type or bond.GetBondType(), "~")}{second}'
 
         result = {'reactant_atoms': [], 'reactant_bonds': [], 'product_atoms': [], 'product_bonds': [],
                   'changed_bonds': [], 'atom_symbols': [], 'broken': [], 'formed': [], 'changed': []}
@@ -330,6 +343,8 @@ class RdkitChemistry:
                     if mapped is None or (mapped.GetAtomicNum() != atom.GetAtomicNum()
                                           or mapped.GetFormalCharge() != atom.GetFormalCharge()):
                         center_atoms.add(atom.GetIdx())
+                        if mapped is not None and side == 'reactant':
+                            result['changed'].append(f'{element(atom)}{charge(atom)} → {element(mapped)}{charge(mapped)}')
                 for bond in template.GetBonds():
                     key = frozenset((bond.GetBeginAtom().GetAtomMapNum(), bond.GetEndAtom().GetAtomMapNum()))
                     other_type = other_bonds.get(key) if 0 not in key else None
@@ -338,7 +353,11 @@ class RdkitChemistry:
                     center_atoms.update((bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()))
                     if other_type is None:
                         result[f'{side}_bonds'].append(bond_offset + bond.GetIdx())
-                        result['broken' if side == 'reactant' else 'formed'].append(label(bond))
+                        # Bonds inside a leaving or incoming fragment are drawn
+                        # but not listed: only the bonds joining it to mapped
+                        # atoms are actually broken or formed.
+                        if key != {0}:
+                            result['broken' if side == 'reactant' else 'formed'].append(label(bond))
                     else:
                         result['changed_bonds'].append(bond_offset + bond.GetIdx())
                         if side == 'reactant':
@@ -346,6 +365,9 @@ class RdkitChemistry:
                 result[f'{side}_atoms'] += sorted(atom_offset + index for index in center_atoms)
             atom_offset += template.GetNumAtoms()
             bond_offset += template.GetNumBonds()
+        for key in ('broken', 'formed', 'changed'):
+            counts = Counter(result[key])
+            result[key] = [f'{name} ×{count}' if count > 1 else name for name, count in counts.items()]
         return result
 
     def reaction(self, smirks: str) -> dict:
@@ -377,17 +399,89 @@ class RdkitChemistry:
                                                          'product_bonds', 'changed_bonds', 'atom_symbols')},
                 'warning': f'{warnings} mapping warning(s)' if warnings else None}
 
-    def run_reaction(self, smirks: str, reactants: str) -> list[str]:
+    def apply_reaction(self, smirks: str, reactants: str, limit: int = 4) -> list[dict]:
+        """Run a rule on real molecules and draw each distinct outcome.
+
+        A one-template rule treats the whole input as one molecule; a rule
+        with more templates needs one dot-separated molecule per template and
+        returns no outcomes when the count does not fit.
+        """
         reaction, _ = self._reaction(smirks)
-        molecules = [Chem.MolFromSmiles(part) for part in reactants.split('.')]
-        if any(molecule is None for molecule in molecules) or len(molecules) != reaction.GetNumReactantTemplates():
-            raise InvalidStructure('Reactants do not fit this reaction rule')
-        products = set()
-        for outcome in reaction.RunReactants(molecules):
+        if not reactants or len(reactants) > 2000:
+            raise InvalidStructure('Invalid reactant SMILES')
+        count = reaction.GetNumReactantTemplates()
+        molecules = [Chem.MolFromSmiles(part) for part in ([reactants] if count == 1 else reactants.split('.'))]
+        if any(molecule is None or molecule.GetNumAtoms() == 0 for molecule in molecules):
+            raise InvalidStructure('Invalid reactant SMILES')
+        if len(molecules) != count or sum(molecule.GetNumAtoms() for molecule in molecules) > 150:
+            return []
+
+        center = self._reaction_center(reaction)
+        template_maps = [atom.GetAtomMapNum() for template in reaction.GetReactants() for atom in template.GetAtoms()]
+        center_maps = {template_maps[index] for index in center['reactant_atoms'] if template_maps[index]}
+
+        outcomes, seen = [], set()
+        for products in reaction.RunReactants(tuple(molecules), 100):
             try:
-                for product in outcome:
+                for product in products:
                     Chem.SanitizeMol(product)
-                products.add('.'.join(Chem.MolToSmiles(product) for product in outcome))
             except Exception:
                 continue
-        return sorted(products)
+            key = '.'.join(Chem.MolToSmiles(product) for product in products)
+            if key in seen:
+                continue
+            seen.add(key)
+            outcomes.append(self._draw_outcome(molecules, products, center_maps, key))
+            if len(outcomes) == limit:
+                break
+        return outcomes
+
+    def _draw_outcome(self, molecules, products, center_maps: set[int], key: str) -> dict:
+        kept: set[tuple[int, int]] = set()
+        reactant_center: set[tuple[int, int]] = set()
+        product_center: list[set[int]] = []
+        for product in products:
+            atoms = set()
+            for atom in product.GetAtoms():
+                if not atom.HasProp('react_atom_idx'):
+                    atoms.add(atom.GetIdx())  # added by the rule
+                    continue
+                source = (atom.GetIntProp('react_idx'), atom.GetIntProp('react_atom_idx'))
+                kept.add(source)
+                if atom.HasProp('old_mapno') and atom.GetIntProp('old_mapno') in center_maps:
+                    atoms.add(atom.GetIdx())
+                    reactant_center.add(source)
+            product_center.append(atoms)
+        # Reactant atoms that reach no product were removed by the rule.
+        for molecule_index, molecule in enumerate(molecules):
+            reactant_center.update((molecule_index, atom.GetIdx()) for atom in molecule.GetAtoms()
+                                   if (molecule_index, atom.GetIdx()) not in kept)
+
+        drawing = rdChemReactions.ChemicalReaction()
+        result = {'reactant_atoms': [], 'reactant_bonds': [], 'product_atoms': [], 'product_bonds': [],
+                  'changed_bonds': [], 'atom_symbols': []}
+        atom_offset = bond_offset = 0
+        pieces = [('reactant', molecule, {index for source, index in reactant_center if source == position})
+                  for position, molecule in enumerate(molecules)]
+        pieces += [('product', product, atoms) for product, atoms in zip(products, product_center)]
+        for side, molecule, atoms in pieces:
+            copy = Chem.Mol(molecule)
+            for atom in copy.GetAtoms():
+                atom.SetAtomMapNum(0)
+            try:
+                Chem.Kekulize(copy, clearAromaticFlags=True)
+            except Exception:
+                pass
+            (drawing.AddReactantTemplate if side == 'reactant' else drawing.AddProductTemplate)(copy)
+            result['atom_symbols'] += [atom.GetSymbol() for atom in copy.GetAtoms()]
+            result[f'{side}_atoms'] += sorted(atom_offset + index for index in atoms)
+            result[f'{side}_bonds'] += [bond_offset + bond.GetIdx() for bond in copy.GetBonds()
+                                        if bond.GetBeginAtomIdx() in atoms and bond.GetEndAtomIdx() in atoms]
+            atom_offset += copy.GetNumAtoms()
+            bond_offset += copy.GetNumBonds()
+        try:
+            rdChemReactions.Compute2DCoordsForReaction(drawing)
+            rxn_block = rdChemReactions.ReactionToRxnBlock(drawing)
+        except Exception as exc:
+            raise InvalidStructure('Could not draw this reaction outcome') from exc
+        return {'products': key, 'rxn_block': rxn_block, 'center': result}

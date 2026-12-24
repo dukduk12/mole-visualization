@@ -17,6 +17,11 @@ class SmirksInput(BaseModel):
     smirks: str = Field(min_length=1, max_length=4000)
 
 
+class ApplyReactionInput(BaseModel):
+    reactants: str = Field(min_length=1, max_length=2000)
+    smirks: str | None = Field(default=None, max_length=4000)
+
+
 class HighlightInput(BaseModel):
     molfile: str = Field(min_length=1, max_length=200_000)
     feature: str
@@ -72,6 +77,16 @@ def validate_reaction(body: SmirksInput):
 @router.post('/reactions/preview')
 def preview_reaction(body: SmirksInput):
     return run(lambda: service.preview_reaction(body.smirks))
+
+
+@router.post('/reactions/apply')
+def apply_reaction(body: ApplyReactionInput):
+    return run(lambda: service.apply_reaction(body.reactants, body.smirks))
+
+
+@router.get('/reactions/library')
+def reaction_library():
+    return run(service.reaction_library)
 
 
 @router.post('/molecules', status_code=201)

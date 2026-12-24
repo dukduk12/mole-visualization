@@ -3,9 +3,10 @@ import { MoleculeEditor, type KetcherInstance } from '../../features/molecule-ed
 import { AtomIdOverlay } from '../../features/molecule-editor/ui/AtomIdOverlay'
 import { SmilesInput } from '../../features/smiles-input/ui/SmilesInput'
 import { SmilesAtomMap } from '../../features/smiles-input/ui/SmilesAtomMap'
-import { chemistryApi, type FunctionalGroup, type Properties, type ReactionInfo, type StructureFeature } from '../../shared/api/chemistry'
+import { chemistryApi, type FunctionalGroup, type Properties, type StructureFeature } from '../../shared/api/chemistry'
 import { ErrorDialog } from '../../shared/ui/ErrorDialog'
 import { StructureFilters } from './StructureFilters'
+import { ReactionPanel } from './ReactionPanel'
 import './MoleculePage.css'
 const starter='CC(=O)Oc1ccccc1C(=O)O'
 const functionalGroups: {feature:FunctionalGroup;label:string}[] = [
@@ -60,7 +61,7 @@ export function MoleculePage(){
  const [numberingBusy,setNumberingBusy]=useState(false)
  const suppressChange=useRef(false)
  const numberedMolfile=useRef<string|null>(null)
- const [smirks,setSmirks]=useState(''),[reaction,setReaction]=useState<ReactionInfo|null>(null)
+ const [smirks,setSmirks]=useState('')
  const [error,setError]=useState(''),[busy,setBusy]=useState(false)
  const [mode,setMode]=useState<'molecule'|'reaction'>('molecule')
  const modeRef=useRef(mode)
@@ -107,21 +108,6 @@ export function MoleculePage(){
   finally{suppressChange.current=false;setNumberingBusy(false)}
  }
  async function download(format:'ket'|'rxn'){if(!editor)return;try{const content=format==='ket'?await editor.getKet():await editor.getRxn();const url=URL.createObjectURL(new Blob([content],{type:'text/plain'}));const link=document.createElement('a');link.href=url;link.download=`molecule.${format}`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{setError(format==='rxn'?'Draw a reaction arrow before exporting an RXN file.':'Could not save the file.')}}
- useEffect(()=>{
-  if(mode!=='reaction'||!editor||!smirks.trim())return
-  let cancelled=false
-  const debounce=setTimeout(async()=>{
-   try{
-    const preview=await chemistryApi.reactionPreview(smirks.trim())
-    if(cancelled)return
-    await editor.setMolecule(preview.rxn_block)
-    if(cancelled)return
-    setReaction(preview)
-    setError('')
-   }catch(cause){if(!cancelled){setReaction(null);setError(cause instanceof Error?cause.message:'Could not draw this reaction.')}}
-  },650)
-  return()=>{cancelled=true;clearTimeout(debounce)}
- },[mode,smirks,editor])
  const visible=(filter:string)=>infoFilter===filter
  return (
   <div className="page">
@@ -135,7 +121,7 @@ export function MoleculePage(){
       <h1>Editor</h1>
       <div className="panel-controls">
        <div className="segmented" aria-label="Editor mode">
-        <button className={mode === 'molecule' ? 'active' : ''} onClick={() => { modeRef.current='molecule'; setMode('molecule'); setSelectedFeature(null); setError('') }}>Molecule</button>
+        <button className={mode === 'molecule' ? 'active' : ''} onClick={() => { if(editor&&mode==='reaction'&&smiles)void editor.setMolecule(smiles).catch(()=>setError('Could not restore the molecule.')); modeRef.current='molecule'; setMode('molecule'); setSelectedFeature(null); setError('') }}>Molecule</button>
         <button className={mode === 'reaction' ? 'active' : ''} onClick={() => { modeRef.current='reaction'; setMode('reaction'); setSelectedFeature(null); if(editor)void hideNumbers(editor); setError('') }}>Reaction</button>
        </div>
       </div>
@@ -195,10 +181,7 @@ export function MoleculePage(){
        </>}
       </div> : <p className="muted">Molecule properties are unavailable.</p>}</section>
      </>}
-     {mode === 'reaction' && <section className="card"><h2>SMIRKS</h2>
-      <textarea value={smirks} onChange={event => {setSmirks(event.target.value);setReaction(null)}} placeholder="[C:1]=[O:2]>>[C:1]-[O:2]" aria-label="SMIRKS input" />
-      {reaction && <p className="valid">✓ {reaction.reactant_templates} reactant{reaction.reactant_templates===1?'':'s'} → {reaction.product_templates} product{reaction.product_templates===1?'':'s'}{reaction.warning && ` · ${reaction.warning}`}</p>}
-     </section>}
+     {mode === 'reaction' && <ReactionPanel editor={editor} smirks={smirks} moleculeSmiles={smiles} onSmirksChange={setSmirks} onError={setError} />}
      {error && <div className="error" role="alert">{error}</div>}
     </aside>
    </main>

@@ -44,6 +44,81 @@ class ChemistryApiTests(unittest.TestCase):
                             for template in (*preview.GetReactants(), *preview.GetProducts())
                             for atom in template.GetAtoms()))
 
+    def test_reaction_center_follows_atom_maps(self):
+        smirks = '[C:1](=[O:2])[OX2:3][#6:4]>>[C:1](=[O:2])[OH].[OH:3][#6:4]'
+        preview = self.client.post('/api/reactions/preview', json={'smirks': smirks}).json()
+        center = preview['center']
+        # Reactant atoms 0-3, product atoms 4-6 (acid) and 7-8 (alcohol).
+        self.assertEqual(center['atom_symbols'], ['C', 'O', 'O', 'C', 'C', 'O', 'O', 'O', 'C'])
+        self.assertEqual(center['reactant_atoms'], [0, 2])
+        self.assertEqual(center['reactant_bonds'], [1])
+        self.assertEqual(center['product_atoms'], [4, 6])
+        self.assertEqual(center['product_bonds'], [4])
+        self.assertEqual(center['changed_bonds'], [])
+        self.assertEqual(preview['changes'], {'broken': ['C–O'], 'formed': ['C–O'], 'changed': []})
+        reduction = self.client.post('/api/reactions/preview', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'}).json()
+        self.assertEqual(reduction['center']['changed_bonds'], [0, 1])
+        self.assertEqual(reduction['changes']['changed'], ['C=O → C–O'])
+        ionised = self.client.post('/api/reactions/preview', json={'smirks': '[C:1](=[O:2])[OH:3]>>[C:1](=[O:2])[O-:3]'}).json()
+        self.assertEqual(ionised['changes']['changed'], ['O → O⁻'])
+        self.assertEqual(ionised['center']['reactant_atoms'], [2])
+
+    def test_leaving_group_bonds_are_drawn_but_not_listed(self):
+        smirks = '[C:1](=[O:2])[CX4:3][C](=O)[OH]>>[C:1](=[O:2])[C:3]'
+        preview = self.client.post('/api/reactions/preview', json={'smirks': smirks}).json()
+        self.assertEqual(preview['changes']['broken'], ['C–C'])
+        self.assertEqual(len(preview['center']['reactant_bonds']), 3)
+        halide = self.client.post('/api/reactions/validate', json={'smirks': '[CX4:1][Cl,Br,I]>>[C:1][OH]'}).json()
+        self.assertEqual(halide['changes'], {'broken': ['C–X'], 'formed': ['C–O'], 'changed': []})
+
+    def test_reaction_library_rules_run_on_their_examples(self):
+        response = self.client.get('/api/reactions/library')
+        self.assertEqual(response.status_code, 200)
+        library = response.json()
+        self.assertGreaterEqual(len(library), 20)
+        self.assertEqual(len({rule['id'] for rule in library}), len(library))
+        for rule in library:
+            with self.subTest(rule=rule['id']):
+                self.assertTrue(rule['example_products'], 'rule produced nothing from its example')
+                changes = rule['changes']
+                self.assertTrue(changes['broken'] or changes['formed'] or changes['changed'])
+        by_id = {rule['id']: rule for rule in library}
+        self.assertEqual(by_id['ester_hydrolysis']['example_products'], 'CC(=O)O.O=C(O)c1ccccc1O')
+        self.assertEqual(by_id['nitro_reduction']['example_products'], 'Nc1ccccc1')
+        self.assertEqual(by_id['diels_alder']['example_products'], 'C1=CCCCC1')
+
+    def test_apply_library_to_drawn_molecule(self):
+        response = self.client.post('/api/reactions/apply', json={'reactants': 'CC(=O)Oc1ccccc1C(=O)O'})
+        self.assertEqual(response.status_code, 200)
+        results = {result['rule_id']: result for result in response.json()}
+        self.assertIn('ester_hydrolysis', results)
+        self.assertNotIn('keto_enol', results)  # esters are not enolised by this rule
+        outcome = results['ester_hydrolysis']['outcomes'][0]
+        self.assertEqual(outcome['products'], 'CC(=O)O.O=C(O)c1ccccc1O')
+        center = outcome['center']
+        symbols = center['atom_symbols']
+        # The acyl carbon and the ester oxygen of aspirin are the reacting atoms.
+        self.assertEqual(center['reactant_atoms'], [1, 3])
+        self.assertEqual([symbols[index] for index in center['reactant_atoms']], ['C', 'O'])
+        self.assertEqual(len(center['reactant_bonds']), 1)
+        self.assertEqual(sorted(symbols[index] for index in center['product_atoms']), ['C', 'O', 'O'])
+        self.assertIn('$RXN', outcome['rxn_block'])
+
+    def test_apply_single_rule_and_two_reactant_rules(self):
+        ester = self.client.post('/api/reactions/apply', json={
+            'reactants': 'CC(=O)O.CCO',
+            'smirks': '[C:1](=[O:2])[OH].[OH:3][CX4:4]>>[C:1](=[O:2])[O:3][C:4]'}).json()
+        self.assertEqual(ester[0]['rule_id'], 'fischer_esterification')
+        self.assertEqual(ester[0]['outcomes'][0]['products'], 'CCOC(C)=O')
+        # A one-molecule input never satisfies a two-reactant rule.
+        alone = self.client.post('/api/reactions/apply', json={'reactants': 'CC(=O)O'}).json()
+        self.assertNotIn('fischer_esterification', {result['rule_id'] for result in alone})
+        custom = self.client.post('/api/reactions/apply', json={'reactants': 'CCO', 'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'}).json()
+        self.assertEqual(custom[0]['name'], 'Current rule')
+        self.assertEqual(custom[0]['outcomes'], [])
+        invalid = self.client.post('/api/reactions/apply', json={'reactants': 'C('})
+        self.assertEqual(invalid.status_code, 422)
+
     def test_highlight_returns_drawing_atom_indices(self):
         benzene = Chem.MolToMolBlock(Chem.MolFromSmiles('c1ccccc1O'))
         response = self.client.post('/api/molecules/highlight', json={'molfile': benzene, 'feature': 'aromatic_rings'})
