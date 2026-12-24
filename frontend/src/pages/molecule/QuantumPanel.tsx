@@ -10,6 +10,9 @@ export function QuantumPanel({ smiles, charge, profile, active }: { smiles: stri
   const key = `${smiles}|${unpaired}`
   const result = calculation?.key === key ? calculation.result : null
   const error = failure?.key === key ? failure.message : null
+  const maxFukui = result ? Math.max(0, ...result.fukui_indices.flatMap(item => [item.f_plus, item.f_minus])) : 0
+  const topGain = result?.fukui_indices.length ? result.fukui_indices.reduce((best, item) => item.f_plus > best.f_plus ? item : best) : null
+  const topLoss = result?.fukui_indices.length ? result.fukui_indices.reduce((best, item) => item.f_minus > best.f_minus ? item : best) : null
   const unsupported = profile.fragment_count !== 1
     ? 'Load one connected molecular species to calculate its orbitals.'
     : profile.metal_symbols.length > 0
@@ -45,10 +48,14 @@ export function QuantumPanel({ smiles, charge, profile, active }: { smiles: stri
         <div className="orbital-gap">Gap {result.gap_ev.toFixed(3)} eV</div>
         <div className="orbital-level homo"><span>{result.unpaired_electrons ? 'HOMO / SOMO' : 'HOMO'}</span><i /><strong>{result.homo_ev.toFixed(3)} eV</strong></div>
       </div>
-      <section className="fukui-section"><h3>Atomic Fukui indices</h3><p>f+ electron gain · f− electron loss</p>
+      <section className="fukui-section"><h3>Where electrons change</h3><p>Fukui index · larger values mark stronger response within this calculation</p>
+        <div className="fukui-highlights">
+          {topGain && topGain.f_plus > 0 && <div><span>Electron gain · f+</span><strong>{topGain.element}{topGain.atom}</strong></div>}
+          {topLoss && topLoss.f_minus > 0 && <div><span>Electron loss · f−</span><strong>{topLoss.element}{topLoss.atom}</strong></div>}
+        </div>
         <div className="fukui-table" role="table" aria-label="Atomic Fukui indices">
           <div role="row" className="fukui-head"><span role="columnheader">Atom</span><span role="columnheader">f+</span><span role="columnheader">f−</span></div>
-          {result.fukui_indices.map(item => <div role="row" key={item.atom}><span role="cell">{item.atom} · {item.element}</span><strong role="cell">{item.f_plus.toFixed(3)}</strong><strong role="cell">{item.f_minus.toFixed(3)}</strong></div>)}
+          {result.fukui_indices.map(item => <div role="row" key={item.atom}><span role="cell">{item.atom} · {item.element}</span><span role="cell" className="fukui-value"><i style={{width:`${maxFukui > 0 ? Math.max(0,item.f_plus)/maxFukui*100 : 0}%`}} /><strong>{item.f_plus.toFixed(3)}</strong></span><span role="cell" className="fukui-value loss"><i style={{width:`${maxFukui > 0 ? Math.max(0,item.f_minus)/maxFukui*100 : 0}%`}} /><strong>{item.f_minus.toFixed(3)}</strong></span></div>)}
         </div>
       </section>
       <details className="quantum-extra"><summary>More results</summary>
