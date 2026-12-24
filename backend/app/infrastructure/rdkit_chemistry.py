@@ -133,6 +133,26 @@ class RdkitChemistry:
         molecule = self._molecule(smiles)
         stereocenters = self._stereocenters(molecule)
         scaffold = MurckoScaffold.GetScaffoldForMol(molecule)
+        # QED models drug likeness for organic compounds, not ions, salts, or
+        # inorganic carbon species such as CO2 and carbonate.
+        has_organic_carbon = any(
+            atom.GetAtomicNum() == 6 and (
+                any(neighbor.GetAtomicNum() == 6 for neighbor in atom.GetNeighbors())
+                or atom.GetTotalNumHs(includeNeighbors=True) > 0
+                or any(neighbor.GetAtomicNum() in (7, 9, 17, 35, 53)
+                       and molecule.GetBondBetweenAtoms(atom.GetIdx(), neighbor.GetIdx()).GetBondType() == Chem.BondType.SINGLE
+                       for neighbor in atom.GetNeighbors()))
+            for atom in molecule.GetAtoms()
+        )
+        has_metal = any(
+            atom.GetAtomicNum() in (3, 4, 11, 12, 13, 19, 20, 31, 37, 38, 49, 50, 55, 56, 81, 82, 83)
+            or 21 <= atom.GetAtomicNum() <= 30
+            or 39 <= atom.GetAtomicNum() <= 48
+            or 57 <= atom.GetAtomicNum() <= 80
+            or atom.GetAtomicNum() >= 89
+            for atom in molecule.GetAtoms()
+        )
+        qed_applicable = has_organic_carbon and not has_metal and len(Chem.GetMolFrags(molecule)) == 1
         return {
             'canonical_smiles': Chem.MolToSmiles(molecule, isomericSmiles=True),
             'formula': rdMolDescriptors.CalcMolFormula(molecule),
@@ -151,6 +171,7 @@ class RdkitChemistry:
             'bridgehead_atom_count': rdMolDescriptors.CalcNumBridgeheadAtoms(molecule),
             'amide_bond_count': rdMolDescriptors.CalcNumAmideBonds(molecule),
             'qed': QED.qed(molecule),
+            'qed_applicable': qed_applicable,
             'aromatic_ring_count': rdMolDescriptors.CalcNumAromaticRings(molecule),
             'aromatic_atom_count': sum(atom.GetIsAromatic() for atom in molecule.GetAtoms()),
             'formal_charge': Chem.GetFormalCharge(molecule),
