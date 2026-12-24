@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { chemistryApi, type InorganicProfile, type QuantumResult } from '../../shared/api/chemistry'
+import { OrbitalViewer } from './OrbitalViewer'
 import './QuantumPanel.css'
 
 export function QuantumPanel({ smiles, charge, profile, active }: { smiles: string; charge: number; profile: InorganicProfile; active: boolean }) {
@@ -10,6 +11,9 @@ export function QuantumPanel({ smiles, charge, profile, active }: { smiles: stri
   const key = `${smiles}|${unpaired}`
   const result = calculation?.key === key ? calculation.result : null
   const error = failure?.key === key ? failure.message : null
+  const maxFukui = result ? Math.max(0, ...result.fukui_indices.flatMap(item => [item.f_plus, item.f_minus])) : 0
+  const topGain = result?.fukui_indices.length ? result.fukui_indices.reduce((best, item) => item.f_plus > best.f_plus ? item : best) : null
+  const topLoss = result?.fukui_indices.length ? result.fukui_indices.reduce((best, item) => item.f_minus > best.f_minus ? item : best) : null
   const unsupported = profile.fragment_count !== 1
     ? 'Load one connected molecular species to calculate its orbitals.'
     : profile.metal_symbols.length > 0
@@ -40,16 +44,26 @@ export function QuantumPanel({ smiles, charge, profile, active }: { smiles: stri
     {error && <p className="quantum-error" role="alert">{error}</p>}
     {result && <div className="quantum-result">
       <div className="quantum-result-head" title="Semiempirical gas-phase calculation on an optimized 3D structure"><strong>{result.method}</strong><span>xTB {result.xtb_version}</span></div>
-      <div className="orbital-diagram" aria-label="HOMO and LUMO energy levels">
+      <div className="orbital-diagram" aria-label="HOMO and LUMO energy levels" title="Calculated orbital gap; not a measured optical gap">
         <div className="orbital-level lumo"><span>LUMO</span><i /><strong>{result.lumo_ev.toFixed(3)} eV</strong></div>
         <div className="orbital-gap">Gap {result.gap_ev.toFixed(3)} eV</div>
         <div className="orbital-level homo"><span>{result.unpaired_electrons ? 'HOMO / SOMO' : 'HOMO'}</span><i /><strong>{result.homo_ev.toFixed(3)} eV</strong></div>
       </div>
+      <OrbitalViewer result={result} active={active} />
+      <section className="fukui-section"><h3>Atomic Fukui indices</h3>
+        <div className="fukui-highlights">
+          {topGain && topGain.f_plus > 0 && <div><span>Electron gain · f+</span><strong>{topGain.element}{topGain.atom}</strong></div>}
+          {topLoss && topLoss.f_minus > 0 && <div><span>Electron loss · f−</span><strong>{topLoss.element}{topLoss.atom}</strong></div>}
+        </div>
+        <div className="fukui-table" role="table" aria-label="Atomic Fukui indices">
+          <div role="row" className="fukui-head"><span role="columnheader">Atom</span><span role="columnheader">f+</span><span role="columnheader">f−</span></div>
+          {result.fukui_indices.map(item => <div role="row" key={item.atom}><span role="cell">{item.atom} · {item.element}</span><span role="cell" className="fukui-value"><i style={{width:`${maxFukui > 0 ? Math.max(0,item.f_plus)/maxFukui*100 : 0}%`}} /><strong>{item.f_plus.toFixed(3)}</strong></span><span role="cell" className="fukui-value loss"><i style={{width:`${maxFukui > 0 ? Math.max(0,item.f_minus)/maxFukui*100 : 0}%`}} /><strong>{item.f_minus.toFixed(3)}</strong></span></div>)}
+        </div>
+      </section>
       <details className="quantum-extra"><summary>More results</summary>
         <div className="quantum-metrics"><div><span>Dipole moment</span><strong>{result.dipole_debye.toFixed(3)} D</strong></div><div><span>Total energy</span><strong>{result.total_energy_hartree.toFixed(6)} Eh</strong></div></div>
         <details className="quantum-charges"><summary>Atomic partial charges</summary><div>{result.atom_charges.map(item => <div key={item.atom}><span>{item.atom} · {item.element}</span><strong>{item.charge >= 0 ? '+' : ''}{item.charge.toFixed(3)}</strong></div>)}</div></details>
       </details>
-      <p className="quantum-note">Model orbital gap · not an optical gap</p>
     </div>}
   </div>
 }

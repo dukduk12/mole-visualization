@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "3dmol": "^3.0.0",
     "events": "^3.3.0",
     "ketcher-core": "^3.21.0",
     "ketcher-react": "^3.21.0",
