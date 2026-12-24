@@ -1,5 +1,6 @@
 from collections import Counter
 from rdkit import Chem
+from rdkit.Chem.Draw import rdMolDraw2D
 from rdkit.Chem import Crippen, Descriptors, Lipinski, QED, rdMolDescriptors, rdChemReactions
 from rdkit.Chem.Scaffolds import MurckoScaffold
 from app.infrastructure.inorganic_profile import inorganic_profile, is_metal
@@ -414,6 +415,27 @@ class RdkitChemistry:
                 'center': {key: center[key] for key in ('reactant_atoms', 'reactant_bonds', 'product_atoms',
                                                          'product_bonds', 'changed_bonds', 'atom_symbols')},
                 'warning': f'{warnings} mapping warning(s)' if warnings else None}
+
+    def reaction_image(self, reactants: str, products: str, width: int = 560, height: int = 170) -> str:
+        """Draw a concrete example reaction as an SVG, with each reactant coloured."""
+        if not reactants or not products or len(reactants) + len(products) > 4000:
+            raise InvalidStructure('Nothing to draw')
+        for part in (*reactants.split('.'), *products.split('.')):
+            if Chem.MolFromSmiles(part) is None:
+                raise InvalidStructure('Invalid molecule in this example')
+        try:
+            reaction = rdChemReactions.ReactionFromSmarts(f'{reactants}>>{products}', useSmiles=True)
+            if reaction is None:
+                raise InvalidStructure('Could not draw this example')
+            drawer = rdMolDraw2D.MolDraw2DSVG(width, height)
+            drawer.drawOptions().clearBackground = False
+            drawer.DrawReaction(reaction, highlightByReactant=True)
+            drawer.FinishDrawing()
+        except InvalidStructure:
+            raise
+        except Exception as exc:
+            raise InvalidStructure('Could not draw this example') from exc
+        return drawer.GetDrawingText()
 
     def apply_reaction(self, smirks: str, reactants: str, limit: int = 4) -> list[dict]:
         """Run a rule on real molecules and draw each distinct outcome.

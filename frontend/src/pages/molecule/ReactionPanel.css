@@ -32,3 +32,4 @@
 .rule.applied{flex-direction:column}
 .rule-caveat{display:block;padding:5px 8px;border-radius:7px;background:#fff8e8;color:#93370d;font-size:11px;line-height:1.45}
 .rule-caveat::before{content:"Not modelled: ";font-weight:750}
+.rule-figure{display:block;width:100%;height:auto;margin:2px 0;border:1px solid #e8edf1;border-radius:8px;background:#fff}

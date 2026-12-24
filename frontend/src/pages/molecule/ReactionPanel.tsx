@@ -183,6 +183,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
       <span className="rule-field"><span>Transformation</span>{rule.transformation}</span>
       <span className="rule-field"><span>Conditions</span>{rule.conditions}</span>
       <span className="rule-field"><span>Example</span><code>{rule.example} → {rule.example_products}</code></span>
+      <img className="rule-figure" src={`/api/reactions/${rule.id}/image`} alt={`${rule.name}: ${rule.example} gives ${rule.example_products}`} loading="lazy" width={560} height={170} />
       <span className="rule-description">{rule.description}</span>
       {rule.caveat && <span className="rule-caveat" title="What this rule does not model">{rule.caveat}</span>}
       <ChangeList changes={rule.changes} />

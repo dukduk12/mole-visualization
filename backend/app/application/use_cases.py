@@ -40,6 +40,16 @@ class MoleculeUseCases:
         return {'categories': list(CATEGORIES), 'stresses': list(STRESSES),
                 'topics': list(TOPICS), 'reactions': entries}
 
+    def reaction_image(self, rule_id: str) -> str:
+        """Draw the worked example for one library rule."""
+        rule = next((rule for rule in REACTION_LIBRARY if rule.id == rule_id), None)
+        if rule is None:
+            raise LookupError('Unknown reaction rule')
+        outcomes = self.chemistry.apply_reaction(rule.smirks, rule.example)
+        if not outcomes:
+            raise LookupError('This rule has no worked example')
+        return self.chemistry.reaction_image(rule.example, outcomes[0]['products'])
+
     def concepts(self) -> list[dict]:
         return [asdict(concept) for concept in CONCEPTS]
 

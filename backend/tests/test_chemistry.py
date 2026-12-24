@@ -175,6 +175,19 @@ class ChemistryApiTests(unittest.TestCase):
         # Ring substitution offers every free position because directing effects are not modelled.
         self.assertEqual(len(self._apply('aromatic_nitration', 'Oc1ccccc1')), 3)
 
+    def test_every_rule_draws_its_example(self):
+        """Figures are generated from the rule's own example, so no rule can be left without one."""
+        rules = self.client.get('/api/reactions/library').json()['reactions']
+        for rule in rules:
+            with self.subTest(rule=rule['id']):
+                response = self.client.get(f"/api/reactions/{rule['id']}/image")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.headers['content-type'], 'image/svg+xml')
+                body = response.text
+                self.assertIn('<svg', body)
+                self.assertGreater(len(body), 1000, 'drawing looks empty')
+        self.assertEqual(self.client.get('/api/reactions/not_a_rule/image').status_code, 404)
+
     def test_every_concept_is_linked_and_complete(self):
         concepts = self.client.get('/api/reactions/concepts').json()
         self.assertGreaterEqual(len(concepts), 14)

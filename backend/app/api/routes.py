@@ -1,5 +1,5 @@
 import os
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field
 from app.application.use_cases import MoleculeUseCases
 from app.infrastructure.postgres_repository import PostgresMoleculeRepository
@@ -89,6 +89,16 @@ def preview_reaction(body: SmirksInput):
 @router.post('/reactions/apply')
 def apply_reaction(body: ApplyReactionInput):
     return run(lambda: service.apply_reaction(body.reactants, body.smirks))
+
+
+@router.get('/reactions/{rule_id}/image')
+def reaction_image(rule_id: str):
+    try:
+        svg = run(lambda: service.reaction_image(rule_id))
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return Response(content=svg, media_type='image/svg+xml',
+                    headers={'Cache-Control': 'public, max-age=3600'})
 
 
 @router.get('/reactions/concepts')
