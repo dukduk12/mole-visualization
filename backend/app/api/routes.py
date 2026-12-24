@@ -101,6 +101,14 @@ def apply_reaction(body: ApplyReactionInput):
     return run(lambda: service.apply_reaction(body.reactants, body.smirks))
 
 
+@router.get('/reactions/map')
+def reaction_map():
+    svg = run(service.reaction_map)
+    return Response(content=svg, media_type='image/svg+xml',
+                    headers={'Cache-Control': 'public, max-age=3600',
+                             'Content-Disposition': 'inline; filename="mole-studio-reaction-map.svg"'})
+
+
 @router.get('/reactions/{rule_id}/image')
 def reaction_image(rule_id: str):
     try:

@@ -357,8 +357,12 @@ class RdkitChemistry:
                 center_atoms: set[int] = set()
                 for atom in template.GetAtoms():
                     mapped = other_atoms.get(atom.GetAtomMapNum()) if atom.GetAtomMapNum() else None
-                    if mapped is None or (mapped.GetAtomicNum() != atom.GetAtomicNum()
-                                          or mapped.GetFormalCharge() != atom.GetFormalCharge()):
+                    # A query such as [CX4,c] has no single element (atomic
+                    # number 0), so it only counts as changed against a
+                    # different element when both sides name one.
+                    element_changed = (mapped is not None and mapped.GetAtomicNum() and atom.GetAtomicNum()
+                                       and mapped.GetAtomicNum() != atom.GetAtomicNum())
+                    if mapped is None or element_changed or mapped.GetFormalCharge() != atom.GetFormalCharge():
                         center_atoms.add(atom.GetIdx())
                         if mapped is not None and side == 'reactant':
                             result['changed'].append(f'{element(atom)}{charge(atom)} → {element(mapped)}{charge(mapped)}')

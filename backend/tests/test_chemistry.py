@@ -1,4 +1,5 @@
 import unittest
+from html import escape
 from fastapi.testclient import TestClient
 from rdkit import Chem
 from rdkit.Chem import AllChem, rdChemReactions
@@ -76,7 +77,7 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         library = payload['reactions']
-        self.assertGreaterEqual(len(library), 166)
+        self.assertGreaterEqual(len(library), 168)
         self.assertEqual(len({rule['id'] for rule in library}), len(library))
         self.assertEqual(len(payload['categories']), 6)
         concept_ids = {concept['id'] for concept in self.client.get('/api/reactions/concepts').json()}
@@ -115,8 +116,7 @@ class ChemistryApiTests(unittest.TestCase):
     def test_rules_that_over_match_say_what_they_over_match(self):
         """The SMIRKS stay plain, so a rule that can fire on the wrong group must say so."""
         library = {rule['id']: rule for rule in self.client.get('/api/reactions/library').json()['reactions']}
-        for rule_id, wrong_group in (('ether_autoxidation', 'ester'), ('alpha_halogenation', 'acid'),
-                                     ('williamson_ether', 'carboxylic acid'),
+        for rule_id, wrong_group in (('williamson_ether', 'carboxylic acid'),
                                      ('halide_to_alcohol', 'chloroform'), ('friedel_crafts_acylation', 'nitrobenzene')):
             with self.subTest(rule=rule_id):
                 caveat = library[rule_id]['caveat']
@@ -146,6 +146,24 @@ class ChemistryApiTests(unittest.TestCase):
             with self.subTest(rule=rule_id):
                 self.assertIn(expected, self._apply(rule_id, reactants))
 
+    def test_rules_match_only_their_own_functional_group(self):
+        """Each rule names one functional group; neighbouring groups that look alike must not match."""
+        must_not_fire = [
+            ('ester_hydrolysis', 'COC(=O)NC'), ('ester_hydrolysis', 'COC(=O)OC'), ('ester_hydrolysis', 'CC(=O)OC(C)=O'),
+            ('amide_hydrolysis', 'CNC(=O)NC'), ('amide_hydrolysis', 'COC(=O)NC'),
+            ('imine_formation', 'CC(=O)Cl.CN'), ('carbonyl_reduction', 'O=C=O'),
+            ('wittig_reaction', 'CC(=O)OC.C=P(c1ccccc1)(c1ccccc1)c1ccccc1'),
+            ('aldol_addition', 'CC(=O)OC.CC=O'), ('alpha_halogenation', 'CC(=O)O'), ('alpha_halogenation', 'CC(=O)OC'),
+            ('ether_autoxidation', 'CCOC(C)=O'),
+        ]
+        for rule_id, reactants in must_not_fire:
+            with self.subTest(rule=rule_id, reactants=reactants):
+                self.assertEqual(self._apply(rule_id, reactants), [])
+        self.assertEqual(self._apply('urea_hydrolysis', 'CNC(=O)NC'), ['CN.O=C=O.CN'])
+        self.assertEqual(self._apply('grignard_formation', 'CCCl'), ['C[CH2][Mg][Cl]'])
+        self.assertEqual(self._apply('haloform_reaction', 'CC(C)=O'), ['CC(=O)O.IC(I)I'])
+        self.assertEqual(self._apply('nazarov_cyclization', 'C=CC(=O)C=C'), ['O=C1C=CCC1'])
+
     def test_grignard_adds_once_only_to_aldehydes_and_ketones(self):
         """An ester takes two equivalents, so the single-addition rule must not offer a product for it."""
         for reactants in ('CC(=O)OC.C[Mg]Br', 'CC(=O)O.C[Mg]Br', 'CC(N)=O.C[Mg]Br'):
@@ -162,6 +180,10 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertEqual(self._apply('alkene_hydration', 'CC=C(C)C'), ['CCC(C)(C)O'])
         # Internal alkenes were missed by the earlier terminal-only pattern.
         self.assertEqual(self._apply('alkene_hydrohalogenation', 'CC=CC'), ['CCC(C)Br'])
+        # Ethylene and tetrasubstituted alkenes were missed by the H-count pattern.
+        self.assertEqual(self._apply('alkene_hydrohalogenation', 'C=C'), ['CCBr'])
+        self.assertEqual(self._apply('alkene_hydrohalogenation', 'CC(C)=C(C)C'), ['CC(C)C(C)(C)Br'])
+        self.assertEqual(self._apply('hydroboration_oxidation', 'CC(C)=C'), ['CC(C)CO'])
         self.assertEqual(self._apply('alkyne_hydration', 'CC#C'), ['CC(C)=O'])
         self.assertEqual(self._apply('alkyne_hydroboration', 'CC#C'), ['CCC=O'])
 
@@ -187,6 +209,46 @@ class ChemistryApiTests(unittest.TestCase):
                 self.assertIn('<svg', body)
                 self.assertGreater(len(body), 1000, 'drawing looks empty')
         self.assertEqual(self.client.get('/api/reactions/not_a_rule/image').status_code, 404)
+
+    def test_every_rule_has_a_mechanism_built_from_known_steps(self):
+        """Each rule explains itself as a sequence of the few recurring mechanism steps."""
+        data = self.client.get('/api/reactions/library').json()
+        known = {element['id'] for element in data['elements']}
+        groups = {group['id'] for group in data['groups']}
+        families = {family['id'] for family in data['families']}
+        self.assertTrue(data['mechanism_source'].strip())
+        for element in data['elements']:
+            with self.subTest(element=element['id']):
+                for field in ('title', 'summary', 'use_when', 'source'):
+                    self.assertTrue(element[field].strip(), field)
+        for group in data['groups']:
+            self.assertIn(group['family'], families)
+        for rule in data['reactions']:
+            with self.subTest(rule=rule['id']):
+                self.assertTrue(rule['mechanism'], 'rule has no mechanism')
+                self.assertIn(rule['from_group'], groups)
+                self.assertIn(rule['to_group'], groups)
+                for step in rule['mechanism']:
+                    self.assertIn(step['element'], known)
+                    self.assertTrue(step['text'].strip())
+        # Every group on the map is reachable: it is named by at least one rule.
+        named = {rule['from_group'] for rule in data['reactions']} | {rule['to_group'] for rule in data['reactions']}
+        self.assertEqual(named, groups)
+
+    def test_reaction_map_draws_every_rule(self):
+        response = self.client.get('/api/reactions/map')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers['content-type'], 'image/svg+xml')
+        svg = response.text
+        self.assertTrue(svg.startswith('<svg'))
+        library = self.client.get('/api/reactions/library').json()
+        for group in library['groups']:
+            self.assertIn(f'data-group="{group["id"]}"', svg)
+        # Arrows are bundled by group pair, so the map holds one path per pair.
+        pairs = {(rule['from_group'], rule['to_group']) for rule in library['reactions']}
+        self.assertEqual(svg.count('class="edge"'), len(pairs))
+        for rule in library['reactions']:
+            self.assertIn(escape(rule['name']), svg)
 
     def test_every_concept_is_linked_and_complete(self):
         concepts = self.client.get('/api/reactions/concepts').json()

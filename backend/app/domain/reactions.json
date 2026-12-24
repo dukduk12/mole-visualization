@@ -25,7 +25,7 @@
       "transformation": "Ester -> carboxylic acid + alcohol",
       "conditions": "Aqueous acid or base; a common drug degradation route",
       "description": "Water attacks the ester carbonyl and the C(acyl)-O bond breaks, so the acyl half keeps the oxygen it came with.",
-      "smirks": "[C:1](=[O:2])[OX2:3][#6:4]>>[C:1](=[O:2])[OH].[OH:3][#6:4]",
+      "smirks": "[CX3;$([CH1]),$(C[#6]):1](=[O:2])[OX2:3][CX4,c,$([CX3]=[#6]):4]>>[C:1](=[O:2])[OH].[OH:3][#6:4]",
       "example": "CC(=O)Oc1ccccc1C(=O)O",
       "concepts": [
         "acyl_substitution",
@@ -44,7 +44,7 @@
       "transformation": "Amide -> carboxylic acid + amine",
       "conditions": "Strong acid or base with heat; slower than ester hydrolysis",
       "description": "The C(acyl)-N bond breaks and the carbonyl gains an OH. Amides resist hydrolysis because the nitrogen lone pair stabilises the carbonyl.",
-      "smirks": "[C:1](=[O:2])[NX3:3]>>[C:1](=[O:2])[OH].[N:3]",
+      "smirks": "[CX3;$([CH1]),$(C[#6]):1](=[O:2])[NX3:3]>>[C:1](=[O:2])[OH].[N:3]",
       "example": "CC(=O)Nc1ccc(O)cc1",
       "concepts": [
         "acyl_substitution",
@@ -182,6 +182,25 @@
       "caveat": "",
       "source_title": "Carbamate",
       "source_url": "https://en.wikipedia.org/wiki/Carbamate"
+    },
+    {
+      "id": "urea_hydrolysis",
+      "name": "Urea hydrolysis",
+      "category": "Hydrolysis",
+      "stress": "Aqueous",
+      "topic": "Acid derivatives",
+      "transformation": "Urea -> 2 amines + CO2",
+      "conditions": "Hot aqueous acid or base; much slower than amide hydrolysis",
+      "description": "Water adds to the carbonyl and one amine leaves, giving a carbamic acid that loses CO2 and releases the second amine.",
+      "smirks": "[NX3:1][CX3:2](=[O:3])[NX3:4]>>[N:1].O=[C:2]=[O:3].[N:4]",
+      "example": "CNC(=O)NC",
+      "caveat": "",
+      "concepts": [
+        "acyl_substitution",
+        "carbonyl_reactivity"
+      ],
+      "source_title": "Urea",
+      "source_url": "https://en.wikipedia.org/wiki/Urea"
     },
     {
       "id": "primary_alcohol_oxidation",
@@ -411,7 +430,7 @@
       "transformation": "Aldehyde or ketone -> alcohol",
       "conditions": "NaBH4 or LiAlH4",
       "description": "Hydride adds to the carbonyl carbon and the C=O double bond becomes C-OH.",
-      "smirks": "[CX3;!$(C-[!#6;!#1]):1]=[O:2]>>[C:1]-[OH:2]",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=[O:2]>>[C:1]-[OH:2]",
       "example": "CC(=O)C",
       "concepts": [
         "carbonyl_reactivity",
@@ -430,7 +449,7 @@
       "transformation": "Ester -> 2 alcohols",
       "conditions": "LiAlH4; NaBH4 is too weak",
       "description": "The acyl carbon is reduced all the way to a primary alcohol and the alkoxy half leaves as its own alcohol.",
-      "smirks": "[C:1](=[O:2])[OX2:3][#6:4]>>[C:1][O:2].[OH:3][#6:4]",
+      "smirks": "[CX3;$([CH1]),$(C[#6]):1](=[O:2])[OX2:3][CX4,c,$([CX3]=[#6]):4]>>[C:1][O:2].[OH:3][#6:4]",
       "example": "CC(=O)OC",
       "concepts": [
         "acyl_substitution",
@@ -467,7 +486,7 @@
       "transformation": "Amide -> amine",
       "conditions": "LiAlH4",
       "description": "The carbonyl oxygen is removed entirely, leaving the C-N bond intact. This is a standard way to make amines.",
-      "smirks": "[C:1](=[O:2])[NX3:3]>>[C:1][N:3]",
+      "smirks": "[CX3;$([CH1]),$(C[#6]):1](=[O:2])[NX3:3]>>[C:1][N:3]",
       "example": "CC(=O)NC",
       "concepts": [
         "carbonyl_reactivity"
@@ -723,7 +742,7 @@
       "stress": "Reagent",
       "topic": "Alcohols",
       "transformation": "Alcohol -> alkyl halide",
-      "conditions": "SOCl2, PBr3, or HX",
+      "conditions": "SOCl2, or HCl with ZnCl2; PBr3 gives the bromide instead",
       "description": "OH is a poor leaving group, so the reagent converts it into one before the halide attacks.",
       "smirks": "[CX4:1][OX2H1]>>[C:1]Cl",
       "example": "CCO",
@@ -871,7 +890,7 @@
       "transformation": "Alkene -> alkyl halide",
       "conditions": "HBr or HCl",
       "description": "Markovnikov: the proton adds to the carbon with more hydrogens, so the halide lands on the more substituted carbon through the more stable carbocation.",
-      "smirks": "[C;H1,H2:1]=[C;H0,H1:2]>>[C:1][C:2]Br",
+      "smirks": "[C;H1,H2,$([CH0]=[CH0]):1]=[C;H0,H1,$([CH2]=[CH2]):2]>>[C:1][C:2]Br",
       "example": "CC=C",
       "concepts": [
         "markovnikov",
@@ -890,7 +909,7 @@
       "transformation": "Alkene -> alcohol",
       "conditions": "Dilute H2SO4 in water",
       "description": "Markovnikov addition of water; the OH ends up on the more substituted carbon.",
-      "smirks": "[C;H1,H2:1]=[C;H0,H1:2]>>[C:1][C:2]O",
+      "smirks": "[C;H1,H2,$([CH0]=[CH0]):1]=[C;H0,H1,$([CH2]=[CH2]):2]>>[C:1][C:2]O",
       "example": "CC=C",
       "concepts": [
         "markovnikov",
@@ -909,7 +928,7 @@
       "transformation": "Alkene -> anti-Markovnikov alcohol",
       "conditions": "BH3 then H2O2 with NaOH",
       "description": "Boron adds to the less hindered carbon, so the OH ends up on the less substituted carbon, the opposite of hydration.",
-      "smirks": "[C;H1,H2:1]=[C;H0,H1:2]>>[C:1](O)[C:2]",
+      "smirks": "[C;H1,H2,$([CH0]=[CH0]):1]=[C;H0,H1,$([CH2]=[CH2]):2]>>[C:1](O)[C:2]",
       "example": "CC=C",
       "concepts": [
         "markovnikov",
@@ -946,7 +965,7 @@
       "transformation": "Alkene -> halohydrin",
       "conditions": "Br2 in water",
       "description": "Water opens the bromonium ion at the more substituted carbon, so OH and Br end up on opposite carbons and opposite faces.",
-      "smirks": "[C;H1,H2:1]=[C;H0,H1:2]>>[C:1](Br)[C:2]O",
+      "smirks": "[C;H1,H2,$([CH0]=[CH0]):1]=[C;H0,H1,$([CH2]=[CH2]):2]>>[C:1](Br)[C:2]O",
       "example": "CC=C",
       "concepts": [
         "markovnikov",
@@ -1022,12 +1041,32 @@
       "transformation": "Ester + 2 Grignard -> tertiary alcohol",
       "conditions": "Two or more equivalents of RMgX in dry ether, then aqueous workup",
       "description": "The first equivalent adds and the alkoxide leaves, giving a ketone. The ketone is more reactive than the ester, so it takes a second equivalent at once and ends as a tertiary alcohol carrying two identical new groups. To apply it to a drawing, draw the ester together with two Grignard molecules.",
-      "smirks": "[CX3:1](=[O:2])[OX2:3][#6:4].[#6:5][Mg][Br,Cl,I].[#6:6][Mg][Br,Cl,I]>>[C:1]([O:2])([#6:5])[#6:6].[O:3][#6:4]",
+      "smirks": "[CX3;$([CH1]),$(C[#6]):1](=[O:2])[OX2:3][CX4,c,$([CX3]=[#6]):4].[#6:5][Mg][Br,Cl,I].[#6:6][Mg][Br,Cl,I]>>[C:1]([O:2])([#6:5])[#6:6].[O:3][#6:4]",
       "example": "CC(=O)OC.C[Mg]Br.C[Mg]Br",
       "caveat": "The intermediate ketone cannot be stopped at with a Grignard; use a Weinreb amide or a less reactive organometallic for that.",
       "concepts": [
         "acyl_substitution",
         "nucleophile_electrophile",
+        "carbonyl_reactivity"
+      ],
+      "source_title": "Grignard reaction",
+      "source_url": "https://en.wikipedia.org/wiki/Grignard_reaction"
+    },
+    {
+      "id": "grignard_acid_chloride",
+      "name": "Grignard addition to an acid chloride",
+      "category": "Addition & elimination",
+      "stress": "Reagent",
+      "topic": "Carboxylic acid derivatives",
+      "transformation": "Acid chloride + 2 Grignard -> tertiary alcohol",
+      "conditions": "Two or more equivalents of RMgX in dry ether, then aqueous workup",
+      "description": "The first equivalent adds and chloride leaves, giving a ketone. The ketone reacts faster than the acid chloride, so a second equivalent adds at once and the product is a tertiary alcohol carrying two identical new groups. To apply it to a drawing, draw the acid chloride together with two Grignard molecules.",
+      "smirks": "[CX3:1](=[O:2])[Cl:3].[#6:5][Mg][Br,Cl,I].[#6:6][Mg][Br,Cl,I]>>[C:1]([O:2])([#6:5])[#6:6]",
+      "example": "CC(=O)Cl.C[Mg]Br.C[Mg]Br",
+      "caveat": "Stopping at the ketone needs a less reactive organometallic such as a Gilman cuprate (R2CuLi).",
+      "concepts": [
+        "acyl_substitution",
+        "leaving_group",
         "carbonyl_reactivity"
       ],
       "source_title": "Grignard reaction",
@@ -1042,7 +1081,7 @@
       "transformation": "Carbonyl -> cyanohydrin",
       "conditions": "HCN or NaCN with acid",
       "description": "Cyanide adds to the carbonyl carbon, giving a carbon bearing both OH and CN.",
-      "smirks": "[CX3;!$(C-[!#6;!#1]):1]=[O:2]>>[C:1]([O:2])C#N",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=[O:2]>>[C:1]([O:2])C#N",
       "example": "CC=O",
       "concepts": [
         "nucleophile_electrophile",
@@ -1061,7 +1100,7 @@
       "transformation": "Carbonyl + ylide -> alkene",
       "conditions": "Phosphorus ylide",
       "description": "The C=O is replaced by C=C at exactly the old carbonyl carbon, so the double bond position is certain.",
-      "smirks": "[CX3:1]=[O:2].[CX3:3]=[PX4:4]>>[C:1]=[C:3]",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=[O:2].[CX3:3]=[PX4:4]>>[C:1]=[C:3]",
       "example": "CC(C)=O.C=P(c1ccccc1)(c1ccccc1)c1ccccc1",
       "concepts": [
         "carbonyl_reactivity"
@@ -1187,7 +1226,7 @@
       "id": "fischer_esterification",
       "name": "Fischer esterification",
       "category": "Condensation & rearrangement",
-      "stress": "Aqueous",
+      "stress": "Reagent",
       "topic": "Carboxylic acids",
       "transformation": "Carboxylic acid + alcohol -> ester",
       "conditions": "Acid catalyst with heat; water removed to drive it",
@@ -1285,7 +1324,7 @@
       "transformation": "Ester + alcohol -> new ester",
       "conditions": "Acid or base catalyst; excess alcohol drives it",
       "description": "One alkoxy group swaps for another. It is an equilibrium, so the new alcohol is used in excess.",
-      "smirks": "[C:1](=[O:2])[OX2:3][#6:4].[OX2H1:5][CX4:6]>>[C:1](=[O:2])[O:5][C:6].[OH:3][#6:4]",
+      "smirks": "[CX3;$([CH1]),$(C[#6]):1](=[O:2])[OX2:3][CX4,c,$([CX3]=[#6]):4].[OX2H1:5][CX4:6]>>[C:1](=[O:2])[O:5][C:6].[OH:3][#6:4]",
       "example": "CC(=O)OC.CCO",
       "concepts": [
         "acyl_substitution"
@@ -1303,7 +1342,7 @@
       "transformation": "Carbonyl + primary amine -> imine",
       "conditions": "Mild acid around pH 4-5, with water removal",
       "description": "The amine adds to the carbonyl and water is lost. Too much acid protonates the amine and stops it.",
-      "smirks": "[CX3;!$(C-[O,N,S]):1]=O.[NX3;H2;!$(NC=O):2]>>[C:1]=[N:2]",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=O.[NX3;H2;!$(NC=O):2]>>[C:1]=[N:2]",
       "example": "CC=O.CN",
       "concepts": [
         "carbonyl_reactivity",
@@ -1322,7 +1361,7 @@
       "transformation": "Carbonyl + secondary amine -> enamine",
       "conditions": "Mild acid with water removal",
       "description": "A secondary amine has no second N-H to lose, so the double bond goes to the alpha carbon instead of to nitrogen.",
-      "smirks": "[CX3:1](=[O:2])[CX4;!H0:3].[NX3;H1;!$(NC=O):4]>>[C:1](=[C:3])[N:4]",
+      "smirks": "[CX3;$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1](=[O:2])[CX4;!H0:3].[NX3;H1;!$(NC=O):4]>>[C:1](=[C:3])[N:4]",
       "example": "CC(C)=O.CNC",
       "concepts": [
         "enol_enolate",
@@ -1341,7 +1380,7 @@
       "transformation": "Carbonyl + hydroxylamine -> oxime",
       "conditions": "NH2OH with mild acid",
       "description": "Like imine formation but with hydroxylamine; oximes are crystalline and were once used to identify carbonyls.",
-      "smirks": "[CX3;!$(C-[O,N,S]):1]=O.[NX3;H2:2][OX2H1:3]>>[C:1]=[N:2][O:3]",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=O.[NX3;H2:2][OX2H1:3]>>[C:1]=[N:2][O:3]",
       "example": "CC=O.NO",
       "concepts": [
         "carbonyl_reactivity"
@@ -1359,7 +1398,7 @@
       "transformation": "Carbonyl + hydrazine -> hydrazone",
       "conditions": "Hydrazine with mild acid",
       "description": "Hydrazine condenses with the carbonyl; the hydrazone is the first step of the Wolff-Kishner reduction.",
-      "smirks": "[CX3;!$(C-[O,N,S]):1]=O.[NX3;H2:2][NX3;H2:3]>>[C:1]=[N:2][N:3]",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=O.[NX3;H2:2][NX3;H2:3]>>[C:1]=[N:2][N:3]",
       "example": "CC=O.NN",
       "concepts": [
         "carbonyl_reactivity"
@@ -1377,7 +1416,7 @@
       "transformation": "Carbonyl + diol -> cyclic acetal",
       "conditions": "Acid catalyst with water removal",
       "description": "The standard way to protect a carbonyl, because acetals survive base and hydride but come off in aqueous acid.",
-      "smirks": "[CX3;!$(C-[O,N,S]):1]=O.[OX2H1:2][CX4:3][CX4:4][OX2H1:5]>>[C:1]1[O:2][C:3][C:4][O:5]1",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=O.[OX2H1:2][CX4:3][CX4:4][OX2H1:5]>>[C:1]1[O:2][C:3][C:4][O:5]1",
       "example": "CC(C)=O.OCCO",
       "concepts": [
         "carbonyl_reactivity",
@@ -1396,7 +1435,7 @@
       "transformation": "Carbonyl + amine -> amine",
       "conditions": "NaBH3CN or NaBH(OAc)3",
       "description": "The imine forms and is reduced in the same pot. Unlike direct alkylation this stops cleanly at one addition.",
-      "smirks": "[CX3;!$(C-[O,N,S]):1]=O.[NX3;H1,H2;!$(NC=O):2]>>[C:1][N:2]",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=O.[NX3;H1,H2;!$(NC=O):2]>>[C:1][N:2]",
       "example": "CC=O.CN",
       "concepts": [
         "carbonyl_reactivity"
@@ -1414,7 +1453,7 @@
       "transformation": "2 carbonyls -> beta-hydroxy carbonyl",
       "conditions": "Dilute base at low temperature",
       "description": "The enolate of one carbonyl attacks another, making a new C-C bond at the alpha carbon.",
-      "smirks": "[CX3:1](=[O:2])[CX4;!H0:3].[CX3;H1:4]=[O:5]>>[C:1](=[O:2])[C:3][C:4][O:5]",
+      "smirks": "[CX3;$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1](=[O:2])[CX4;!H0:3].[CX3;H1;$(C[#6]):4]=[O:5]>>[C:1](=[O:2])[C:3][C:4][O:5]",
       "example": "CC(C)=O.CC=O",
       "concepts": [
         "enol_enolate",
@@ -1433,7 +1472,7 @@
       "transformation": "2 carbonyls -> enone",
       "conditions": "Base with heat; water is lost",
       "description": "The aldol product loses water to give a conjugated enone, which is why heating drives it past the alcohol.",
-      "smirks": "[CX3:1](=[O:2])[CX4;!H0:3].[CX3;H1:4]=[O:5]>>[C:1](=[O:2])[C:3]=[C:4]",
+      "smirks": "[CX3;$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1](=[O:2])[CX4;H2,H3:3].[CX3;H1;$(C[#6]):4]=[O:5]>>[C:1](=[O:2])[C:3]=[C:4]",
       "example": "CC(C)=O.CC=O",
       "concepts": [
         "enol_enolate"
@@ -1467,15 +1506,15 @@
       "category": "Condensation & rearrangement",
       "stress": "Reagent",
       "topic": "Enolates",
-      "transformation": "Ketone -> alpha-halo ketone",
+      "transformation": "Aldehyde or ketone -> alpha-halo carbonyl",
       "conditions": "Br2 with acid or base; only aldehydes and ketones",
       "description": "The enol or enolate attacks the halogen, so the halide ends up next to the carbonyl. Acids need the Hell-Volhard-Zelinsky route instead and esters need a strong base such as LDA.",
-      "smirks": "[CX3:1](=[O:2])[CX4;!H0:3]>>[C:1](=[O:2])[C:3]Br",
+      "smirks": "[CX3;$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1](=[O:2])[CX4;!H0:3]>>[C:1](=[O:2])[C:3]Br",
       "example": "CC(C)=O",
       "concepts": [
         "enol_enolate"
       ],
-      "caveat": "Matches any carbonyl with an alpha hydrogen. Only aldehydes and ketones react with Br2 like this; acids need Hell-Volhard-Zelinsky and esters need a strong base such as LDA.",
+      "caveat": "",
       "source_title": "Ketone halogenation",
       "source_url": "https://en.wikipedia.org/wiki/Ketone_halogenation"
     },
@@ -1488,7 +1527,7 @@
       "transformation": "Ketone -> enol",
       "conditions": "Acid or base catalysis; the keto form usually wins",
       "description": "An alpha hydrogen moves to oxygen, so C=O becomes C-OH and C-C becomes C=C. The two forms are different molecules, not resonance forms.",
-      "smirks": "[C;!H0:1][CX3;!$(C-[!#6;!#1]):2]=[O:3]>>[C:1]=[C:2][OH:3]",
+      "smirks": "[C;!H0:1][CX3;$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):2]=[O:3]>>[C:1]=[C:2][OH:3]",
       "example": "CC(C)=O",
       "concepts": [
         "enol_enolate",
@@ -1544,13 +1583,13 @@
       "transformation": "Ether -> alpha-hydroperoxide",
       "conditions": "Air and light on standing; the reason old ether bottles are hazardous",
       "description": "Oxygen abstracts the hydrogen next to the ether oxygen, and the stabilised radical traps O2 to give an explosive peroxide.",
-      "smirks": "[CX4;!H0:1][OX2:2][#6:3]>>[C:1](OO)[O:2][#6:3]",
+      "smirks": "[CX4;!H0:1][OX2:2][CX4,c:3]>>[C:1](OO)[O:2][#6:3]",
       "example": "CCOCC",
       "concepts": [
         "radicals",
         "oxidation_state_carbon"
       ],
-      "caveat": "Matches any C-H next to a divalent oxygen, so esters, carbamates and sugar rings are offered too. Real peroxide formation needs a plain ether such as diethyl ether, THF or dioxane.",
+      "caveat": "Offered for any ether C-H, but the dangerous peroxide formers are simple ethers such as diethyl ether, THF and dioxane; aryl ethers form peroxides only slowly.",
       "source_title": "Organic peroxide",
       "source_url": "https://en.wikipedia.org/wiki/Organic_peroxide"
     },
@@ -1563,7 +1602,7 @@
       "transformation": "Ester -> carboxylate + alcohol",
       "conditions": "NaOH or KOH in water, then acidification to free the acid",
       "description": "Hydroxide attacks the ester and the carboxylate formed is deprotonated, so unlike Fischer esterification this one cannot run backwards.",
-      "smirks": "[C:1](=[O:2])[OX2:3][#6:4]>>[C:1](=[O:2])[O-].[OH:3][#6:4]",
+      "smirks": "[CX3;$([CH1]),$(C[#6]):1](=[O:2])[OX2:3][CX4,c,$([CX3]=[#6]):4]>>[C:1](=[O:2])[O-].[OH:3][#6:4]",
       "example": "CCOC(C)=O",
       "caveat": "",
       "concepts": [
@@ -1582,7 +1621,7 @@
       "transformation": "Ester + amine -> amide",
       "conditions": "Heat with excess amine",
       "description": "The amine displaces the alkoxide. It works because an amide is less reactive than an ester.",
-      "smirks": "[C:1](=[O:2])[OX2:3][#6:4].[NX3;H1,H2;!$(NC=O):5]>>[C:1](=[O:2])[N:5].[OH:3][#6:4]",
+      "smirks": "[CX3;$([CH1]),$(C[#6]):1](=[O:2])[OX2:3][CX4,c,$([CX3]=[#6]):4].[NX3;H1,H2;!$(NC=O):5]>>[C:1](=[O:2])[N:5].[OH:3][#6:4]",
       "example": "CCOC(C)=O.CN",
       "caveat": "",
       "concepts": [
@@ -1595,7 +1634,7 @@
       "id": "amide_dehydration",
       "name": "Amide dehydration",
       "category": "Addition & elimination",
-      "stress": "Thermal",
+      "stress": "Reagent",
       "topic": "Acid derivatives",
       "transformation": "Primary amide -> nitrile",
       "conditions": "P2O5, SOCl2 or POCl3 with heat",
@@ -1707,9 +1746,9 @@
       "stress": "Reagent",
       "topic": "Enolates",
       "transformation": "Methyl ketone -> carboxylate + haloform",
-      "conditions": "Excess I2 or Br2 with NaOH",
+      "conditions": "Excess I2 with NaOH (the iodoform test); Br2 gives bromoform instead",
       "description": "All three alpha hydrogens of the methyl group are replaced, and the CX3 group then leaves as haloform. It was once an iodine test for methyl ketones.",
-      "smirks": "[#6:1][C:2](=[O:3])[CH3]>>[#6:1][C:2](=[O:3])[OH]",
+      "smirks": "[#6:1][C:2](=[O:3])[CH3:4]>>[#6:1][C:2](=[O:3])[OH].[CH1:4](I)(I)I",
       "example": "CC(=O)c1ccccc1",
       "caveat": "",
       "concepts": [
@@ -1746,7 +1785,7 @@
       "transformation": "Carbonyl + alcohol -> hemiacetal",
       "conditions": "Acid or base catalysis",
       "description": "One alcohol adds to the carbonyl. This is the step that closes sugars into their ring form.",
-      "smirks": "[CX3;!$(C-[O,N,S]):1]=[O:2].[OX2H1:3][#6:4]>>[C:1]([O:2])[O:3][#6:4]",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=[O:2].[OX2H1:3][#6:4]>>[C:1]([O:2])[O:3][#6:4]",
       "example": "CC=O.CO",
       "caveat": "",
       "concepts": [
@@ -1764,7 +1803,7 @@
       "transformation": "Carbonyl -> gem-diol",
       "conditions": "Water, favoured for formaldehyde and electron-poor carbonyls",
       "description": "Water adds across C=O. The equilibrium usually favours the carbonyl, except for small or electron-poor aldehydes.",
-      "smirks": "[CX3;!$(C-[O,N,S]):1]=[O:2]>>[C:1]([O:2])O",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=[O:2]>>[C:1]([O:2])O",
       "example": "CC=O",
       "caveat": "",
       "concepts": [
@@ -1782,7 +1821,7 @@
       "transformation": "Carbonyl + dithiol -> cyclic thioacetal",
       "conditions": "A Lewis acid such as BF3",
       "description": "Sulfur analogue of the acetal. It protects a carbonyl and can later be removed with Raney nickel, which also deletes the oxygen.",
-      "smirks": "[CX3;!$(C-[O,N,S]):1]=O.[SX2H1:2][CX4:3][CX4:4][SX2H1:5]>>[C:1]1[S:2][C:3][C:4][S:5]1",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=O.[SX2H1:2][CX4:3][CX4:4][SX2H1:5]>>[C:1]1[S:2][C:3][C:4][S:5]1",
       "example": "CC(C)=O.SCCS",
       "caveat": "",
       "concepts": [
@@ -1795,7 +1834,7 @@
       "id": "wolff_kishner",
       "name": "Wolff-Kishner reduction",
       "category": "Reduction",
-      "stress": "Thermal",
+      "stress": "Reductive",
       "topic": "Aldehydes & ketones",
       "transformation": "Carbonyl -> alkane",
       "conditions": "Hydrazine with strong base and heat",
@@ -1838,7 +1877,7 @@
       "transformation": "Ketone + amine + formaldehyde -> beta-amino ketone",
       "conditions": "Mild acid",
       "description": "The amine and formaldehyde form an iminium ion, which the enol then attacks.",
-      "smirks": "[CX3:1](=[O:2])[CX4;!H0:3].[CH2:4]=[O].[NX3;H1:5]>>[C:1](=[O:2])[C:3][C:4][N:5]",
+      "smirks": "[CX3;$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1](=[O:2])[CX4;!H0:3].[CH2:4]=[O].[NX3;H1:5]>>[C:1](=[O:2])[C:3][C:4][N:5]",
       "example": "CC(C)=O.C=O.CNC",
       "caveat": "",
       "concepts": [
@@ -1857,7 +1896,7 @@
       "transformation": "Active methylene + aldehyde -> alkene",
       "conditions": "Weak amine base such as piperidine",
       "description": "An especially acidic CH2 between two carbonyls condenses with an aldehyde and water is lost.",
-      "smirks": "[CX3:1](=[O:2])[CH2:3][CX3:4]=[O:5].[CX3;H1:6]=[O]>>[C:1](=[O:2])[C:3](=[C:6])[C:4]=[O:5]",
+      "smirks": "[CX3:1](=[O:2])[CH2:3][CX3:4]=[O:5].[CX3;H1;$(C[#6]):6]=[O]>>[C:1](=[O:2])[C:3](=[C:6])[C:4]=[O:5]",
       "example": "CC(=O)CC(C)=O.CC=O",
       "caveat": "",
       "concepts": [
@@ -1894,7 +1933,7 @@
       "transformation": "Alkene -> Markovnikov alcohol",
       "conditions": "Hg(OAc)2 in water, then NaBH4",
       "description": "Markovnikov hydration without a free carbocation, so unlike acid hydration the skeleton cannot rearrange.",
-      "smirks": "[C;H1,H2:1]=[C;H0,H1:2]>>[C:1][C:2]O",
+      "smirks": "[C;H1,H2,$([CH0]=[CH0]):1]=[C;H0,H1,$([CH2]=[CH2]):2]>>[C:1][C:2]O",
       "example": "CC=C",
       "caveat": "",
       "concepts": [
@@ -2001,7 +2040,7 @@
       "stress": "Reagent",
       "topic": "Aromatics",
       "transformation": "Diazonium -> aryl halide",
-      "conditions": "CuCl, CuBr or CuCN",
+      "conditions": "CuBr; CuCl gives the chloride and CuCN the nitrile instead",
       "description": "Nitrogen leaves as N2 and a copper salt delivers the new group. It reaches substitution patterns that direct substitution cannot.",
       "smirks": "[c:1][N+]#N>>[c:1]Br",
       "example": "[N+](#N)c1ccccc1",
@@ -2113,7 +2152,7 @@
       "transformation": "Alkyl halide -> Grignard reagent",
       "conditions": "Magnesium turnings in dry ether",
       "description": "Magnesium inserts into the C-X bond, which flips that carbon from electrophilic to nucleophilic.",
-      "smirks": "[#6:1][Br,Cl,I:2]>>[#6:1][Mg][Br:2]",
+      "smirks": "[#6:1][Br,Cl,I:2]>>[#6:1][Mg][*:2]",
       "example": "CCBr",
       "caveat": "",
       "concepts": [
@@ -2443,7 +2482,7 @@
       "transformation": "Ketone -> smaller ketone + alkene",
       "conditions": "UV light; needs a hydrogen on the gamma carbon",
       "description": "The excited carbonyl reaches across the chain for a gamma hydrogen, then the chain splits into an enol and an alkene.",
-      "smirks": "[CX3:1](=[O:2])[CX4:3][CX4:4][CX4;!H0:5]>>[C:1](=[O:2])[C:3].[C:4]=[C:5]",
+      "smirks": "[CX3;$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1](=[O:2])[CX4:3][CX4:4][CX4;!H0:5]>>[C:1](=[O:2])[C:3].[C:4]=[C:5]",
       "example": "CCCCC(C)=O",
       "caveat": "",
       "concepts": [
@@ -2462,7 +2501,7 @@
       "transformation": "Carbonyl + alkene -> oxetane",
       "conditions": "UV light",
       "description": "An excited carbonyl adds across an alkene to make a four-membered ring containing oxygen.",
-      "smirks": "[CX3:1]=[O:2].[C:3]=[C:4]>>[C:1]1[O:2][C:4][C:3]1",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=[O:2].[C:3]=[C:4]>>[C:1]1[O:2][C:4][C:3]1",
       "example": "CC=O.CC=C",
       "caveat": "Regiochemistry and stereochemistry are not modelled.",
       "concepts": [
@@ -2519,7 +2558,7 @@
       "transformation": "2 ketones -> vicinal diol",
       "conditions": "UV light with a hydrogen donor such as isopropanol",
       "description": "The excited ketone pulls off a hydrogen, and two of the resulting radicals pair up to give a 1,2-diol.",
-      "smirks": "[CX3:1]=[O:2].[CX3:3]=[O:4]>>[C:1]([O:2])[C:3][O:4]",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=[O:2].[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):3]=[O:4]>>[C:1]([O:2])[C:3][O:4]",
       "example": "CC(C)=O.CC(C)=O",
       "caveat": "",
       "concepts": [
@@ -2651,7 +2690,7 @@
       "transformation": "Phosphonate + carbonyl -> alkene",
       "conditions": "Phosphonate ester with a base such as NaH",
       "description": "A Wittig variant whose by-product washes out in water and which favours the trans alkene.",
-      "smirks": "[CX3:1]=[O:2].[CX4;!H0:3][P:4](=[OX1])>>[C:1]=[C:3]",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=[O:2].[CX4;!H0:3][P:4](=[OX1])>>[C:1]=[C:3]",
       "example": "CC=O.CCOC(=O)CP(=O)(OCC)OCC",
       "caveat": "Double-bond geometry is not shown; the trans alkene dominates.",
       "concepts": [
@@ -2669,7 +2708,7 @@
       "transformation": "Silyl carbanion + carbonyl -> alkene",
       "conditions": "An alpha-silyl carbanion, then acid or base elimination",
       "description": "Silicon plays the role phosphorus plays in the Wittig, and the direction of elimination picks which alkene you get.",
-      "smirks": "[CX3:1]=[O:2].[CX4;!H0:3][Si:4]>>[C:1]=[C:3]",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=[O:2].[CX4;!H0:3][Si:4]>>[C:1]=[C:3]",
       "example": "CC(C)=O.C[Si](C)(C)C",
       "caveat": "Double-bond geometry is not shown.",
       "concepts": [
@@ -2687,7 +2726,7 @@
       "transformation": "Carbonyl + sulfur ylide -> epoxide",
       "conditions": "Dimethylsulfonium methylide",
       "description": "The ylide adds to the carbonyl and the sulfide leaves, closing an epoxide instead of forming an alkene as a Wittig would.",
-      "smirks": "[CX3:1]=[O:2].[CH2-:3][S+:4]>>[C:1]1[O:2][CH2+0:3]1",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=[O:2].[CH2-:3][S+:4]>>[C:1]1[O:2][CH2+0:3]1",
       "example": "CC(C)=O.[CH2-][S+](C)C",
       "caveat": "",
       "concepts": [
@@ -2818,9 +2857,9 @@
       "transformation": "Divinyl ketone -> cyclopentenone",
       "conditions": "A Lewis or Bronsted acid",
       "description": "Acid turns the dienone into a cation that closes electrocyclically into a five-membered ring.",
-      "smirks": "[C:1]=[C:2][CX3:3](=[O:4])[C:5]=[C:6]>>[C:1]1[C:2]=[C:3]([O:4])[C:5][C:6]1",
+      "smirks": "[C:1]=[C:2][CX3:3](=[O:4])[C:5]=[C:6]>>[C:1]1[C:2][C:3](=[O:4])[C:5]=[C:6]1",
       "example": "C=CC(=O)C=C",
-      "caveat": "Drawn as the enol of the cyclopentenone.",
+      "caveat": "With unsymmetrical substituents the new double bond can end up on either side; one side is drawn.",
       "concepts": [
         "pericyclic",
         "carbocation_stability"
@@ -2837,7 +2876,7 @@
       "transformation": "Alkene + nitrile -> amide",
       "conditions": "Strong acid such as H2SO4",
       "description": "A carbocation is captured by the nitrogen of a nitrile, and water finishes the job to give an amide.",
-      "smirks": "[C;H1,H2:1]=[C;H0,H1:2].[#6:3][CX2:4]#[NX1:5]>>[C:1][C:2][N:5][C:4](=O)[#6:3]",
+      "smirks": "[C;H1,H2,$([CH0]=[CH0]):1]=[C;H0,H1,$([CH2]=[CH2]):2].[#6:3][CX2:4]#[NX1:5]>>[C:1][C:2][N:5][C:4](=O)[#6:3]",
       "example": "CC=C(C)C.CC#N",
       "caveat": "",
       "concepts": [
@@ -2856,7 +2895,7 @@
       "transformation": "Enone + aldehyde -> allylic alcohol",
       "conditions": "A tertiary amine or phosphine catalyst such as DABCO",
       "description": "The catalyst adds to the enone to make an enolate, which attacks the aldehyde and then releases the catalyst again.",
-      "smirks": "[CX3;H2:1]=[CX3:2][CX3:3]=[O:4].[CX3;H1:5]=[O:6]>>[C:1]=[C:2]([C:5][O:6])[C:3]=[O:4]",
+      "smirks": "[CX3;H2:1]=[CX3:2][CX3:3]=[O:4].[CX3;H1;$(C[#6]):5]=[O:6]>>[C:1]=[C:2]([C:5][O:6])[C:3]=[O:4]",
       "example": "C=CC=O.CC=O",
       "caveat": "The new stereocentre is drawn without configuration; the catalyst is not shown.",
       "concepts": [
@@ -3007,7 +3046,7 @@
       "transformation": "2 carbonyls -> alkene",
       "conditions": "TiCl3 or TiCl4 with a reducing metal",
       "description": "Low-valent titanium strips both oxygens and joins the two carbons with a double bond.",
-      "smirks": "[CX3:1]=[O:2].[CX3:3]=[O:4]>>[C:1]=[C:3]",
+      "smirks": "[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):1]=[O:2].[CX3;$([CH2]=O),$([CH1](=O)[#6]),$(C(=O)([#6])[#6]):3]=[O:4]>>[C:1]=[C:3]",
       "example": "CC(C)=O.CC(C)=O",
       "caveat": "Double-bond geometry is not shown.",
       "concepts": [

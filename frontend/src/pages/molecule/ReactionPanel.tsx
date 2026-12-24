@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KetcherInstance } from '../../features/molecule-editor/ui/MoleculeEditor'
-import { chemistryApi, type ApplyOutcome, type ApplyResult, type Concept, type ReactionCenter, type ReactionChanges, type ReactionPreview, type ReactionRule } from '../../shared/api/chemistry'
+import { chemistryApi, type ApplyOutcome, type ApplyResult, type Concept, type MechanismElement, type ReactionCenter, type ReactionChanges, type ReactionPreview, type ReactionRule } from '../../shared/api/chemistry'
 import './ReactionPanel.css'
 
 const COLORS = { broken: '#fda29b', formed: '#86e3a8', changed: '#fcd77a' }
@@ -48,6 +48,9 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  const [categories, setCategories] = useState<string[]>([])
  const [stresses, setStresses] = useState<string[]>([])
  const [concepts, setConcepts] = useState<Concept[]>([])
+ const [elements, setElements] = useState<MechanismElement[]>([])
+ const [mechanismSource, setMechanismSource] = useState('')
+ const [openMechanism, setOpenMechanism] = useState<string | null>(null)
  const [stress, setStress] = useState('All')
  const [openConcept, setOpenConcept] = useState<string | null>(null)
  const [libraryError, setLibraryError] = useState('')
@@ -63,6 +66,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  useEffect(() => {
   chemistryApi.reactionLibrary().then(data => {
    setLibrary(data.reactions); setCategories(data.categories); setStresses(data.stresses)
+   setElements(data.elements); setMechanismSource(data.mechanism_source)
    if (!initialSmirks.current.trim() && data.reactions[0]) onSmirksChange(data.reactions[0].smirks)
   }).catch(() => setLibraryError('Could not load the reaction library.'))
   chemistryApi.concepts().then(setConcepts).catch(() => undefined)
@@ -124,6 +128,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
   && (stress === 'All' || rule.stress === stress)
   && (!term || `${rule.name} ${rule.transformation} ${rule.conditions} ${rule.topic}`.toLowerCase().includes(term)))
  const conceptById = new Map(concepts.map(concept => [concept.id, concept]))
+ const elementById = new Map(elements.map(element => [element.id, element]))
  const customRules = custom.filter(rule => category === 'All' && (!term || rule.name.toLowerCase().includes(term)))
  const select = (value: string, showExample = false) => { pinned.current = null; onSmirksChange(value); if (showExample) setView('example') }
  const showOutcome = (result: ApplyResult, outcome: ApplyOutcome) => {
@@ -163,6 +168,12 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
     {result.outcomes.map(outcome => <button key={outcome.products} className={`outcome${showingExample && example.outcome.rxn_block === outcome.rxn_block ? ' active' : ''}`} onClick={() => showOutcome(result, outcome)} title="Draw this outcome"><span>→</span><code>{outcome.products}</code></button>)}
    </article>)}</div>}
   </section>
+  <section className="card"><h2>Reaction map</h2>
+   <p className="map-intro">Every rule drawn as an arrow between functional groups, with the mechanism steps they are built from. Open it full size to zoom, print or save it.</p>
+   <a className="map-link" href="/api/reactions/map" target="_blank" rel="noopener noreferrer"><img src="/api/reactions/map" alt={`Reaction map: ${library.length} rules between functional groups`} loading="lazy" /></a>
+   <span className="map-actions"><a href="/api/reactions/map" target="_blank" rel="noopener noreferrer">Open full size ↗</a><a href="/api/reactions/map" download="mole-studio-reaction-map.svg">Download SVG</a></span>
+   {mechanismSource && <p className="map-source">{mechanismSource}</p>}
+  </section>
   <section className="card"><h2>Reaction library</h2>
    <input className="library-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search reactions" aria-label="Search reactions" />
    <div className="library-categories">{['All', ...categories].map(name => <button key={name} className={category === name ? 'active' : ''} onClick={() => setCategory(name)}>{name}</button>)}</div>
@@ -188,6 +199,16 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
       {rule.caveat && <span className="rule-caveat" title="What this rule does not model">{rule.caveat}</span>}
       <ChangeList changes={rule.changes} />
      </button>
+     <button className="mechanism-toggle" onClick={() => setOpenMechanism(openMechanism === rule.id ? null : rule.id)} aria-expanded={openMechanism === rule.id}>
+      {openMechanism === rule.id ? 'Hide' : 'Show'} mechanism · {rule.mechanism.length} step{rule.mechanism.length === 1 ? '' : 's'}
+      {rule.textbook && <span className="mechanism-ref">Brown 9e, {rule.textbook}</span>}
+     </button>
+     {openMechanism === rule.id && <ol className="mechanism">
+      {rule.mechanism.map((step, index) => <li key={index}>
+       <span className="mechanism-element" title={elementById.get(step.element)?.summary ?? ''}>{elementById.get(step.element)?.title ?? step.element}</span>
+       <span>{step.text}</span>
+      </li>)}
+     </ol>}
      <span className="rule-concepts">
       <a className="rule-source" href={rule.source_url} target="_blank" rel="noopener noreferrer" title={`Reference: ${rule.source_title}`}>{rule.source_title} ↗</a>{rule.concepts.map(id => conceptById.get(id)).filter((concept): concept is Concept => !!concept).map(concept =>
       <button key={concept.id} className="concept-chip" onClick={() => setOpenConcept(openConcept === `${rule.id}:${concept.id}` ? null : `${rule.id}:${concept.id}`)} aria-expanded={openConcept === `${rule.id}:${concept.id}`}>{concept.title}</button>)}</span>

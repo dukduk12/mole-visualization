@@ -1,5 +1,7 @@
 from dataclasses import asdict
-from app.domain.reaction_library import CATEGORIES, CONCEPTS, REACTION_LIBRARY, STRESSES, TOPICS
+from app.application.reaction_map import render_reaction_map
+from app.domain.reaction_library import (CATEGORIES, CONCEPTS, FAMILIES, FUNCTIONAL_GROUPS, MECHANISM_ELEMENTS,
+                                         MECHANISM_SOURCE, REACTION_LIBRARY, STRESSES, TOPICS)
 from app.domain.models import ChemistryPort, MoleculeRepository, MoleculeRecord, NameLookupPort, QuantumPort
 
 
@@ -44,8 +46,15 @@ class MoleculeUseCases:
             outcomes = self.chemistry.apply_reaction(rule.smirks, rule.example)
             entries.append({**asdict(rule), 'example_products': outcomes[0]['products'] if outcomes else '',
                             'changes': self.chemistry.reaction(rule.smirks)['changes']})
-        return {'categories': list(CATEGORIES), 'stresses': list(STRESSES),
-                'topics': list(TOPICS), 'reactions': entries}
+        return {'categories': list(CATEGORIES), 'stresses': list(STRESSES), 'topics': list(TOPICS),
+                'elements': [asdict(element) for element in MECHANISM_ELEMENTS],
+                'groups': [asdict(group) for group in FUNCTIONAL_GROUPS],
+                'families': [dict(family) for family in FAMILIES],
+                'mechanism_source': MECHANISM_SOURCE, 'reactions': entries}
+
+    def reaction_map(self) -> str:
+        """Draw the whole library as one functional-group map."""
+        return render_reaction_map(FAMILIES, FUNCTIONAL_GROUPS, REACTION_LIBRARY, MECHANISM_ELEMENTS, MECHANISM_SOURCE)
 
     def reaction_image(self, rule_id: str) -> str:
         """Draw the worked example for one library rule."""
