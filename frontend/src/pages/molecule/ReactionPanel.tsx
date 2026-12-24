@@ -184,6 +184,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
       <span className="rule-field"><span>Conditions</span>{rule.conditions}</span>
       <span className="rule-field"><span>Example</span><code>{rule.example} → {rule.example_products}</code></span>
       <span className="rule-description">{rule.description}</span>
+      {rule.caveat && <span className="rule-caveat" title="What this rule does not model">{rule.caveat}</span>}
       <ChangeList changes={rule.changes} />
      </button>
      <span className="rule-concepts">{rule.concepts.map(id => conceptById.get(id)).filter((concept): concept is Concept => !!concept).map(concept =>

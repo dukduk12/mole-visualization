@@ -23,6 +23,7 @@ class ReactionRule:
     description: str
     smirks: str
     example: str
+    caveat: str
     concepts: tuple[str, ...]
 
 

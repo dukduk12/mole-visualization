@@ -30,3 +30,5 @@
 .concept-summary{font-weight:650;color:#303840!important}
 .concept-note ul{margin:6px 0 0;padding-left:16px;color:#67737e}.concept-note li{margin-bottom:2px}
 .rule.applied{flex-direction:column}
+.rule-caveat{display:block;padding:5px 8px;border-radius:7px;background:#fff8e8;color:#93370d;font-size:11px;line-height:1.45}
+.rule-caveat::before{content:"Not modelled: ";font-weight:750}

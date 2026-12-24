@@ -105,6 +105,76 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertEqual(by_id['benzylic_oxidation']['example_products'], 'O=C(O)c1ccccc1')
         self.assertEqual(by_id['claisen_condensation']['example_products'], 'CCOC(=O)CC(C)=O.CCO')
 
+    def _apply(self, rule_id: str, reactants: str) -> list[str]:
+        rule = next(rule for rule in self.client.get('/api/reactions/library').json()['reactions']
+                    if rule['id'] == rule_id)
+        response = self.client.post('/api/reactions/apply', json={'reactants': reactants, 'smirks': rule['smirks']})
+        self.assertEqual(response.status_code, 200)
+        return sorted(outcome['products'] for outcome in response.json()[0]['outcomes'])
+
+    def test_rules_do_not_fire_on_the_wrong_functional_group(self):
+        """Producing some product is not enough: a rule must also stay off groups it does not act on."""
+        must_not_fire = [
+            # Ether autoxidation needs a real ether, not an ester, carbamate or sugar ring.
+            ('ether_autoxidation', 'CCOC(C)=O'),
+            ('ether_autoxidation', 'NC(=O)OC'),
+            ('ether_autoxidation', 'OCC1OC(O)C(O)C(O)C1O'),
+            # Alpha halogenation with Br2 is for aldehydes and ketones only.
+            ('alpha_halogenation', 'CCOC(C)=O'),
+            ('alpha_halogenation', 'CC(=O)O'),
+            ('alpha_halogenation', 'CC(N)=O'),
+            # A Grignard adds twice to an ester, so the one-addition rule must not match it.
+            ('grignard_addition', 'CC(=O)OC.C[Mg]Br'),
+            # Williamson needs an alcohol or phenol; a carboxylate gives an ester instead.
+            ('williamson_ether', 'CC(=O)O.CBr'),
+            # SN2 does not apply to a carbon carrying several halogens.
+            ('halide_to_alcohol', 'ClC(Cl)Cl'),
+            ('halide_to_nitrile', 'ClC(Cl)Cl'),
+            # Friedel-Crafts fails on a strongly deactivated ring.
+            ('friedel_crafts_acylation', 'O=[N+]([O-])c1ccccc1.CC(=O)Cl'),
+            ('friedel_crafts_alkylation', 'O=[N+]([O-])c1ccccc1.CCl'),
+            # Aryl halides do not undergo plain SN2.
+            ('halide_to_amine', 'Brc1ccccc1.CN'),
+        ]
+        for rule_id, reactants in must_not_fire:
+            with self.subTest(rule=rule_id, reactants=reactants):
+                self.assertEqual(self._apply(rule_id, reactants), [], 'rule fired where it should not')
+
+    def test_rules_still_fire_on_their_own_group(self):
+        must_fire = [
+            ('ether_autoxidation', 'CCOCC', 'CCOC(C)OO'),
+            ('ether_autoxidation', 'C1COCCO1', 'OOC1COCCO1'),
+            ('alpha_halogenation', 'CC(C)=O', 'CC(=O)CBr'),
+            ('grignard_addition', 'CC(C)=O.C[Mg]Br', 'CC(C)(C)O'),
+            ('williamson_ether', 'CCO.CBr', 'CCOC'),
+            ('halide_to_alcohol', 'CCBr', 'CCO'),
+            ('friedel_crafts_acylation', 'c1ccccc1.CC(=O)Cl', 'CC(=O)c1ccccc1'),
+        ]
+        for rule_id, reactants, expected in must_fire:
+            with self.subTest(rule=rule_id):
+                self.assertIn(expected, self._apply(rule_id, reactants))
+
+    def test_regiochemistry_of_alkene_additions(self):
+        """Markovnikov and anti-Markovnikov must disagree, and internal alkenes must work."""
+        self.assertEqual(self._apply('alkene_hydration', 'CC=C'), ['CC(C)O'])
+        self.assertEqual(self._apply('hydroboration_oxidation', 'CC=C'), ['CCCO'])
+        # A trisubstituted alkene puts the OH on the more substituted carbon.
+        self.assertEqual(self._apply('alkene_hydration', 'CC=C(C)C'), ['CCC(C)(C)O'])
+        # Internal alkenes were missed by the earlier terminal-only pattern.
+        self.assertEqual(self._apply('alkene_hydrohalogenation', 'CC=CC'), ['CCC(C)Br'])
+        self.assertEqual(self._apply('alkyne_hydration', 'CC#C'), ['CC(C)=O'])
+        self.assertEqual(self._apply('alkyne_hydroboration', 'CC#C'), ['CCC=O'])
+
+    def test_rules_that_cannot_model_everything_say_so(self):
+        """Stereochemistry and ring directing effects are not carried by these SMIRKS."""
+        library = {rule['id']: rule for rule in self.client.get('/api/reactions/library').json()['reactions']}
+        for rule_id in ('alkyne_lindlar', 'epoxidation', 'alkene_halogenation', 'diels_alder',
+                        'aromatic_nitration', 'friedel_crafts_alkylation', 'dehydrohalogenation'):
+            with self.subTest(rule=rule_id):
+                self.assertTrue(library[rule_id]['caveat'].strip(), 'rule needs a caveat')
+        # Ring substitution offers every free position because directing effects are not modelled.
+        self.assertEqual(len(self._apply('aromatic_nitration', 'Oc1ccccc1')), 3)
+
     def test_every_concept_is_linked_and_complete(self):
         concepts = self.client.get('/api/reactions/concepts').json()
         self.assertGreaterEqual(len(concepts), 14)
