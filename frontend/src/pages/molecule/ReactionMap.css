@@ -1,0 +1,61 @@
+.map-scroll {
+ overflow-x: auto;
+ border: 1px solid #e2e8f0;
+ border-radius: 8px;
+ background: #fff;
+}
+
+.map-svg {
+ display: block;
+ width: 100%;
+ height: auto;
+ font-family: inherit;
+}
+
+.map-column { font-size: 12px; font-weight: 700; fill: #334155; letter-spacing: .04em; }
+.map-label { font-size: 12px; fill: #0f172a; pointer-events: none; }
+.map-badge { font-size: 10px; fill: #475569; text-anchor: end; pointer-events: none; }
+
+.map-edge { stroke-opacity: .3; cursor: pointer; transition: stroke-opacity .15s, stroke-width .15s; }
+.map-edge.dim { stroke-opacity: .06; }
+.map-edge.lit { stroke-opacity: .95; }
+.map-edge:hover { stroke-opacity: 1; }
+
+.map-node { cursor: pointer; transition: opacity .15s; }
+.map-node rect { stroke: #94a3b8; stroke-width: 1; transition: stroke .15s, stroke-width .15s; }
+.map-node:hover rect { stroke: #0f172a; stroke-width: 2; }
+.map-node.dim { opacity: .35; }
+.map-node:focus-visible rect { stroke: #2563eb; stroke-width: 2.5; }
+.map-node:focus { outline: none; }
+
+.map-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 11.5px; color: #475569; }
+.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.map-legend i { width: 18px; height: 3px; border-radius: 2px; }
+
+.map-picked {
+ margin-top: 12px;
+ padding: 12px 14px;
+ border: 1px solid #e2e8f0;
+ border-radius: 8px;
+ background: #f8fafc;
+}
+
+.map-picked-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+.map-picked-head button {
+ border: none; background: none; color: #64748b; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px;
+}
+.map-picked-head button:hover { color: #0f172a; }
+
+.map-picked-group { margin-top: 10px; }
+.map-picked-to {
+ display: inline-block; margin-bottom: 5px; padding: 2px 9px;
+ border: 1px solid; border-radius: 999px; background: #fff; font-size: 11.5px; font-weight: 600; color: #334155;
+}
+.map-picked-rule {
+ display: flex; flex-direction: column; gap: 2px; width: 100%; margin-top: 4px; padding: 7px 10px;
+ border: 1px solid #e2e8f0; border-radius: 6px; background: #fff;
+ font: inherit; font-size: 12px; text-align: left; color: #334155; cursor: pointer;
+}
+.map-picked-rule:hover { border-color: #2563eb; background: #eff6ff; }
+.map-picked-rule strong { font-size: 12.5px; color: #0f172a; }
+.map-picked-rule span { color: #64748b; font-size: 11.5px; }

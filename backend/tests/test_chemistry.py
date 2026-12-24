@@ -235,6 +235,54 @@ class ChemistryApiTests(unittest.TestCase):
         named = {rule['from_group'] for rule in data['reactions']} | {rule['to_group'] for rule in data['reactions']}
         self.assertEqual(named, groups)
 
+    def test_every_rule_names_one_mechanism_class(self):
+        """SN2, SN1, E2 and the rest are what tie unrelated-looking rules together."""
+        data = self.client.get('/api/reactions/library').json()
+        classes = {item['id']: item for item in data['classes']}
+        families = set(data['class_families'])
+        elements = {element['id'] for element in data['elements']}
+        for item in data['classes']:
+            with self.subTest(mechanism_class=item['id']):
+                for field in ('title', 'summary', 'rate', 'substrate', 'stereochemistry', 'recognise', 'source'):
+                    self.assertTrue(item[field].strip(), field)
+                self.assertIn(item['family'], families)
+                self.assertTrue(set(item['steps']) <= elements)
+        for rule in data['reactions']:
+            self.assertIn(rule['mechanism_class'], classes)
+        # Every class earns its place: none is left without a rule.
+        used = {rule['mechanism_class'] for rule in data['reactions']}
+        self.assertEqual(used, set(classes))
+        # The classic pairs must not be muddled with each other.
+        by_id = {rule['id']: rule['mechanism_class'] for rule in data['reactions']}
+        self.assertEqual(by_id['halide_to_nitrile'], 'sn2')
+        self.assertEqual(by_id['dehydrohalogenation'], 'e2')
+        self.assertEqual(by_id['alcohol_dehydration'], 'e1')
+        self.assertEqual(by_id['acetal_hydrolysis'], 'sn1')
+        self.assertEqual(by_id['aromatic_nitration'], 'eas')
+        self.assertEqual(by_id['ester_hydrolysis'], 'acyl_substitution')
+        self.assertEqual(by_id['grignard_addition'], 'carbonyl_addition')
+        self.assertEqual(by_id['radical_halogenation'], 'radical_chain')
+        self.assertEqual(by_id['diels_alder'], 'pericyclic')
+        self.assertEqual(by_id['suzuki_coupling'], 'catalytic_cycle')
+
+    def test_map_data_matches_the_drawn_map(self):
+        """The picture and the clickable map read the same layout, so they cannot drift apart."""
+        data = self.client.get('/api/reactions/map-data').json()
+        library = self.client.get('/api/reactions/library').json()
+        self.assertEqual(len(data['nodes']), len(library['groups']))
+        pairs = {(rule['from_group'], rule['to_group']) for rule in library['reactions']}
+        self.assertEqual(len(data['edges']), len(pairs))
+        self.assertEqual(sum(len(edge['rules']) for edge in data['edges']), len(library['reactions']))
+        svg = self.client.get('/api/reactions/map').text
+        for edge in data['edges']:
+            self.assertIn(f'd="{edge["path"]}"', svg)
+        for node in data['nodes']:
+            self.assertIn(f'x="{node["x"]}" y="{node["y"]}"', svg)
+        # A node's badge counts the rules that leave it.
+        starts = {node['id']: node['out'] for node in data['nodes']}
+        for rule_id, count in starts.items():
+            self.assertEqual(count, sum(1 for rule in library['reactions'] if rule['from_group'] == rule_id))
+
     def test_reaction_map_draws_every_rule(self):
         response = self.client.get('/api/reactions/map')
         self.assertEqual(response.status_code, 200)

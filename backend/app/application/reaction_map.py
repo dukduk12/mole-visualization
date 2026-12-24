@@ -22,6 +22,50 @@ CORE_ELEMENTS = ('make_bond', 'break_bond', 'add_proton', 'take_proton')
 COLUMN, NODE_W, NODE_H, ROW, TOP, LEFT = 214, 166, 30, 42, 138, 36
 
 
+def build_map(families, groups, rules) -> dict:
+    """Lay the groups out in columns and bundle the rules into arrows.
+
+    The SVG drawing and the interactive map in the browser both read this, so
+    a node can never sit in one place on the picture and another in the app.
+    """
+    columns = {family['id']: index for index, family in enumerate(families)}
+    rows: dict[str, int] = {}
+    position: dict[str, tuple[float, float]] = {}
+    for group in groups:
+        column = columns[group.family]
+        row = rows.get(group.family, 0)
+        rows[group.family] = row + 1
+        position[group.id] = (LEFT + column * COLUMN, TOP + row * ROW)
+
+    pairs: dict[tuple[str, str], list] = {}
+    for rule in rules:
+        pairs.setdefault((rule.from_group, rule.to_group), []).append(rule)
+    outgoing: dict[str, int] = {}
+    for rule in rules:
+        outgoing[rule.from_group] = outgoing.get(rule.from_group, 0) + 1
+
+    nodes = [{'id': group.id, 'label': group.label, 'family': group.family,
+              'x': position[group.id][0], 'y': position[group.id][1],
+              'out': outgoing.get(group.id, 0),
+              'fill': FAMILY_FILLS[columns[group.family] % len(FAMILY_FILLS)]} for group in groups]
+    edges = []
+    for (start, end), bundle in pairs.items():
+        edges.append({'from': start, 'to': end, 'path': _path(position, start, end),
+                      'color': CATEGORY_COLORS.get(bundle[0].category, '#64748b'),
+                      'category': bundle[0].category,
+                      'width': round(min(1 + 0.7 * (len(bundle) - 1), 5), 1),
+                      'rules': [{'id': rule.id, 'name': rule.name, 'category': rule.category,
+                                 'conditions': rule.conditions, 'mechanism_class': rule.mechanism_class}
+                                for rule in bundle]})
+    return {'nodes': nodes, 'edges': edges, 'columns': [f['title'] for f in families],
+            'column_x': [LEFT + index * COLUMN for index in range(len(families))],
+            'node_width': NODE_W, 'node_height': NODE_H,
+            'width': LEFT * 2 + COLUMN * (len(families) - 1) + NODE_W,
+            'height': TOP + max(rows.values()) * ROW,
+            'label_y': TOP - 16,
+            'categories': [{'name': name, 'color': color} for name, color in CATEGORY_COLORS.items()]}
+
+
 def render_reaction_map(families, groups, rules, elements, source: str) -> str:
     columns = {family['id']: index for index, family in enumerate(families)}
     rows: dict[str, int] = {}
@@ -119,11 +163,19 @@ def render_reaction_map(families, groups, rules, elements, source: str) -> str:
 def _edge(position, start: str, end: str, bundle) -> str:
     color = CATEGORY_COLORS.get(bundle[0].category, '#64748b')
     key = _slug(bundle[0].category)
+    path = _path(position, start, end)
+    width = min(1 + 0.7 * (len(bundle) - 1), 5)
+    names = '; '.join(rule.name for rule in bundle)
+    return (f'<path class="edge" d="{path}" stroke="{color}" stroke-width="{width:.1f}" '
+            f'marker-end="url(#arrow-{key})"><title>{escape(names)}</title></path>')
+
+
+def _path(position, start: str, end: str) -> str:
+    """Curve from one node to another, bending clear of the column between them."""
     sx, sy = position[start]
     ex, ey = position[end]
     sy += NODE_H / 2
     ey += NODE_H / 2
-    width = min(1 + 0.7 * (len(bundle) - 1), 5)
     if start == end:
         x = sx + NODE_W
         path = f'M{x},{sy - 6} C{x + 34},{sy - 26} {x + 34},{sy + 26} {x},{sy + 6}'
@@ -139,9 +191,7 @@ def _edge(position, start: str, end: str, bundle) -> str:
         x = sx + NODE_W
         bulge = 28 + abs(ey - sy) * 0.18
         path = f'M{x},{sy} C{x + bulge},{sy} {x + bulge},{ey} {x + 2},{ey}'
-    names = '; '.join(rule.name for rule in bundle)
-    return (f'<path class="edge" d="{path}" stroke="{color}" stroke-width="{width:.1f}" '
-            f'marker-end="url(#arrow-{key})"><title>{escape(names)}</title></path>')
+    return path
 
 
 def _slug(text: str) -> str:

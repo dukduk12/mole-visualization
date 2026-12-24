@@ -1,7 +1,8 @@
 from dataclasses import asdict
-from app.application.reaction_map import render_reaction_map
-from app.domain.reaction_library import (CATEGORIES, CONCEPTS, FAMILIES, FUNCTIONAL_GROUPS, MECHANISM_ELEMENTS,
-                                         MECHANISM_SOURCE, REACTION_LIBRARY, STRESSES, TOPICS)
+from app.application.reaction_map import build_map, render_reaction_map
+from app.domain.reaction_library import (CATEGORIES, CLASS_FAMILIES, CONCEPTS, FAMILIES, FUNCTIONAL_GROUPS,
+                                         MECHANISM_CLASSES, MECHANISM_ELEMENTS, MECHANISM_SOURCE,
+                                         REACTION_LIBRARY, STRESSES, TOPICS)
 from app.domain.models import ChemistryPort, MoleculeRepository, MoleculeRecord, NameLookupPort, QuantumPort
 
 
@@ -53,7 +54,13 @@ class MoleculeUseCases:
                 'elements': [asdict(element) for element in MECHANISM_ELEMENTS],
                 'groups': [asdict(group) for group in FUNCTIONAL_GROUPS],
                 'families': [dict(family) for family in FAMILIES],
+                'classes': [asdict(item) for item in MECHANISM_CLASSES],
+                'class_families': list(CLASS_FAMILIES),
                 'mechanism_source': MECHANISM_SOURCE, 'reactions': entries}
+
+    def reaction_map_data(self) -> dict:
+        """The map's layout and arrows, for the interactive version in the browser."""
+        return build_map(FAMILIES, FUNCTIONAL_GROUPS, REACTION_LIBRARY)
 
     def reaction_map(self) -> str:
         """Draw the whole library as one functional-group map."""

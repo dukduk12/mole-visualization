@@ -28,6 +28,21 @@ class MechanismElement:
 
 
 @dataclass(frozen=True)
+class MechanismClass:
+    """A named mechanism pattern such as SN2, with what tells it apart from its neighbours."""
+    id: str
+    title: str
+    family: str
+    summary: str
+    rate: str
+    substrate: str
+    stereochemistry: str
+    recognise: str
+    source: str
+    steps: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class FunctionalGroup:
     id: str
     label: str
@@ -54,6 +69,7 @@ class ReactionRule:
     from_group: str
     to_group: str
     mechanism: tuple[MechanismStep, ...]
+    mechanism_class: str
 
 
 @dataclass(frozen=True)
@@ -80,13 +96,16 @@ MECHANISM_SOURCE: str = _mechanisms['source']
 MECHANISM_ELEMENTS: tuple[MechanismElement, ...] = tuple(MechanismElement(**e) for e in _mechanisms['elements'])
 FAMILIES: tuple[dict, ...] = tuple(_mechanisms['families'])
 FUNCTIONAL_GROUPS: tuple[FunctionalGroup, ...] = tuple(FunctionalGroup(**g) for g in _mechanisms['groups'])
+MECHANISM_CLASSES: tuple[MechanismClass, ...] = tuple(
+    MechanismClass(**{**c, 'steps': tuple(c['steps'])}) for c in _mechanisms['classes'])
+CLASS_FAMILIES: tuple[str, ...] = tuple(_mechanisms['class_families'])
 
 
 def _rule(rule: dict) -> ReactionRule:
     extra = _mechanisms['rules'][rule['id']]
     return ReactionRule(**{**rule, 'concepts': tuple(rule['concepts']),
                            'textbook': extra['textbook'], 'from_group': extra['from_group'],
-                           'to_group': extra['to_group'],
+                           'to_group': extra['to_group'], 'mechanism_class': extra['mechanism_class'],
                            'mechanism': tuple(MechanismStep(**step) for step in extra['mechanism'])})
 
 
