@@ -127,7 +127,9 @@ class ChemistryApiTests(unittest.TestCase):
         for rule in self.client.get('/api/reactions/library').json()['reactions']:
             with self.subTest(rule=rule['id']):
                 self.assertTrue(rule['source_title'].strip())
-                self.assertTrue(rule['source_url'].startswith('https://en.wikipedia.org/wiki/'))
+                self.assertTrue(rule['source_url'].startswith('https://'))
+                if not rule['textbook']:
+                    self.assertNotIn('wikipedia.org', rule['source_url'])
 
     def test_rules_still_fire_on_their_own_group(self):
         must_fire = [
@@ -196,7 +198,7 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertIn('Mechanism foundations and priority orders', svg)
 
     def test_smirks_guide_examples(self):
-        """The README explains dots, parentheses and rings with these exact results; keep them true."""
+        """The SMIRKS guide in the reaction panel quotes these exact results; keep them true."""
         def run(smirks, reactants):
             response = self.client.post('/api/reactions/apply', json={'reactants': reactants, 'smirks': smirks})
             self.assertEqual(response.status_code, 200)
