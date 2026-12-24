@@ -91,6 +91,11 @@ def apply_reaction(body: ApplyReactionInput):
     return run(lambda: service.apply_reaction(body.reactants, body.smirks))
 
 
+@router.get('/reactions/concepts')
+def concepts():
+    return run(service.concepts)
+
+
 @router.get('/reactions/library')
 def reaction_library():
     return run(service.reaction_library)

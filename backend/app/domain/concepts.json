@@ -1,0 +1,164 @@
+{
+  "concepts": [
+    {
+      "id": "nucleophile_electrophile",
+      "title": "Nucleophiles and electrophiles",
+      "summary": "Almost every reaction here is an electron-rich site attacking an electron-poor one.",
+      "body": [
+        "A nucleophile is electron rich: it has a lone pair, a negative charge, or a pi bond it can share. A hydroxide ion, an amine nitrogen, and the double bond of an alkene are all nucleophiles.",
+        "An electrophile is electron poor: a positive charge, or a partly positive atom created by a more electronegative neighbour. The carbon of a C=O group is electrophilic because oxygen pulls electron density away from it.",
+        "Curved arrows in a mechanism always start at the electrons and point to where they go, so they start on the nucleophile and end on the electrophile. If you can label the two partners, you can usually predict the first step."
+      ],
+      "examples": ["Hydroxide attacking an alkyl halide", "An amine attacking a carbonyl carbon"]
+    },
+    {
+      "id": "acid_base_pka",
+      "title": "Acids, bases, and pKa",
+      "summary": "pKa tells you which proton comes off first and whether a step is reasonable.",
+      "body": [
+        "pKa measures how readily a proton leaves. Lower pKa means a stronger acid. A carboxylic acid is near 5, an alcohol near 16, and a proton next to a carbonyl near 20.",
+        "An acid-base step goes in the direction that forms the weaker acid, so a base can only remove a proton that is more acidic than the conjugate acid of that base.",
+        "This governs many reactions indirectly. Imine formation needs mild acid: too little and the carbonyl is not activated, too much and the amine is protonated and stops being a nucleophile."
+      ],
+      "examples": ["Why NaOH deprotonates a carboxylic acid but not an alkane", "Why imine formation works best near pH 4-5"]
+    },
+    {
+      "id": "leaving_group",
+      "title": "Leaving groups",
+      "summary": "A group leaves easily when it is stable on its own, which usually means it is a weak base.",
+      "body": [
+        "Iodide, bromide, and chloride leave readily because the halide ions are stable. Tosylate and water also leave well.",
+        "Hydroxide and alkoxide are poor leaving groups, which is why an alcohol has to be activated before it will substitute. Acid protonates the OH so it leaves as water instead; SOCl2 and PBr3 do the same job.",
+        "Reactivity of the acid derivatives follows the same idea: acyl halide beats anhydride, which beats ester, which beats amide, because that is the order of leaving-group stability."
+      ],
+      "examples": ["Why an alcohol needs SOCl2 before substitution", "Why amides hydrolyse far more slowly than esters"]
+    },
+    {
+      "id": "carbocation_stability",
+      "title": "Carbocation stability",
+      "summary": "More substituted carbocations are more stable, and that choice decides many products.",
+      "body": [
+        "A carbocation is a carbon with only six valence electrons and a positive charge. Alkyl groups donate electron density, so tertiary beats secondary beats primary. A cation next to a double bond or a ring is further stabilised by resonance.",
+        "When a reaction can form two different cations, it goes through the more stable one. This is the real reason behind Markovnikov addition.",
+        "Carbocations can also rearrange by shifting a hydrogen or a methyl group to reach a more stable arrangement. That is why Friedel-Crafts alkylation sometimes gives an unexpected skeleton."
+      ],
+      "examples": ["Why HBr adds to propene to give 2-bromopropane", "Why Friedel-Crafts alkylation can rearrange"]
+    },
+    {
+      "id": "markovnikov",
+      "title": "Markovnikov's rule",
+      "summary": "In acid-catalysed addition, the hydrogen goes to the carbon that already has more hydrogens.",
+      "body": [
+        "Adding HX or water across a double bond, the proton adds first. It adds so that the resulting carbocation is the more stable one, which means the proton lands on the less substituted carbon.",
+        "The other group therefore ends up on the more substituted carbon. The rule is a shortcut for carbocation stability, not a separate principle.",
+        "Hydroboration reverses the outcome. Boron and hydrogen add together in one step with no carbocation, and boron goes to the less hindered carbon, so the OH ends up on the less substituted carbon."
+      ],
+      "examples": ["Propene plus water gives 2-propanol", "Propene plus hydroboration gives 1-propanol"]
+    },
+    {
+      "id": "substitution_vs_elimination",
+      "title": "Substitution versus elimination",
+      "summary": "The same substrate and base can substitute or eliminate; conditions decide which.",
+      "body": [
+        "SN2 and E2 both happen in one step. SN2 needs an unhindered carbon, so it prefers primary. E2 needs a proton on the next carbon, and a bulky base such as KOtBu pushes toward it.",
+        "SN1 and E1 both go through a carbocation, so they need a substrate that forms one easily, which means tertiary, plus a weak nucleophile and often heat.",
+        "As a rough guide: primary with a good nucleophile gives SN2, tertiary with a strong bulky base gives E2, and tertiary with just solvent and heat gives a mixture of SN1 and E1. Heat always favours elimination because it makes more molecules."
+      ],
+      "examples": ["Why a tertiary halide with KOtBu gives an alkene", "Why heating an alcohol in acid gives an alkene"]
+    },
+    {
+      "id": "carbonyl_reactivity",
+      "title": "Carbonyl reactivity",
+      "summary": "The C=O carbon is electrophilic, and what happens next depends on whether there is a leaving group.",
+      "body": [
+        "Oxygen pulls electrons away from the carbonyl carbon, leaving it partly positive. A nucleophile attacks there and the pi electrons move onto oxygen, giving a tetrahedral intermediate.",
+        "If the carbon has no leaving group, as in an aldehyde or ketone, that intermediate just picks up a proton and you get an addition product such as an alcohol.",
+        "If the carbon does have a leaving group, as in an ester or acyl halide, the C=O re-forms and the leaving group goes. That is substitution rather than addition.",
+        "Aldehydes are more reactive than ketones: they are less hindered and have only one alkyl group donating electron density."
+      ],
+      "examples": ["NaBH4 adds to a ketone to give an alcohol", "An amine substitutes on an ester to give an amide"]
+    },
+    {
+      "id": "acyl_substitution",
+      "title": "Nucleophilic acyl substitution",
+      "summary": "All the acid derivatives interconvert by the same two-step mechanism, in one direction.",
+      "body": [
+        "The nucleophile adds to the carbonyl, then the leaving group departs as the C=O re-forms. Addition first, elimination second.",
+        "Reactivity runs acyl halide, anhydride, ester, amide, from most to least reactive. This is the stability order of the leaving groups.",
+        "You can always convert a more reactive derivative into a less reactive one, but not the reverse directly. To go from an acid to an amide, you first activate the acid with a coupling reagent or convert it to the acyl chloride."
+      ],
+      "examples": ["Acyl chloride plus amine gives an amide", "Why you cannot make an acyl chloride from an amide directly"]
+    },
+    {
+      "id": "enol_enolate",
+      "title": "Enols and enolates",
+      "summary": "The carbon next to a carbonyl is acidic, and removing its proton makes a carbon nucleophile.",
+      "body": [
+        "A proton on the alpha carbon has a pKa near 20, far more acidic than an ordinary C-H, because the resulting negative charge is shared with the carbonyl oxygen by resonance.",
+        "The enolate is nucleophilic at carbon, so it can attack alkyl halides and other carbonyls. This is how most C-C bonds are made in this chapter.",
+        "Under acid instead, a small amount of the neutral enol forms. The enol is also nucleophilic at the alpha carbon, which is why alpha halogenation works in both acid and base.",
+        "Keto and enol are separate molecules in equilibrium, not resonance forms: atoms move, not just electrons."
+      ],
+      "examples": ["Aldol addition joins two carbonyls", "Alpha halogenation puts bromine next to a ketone"]
+    },
+    {
+      "id": "aromaticity_eas",
+      "title": "Aromaticity and ring substitution",
+      "summary": "Aromatic rings substitute rather than add, so they keep their stability.",
+      "body": [
+        "A flat ring with a continuous loop of 4n+2 pi electrons is aromatic and unusually stable. Benzene has six.",
+        "An electrophile attacking benzene gives a cation that breaks the ring's aromaticity. Losing a proton restores it, so the net result is substitution, not the addition an alkene would give.",
+        "Groups already on the ring steer the next one. Electron donors such as OH and NH2 activate the ring and send the new group to the ortho and para positions. Electron withdrawers such as NO2 deactivate it and send the new group to meta."
+      ],
+      "examples": ["Benzene plus HNO3 gives nitrobenzene, not an addition product", "Why nitration of phenol gives mostly ortho and para"]
+    },
+    {
+      "id": "oxidation_state_carbon",
+      "title": "Oxidation and reduction of carbon",
+      "summary": "Count bonds to oxygen and to hydrogen to see which way a carbon is going.",
+      "body": [
+        "For organic carbon, oxidation means gaining bonds to oxygen or other electronegative atoms, or losing bonds to hydrogen. Reduction is the reverse.",
+        "The ladder runs alkane, alcohol, aldehyde, carboxylic acid, carbon dioxide. Each step up adds one bond to oxygen.",
+        "A primary alcohol can stop at the aldehyde with a mild reagent such as PCC, or go on to the acid with a strong one such as KMnO4. A secondary alcohol stops at the ketone because there is no third hydrogen to remove.",
+        "This is why aldehydes oxidise in air but ketones do not: the aldehyde still has a hydrogen on the carbonyl carbon."
+      ],
+      "examples": ["Ethanol to acetaldehyde to acetic acid", "Why a ketone resists further oxidation"]
+    },
+    {
+      "id": "stereochem_addition",
+      "title": "Stereochemistry of addition",
+      "summary": "Whether two groups add to the same face or opposite faces follows from the mechanism.",
+      "body": [
+        "Syn addition puts both new groups on the same face. It happens when they are delivered together, as in catalytic hydrogenation on a metal surface, or in one concerted step, as in epoxidation and dihydroxylation.",
+        "Anti addition puts them on opposite faces. It happens when a bridged intermediate forms first and the nucleophile has to attack from the other side, as in bromination through a bromonium ion.",
+        "E2 elimination needs the proton and the leaving group anti-periplanar, roughly 180 degrees apart, because the orbitals must line up as the double bond forms.",
+        "When a reaction goes through a flat carbocation, the nucleophile can attack from either face and you get both stereoisomers."
+      ],
+      "examples": ["Bromine adds anti across an alkene", "Lindlar reduction gives the cis alkene"]
+    },
+    {
+      "id": "pericyclic",
+      "title": "Pericyclic reactions",
+      "summary": "Bonds move around a ring in one concerted step, so stereochemistry is preserved.",
+      "body": [
+        "A pericyclic reaction has no intermediate and no charge. Electrons shift around a cyclic transition state and all bonds change at once.",
+        "The Diels-Alder reaction joins a four-electron diene to a two-electron dienophile and forms two new sigma bonds in one step. The diene must be able to reach the s-cis shape.",
+        "Because it happens in a single step, the geometry of the starting materials carries through into the product. A cis dienophile gives a cis product.",
+        "An electron-poor dienophile reacts faster, so groups such as C=O or CN on the dienophile help."
+      ],
+      "examples": ["Butadiene plus ethene gives cyclohexene", "Why an electron-poor dienophile reacts faster"]
+    },
+    {
+      "id": "radicals",
+      "title": "Radicals",
+      "summary": "Reactions with single electrons run as chains and follow their own selectivity.",
+      "body": [
+        "A radical has an unpaired electron. Radical reactions run in three stages: initiation makes the first radicals, propagation consumes and regenerates them, and termination joins two radicals.",
+        "Radical stability follows the same order as carbocations, tertiary over secondary over primary, with allylic and benzylic positions especially stable because of resonance.",
+        "That stability decides where halogenation happens. Bromine is selective and picks the most stable position; chlorine is far more reactive and less fussy.",
+        "Oxidation by air often goes through radicals, which is why peroxide impurities and light matter in drug stability testing."
+      ],
+      "examples": ["Allylic bromination with NBS", "Why autoxidation needs light or a peroxide to start"]
+    }
+  ]
+}

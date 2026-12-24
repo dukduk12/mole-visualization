@@ -1,5 +1,5 @@
 from dataclasses import asdict
-from app.domain.reaction_library import REACTION_LIBRARY
+from app.domain.reaction_library import CATEGORIES, CONCEPTS, REACTION_LIBRARY, STRESSES, TOPICS
 from app.domain.models import ChemistryPort, MoleculeRepository, MoleculeRecord, NameLookupPort
 
 
@@ -31,13 +31,17 @@ class MoleculeUseCases:
     def preview_reaction(self, smirks: str) -> dict:
         return self.chemistry.reaction_preview(smirks)
 
-    def reaction_library(self) -> list[dict]:
-        entries = []
+    def reaction_library(self) -> dict:
+        entries: list[dict] = []
         for rule in REACTION_LIBRARY:
             outcomes = self.chemistry.apply_reaction(rule.smirks, rule.example)
             entries.append({**asdict(rule), 'example_products': outcomes[0]['products'] if outcomes else '',
                             'changes': self.chemistry.reaction(rule.smirks)['changes']})
-        return entries
+        return {'categories': list(CATEGORIES), 'stresses': list(STRESSES),
+                'topics': list(TOPICS), 'reactions': entries}
+
+    def concepts(self) -> list[dict]:
+        return [asdict(concept) for concept in CONCEPTS]
 
     def apply_reaction(self, reactants: str, smirks: str | None = None) -> list[dict]:
         """Apply one rule, or every library rule, to the given reactants."""

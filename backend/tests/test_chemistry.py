@@ -74,18 +74,51 @@ class ChemistryApiTests(unittest.TestCase):
     def test_reaction_library_rules_run_on_their_examples(self):
         response = self.client.get('/api/reactions/library')
         self.assertEqual(response.status_code, 200)
-        library = response.json()
-        self.assertGreaterEqual(len(library), 20)
+        payload = response.json()
+        library = payload['reactions']
+        self.assertGreaterEqual(len(library), 79)
         self.assertEqual(len({rule['id'] for rule in library}), len(library))
+        self.assertEqual(len(payload['categories']), 6)
+        concept_ids = {concept['id'] for concept in self.client.get('/api/reactions/concepts').json()}
         for rule in library:
             with self.subTest(rule=rule['id']):
                 self.assertTrue(rule['example_products'], 'rule produced nothing from its example')
                 changes = rule['changes']
                 self.assertTrue(changes['broken'] or changes['formed'] or changes['changed'])
+                self.assertIn(rule['category'], payload['categories'])
+                self.assertIn(rule['stress'], payload['stresses'])
+                self.assertIn(rule['topic'], payload['topics'])
+                self.assertTrue(rule['concepts'], 'rule links to no concept')
+                for concept in rule['concepts']:
+                    self.assertIn(concept, concept_ids)
+                for field in ('name', 'transformation', 'conditions', 'description'):
+                    self.assertTrue(rule[field].strip(), f'{field} is empty')
         by_id = {rule['id']: rule for rule in library}
         self.assertEqual(by_id['ester_hydrolysis']['example_products'], 'CC(=O)O.O=C(O)c1ccccc1O')
         self.assertEqual(by_id['nitro_reduction']['example_products'], 'Nc1ccccc1')
         self.assertEqual(by_id['diels_alder']['example_products'], 'C1=CCCCC1')
+        # Markovnikov and anti-Markovnikov additions must differ on the same alkene.
+        self.assertEqual(by_id['alkene_hydration']['example_products'], 'CC(C)O')
+        self.assertEqual(by_id['hydroboration_oxidation']['example_products'], 'CCCO')
+        self.assertEqual(by_id['alkyne_hydration']['example_products'], 'CC(C)=O')
+        self.assertEqual(by_id['alkyne_hydroboration']['example_products'], 'CCC=O')
+        self.assertEqual(by_id['benzylic_oxidation']['example_products'], 'O=C(O)c1ccccc1')
+        self.assertEqual(by_id['claisen_condensation']['example_products'], 'CCOC(=O)CC(C)=O.CCO')
+
+    def test_every_concept_is_linked_and_complete(self):
+        concepts = self.client.get('/api/reactions/concepts').json()
+        self.assertGreaterEqual(len(concepts), 14)
+        self.assertEqual(len({concept['id'] for concept in concepts}), len(concepts))
+        linked = {name for rule in self.client.get('/api/reactions/library').json()['reactions']
+                  for name in rule['concepts']}
+        for concept in concepts:
+            with self.subTest(concept=concept['id']):
+                self.assertTrue(concept['title'].strip())
+                self.assertTrue(concept['summary'].strip())
+                self.assertGreaterEqual(len(concept['body']), 2)
+                self.assertTrue(all(paragraph.strip() for paragraph in concept['body']))
+                self.assertTrue(concept['examples'])
+                self.assertIn(concept['id'], linked, 'concept is not referenced by any rule')
 
     def test_apply_library_to_drawn_molecule(self):
         response = self.client.post('/api/reactions/apply', json={'reactants': 'CC(=O)Oc1ccccc1C(=O)O'})
