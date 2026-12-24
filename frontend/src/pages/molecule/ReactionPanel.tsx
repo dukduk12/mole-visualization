@@ -4,6 +4,8 @@ import { chemistryApi, type ApplyOutcome, type ReactionCenter, type ReactionPrev
 import './ReactionPanel.css'
 
 const COLORS = { broken: '#fda29b', formed: '#86e3a8', changed: '#fcd77a' }
+// Lactone hydrolysis: cutting the ring C–O bond opens the ring into one hydroxy acid.
+const RING_OPENING = '[C:1](=[O:2])[O:3][CX4:4]>>[C:1](=[O:2])[OH].[OH:3][C:4]'
 const CUSTOM_KEY = 'mole-studio.custom-reactions'
 const PAGE_SIZE = 10
 interface CustomRule { id: string; name: string; smirks: string }
@@ -112,6 +114,13 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
    {similar.length > 0 && <section className="similar" aria-label="Similar reactions"><h3>Similar reactions</h3><table><thead><tr><th>Reaction</th><th>Similarity</th></tr></thead><tbody>{similar.map(item => <tr key={item.id}><td><button className={selectedSimilar === item.id ? 'active' : ''} onClick={() => setSelectedSimilar(selectedSimilar === item.id ? null : item.id)} aria-expanded={selectedSimilar === item.id}>{item.name}</button></td><td>{Math.round(item.score * 100)}%</td></tr>)}</tbody></table>
     {selected && <div className="similar-preview"><h4>{selected.name}</h4><img src={`/api/reactions/${selected.id}/image`} alt={`${selected.name} reaction structure`} /><div className="reaction-library-actions"><button onClick={() => select(selected.smirks)}>Load this reaction</button>{library.find(rule => rule.id === selected.id)?.source_url && <a href={library.find(rule => rule.id === selected.id)?.source_url} target="_blank" rel="noopener noreferrer">Reference ↗</a>}</div></div>}
    </section>}
+   <details className="save-rule-details ring-opening"><summary>Ring opening in SMIRKS</summary>
+    <p>Write the bond you cut inside one template. If that bond is in a ring, the rest of the ring still joins the two ends, so you get one open-chain molecule. In an open chain, the same rule gives two molecules.</p>
+    <code>{RING_OPENING}</code>
+    <p className="ring-opening-run"><code>O=C1CCCO1</code> → <code>O=C(O)CCCO</code><span>ethyl acetate: <code>CC(=O)OCC</code> → <code>CC(=O)O.CCO</code></span></p>
+    <p className="ring-opening-note">RDKit copies the untouched atoms into every product template, so a cut ring would come out twice. Mole Studio runs the products as one piece and splits them afterwards.</p>
+    <button onClick={() => select(RING_OPENING)}>Load this rule</button>
+   </details>
   </section>
   <section className="card reaction-library"><h2>Reaction library</h2>
    <div className="library-filters"><input value={query} onChange={event => { setQuery(event.target.value); setPage(1) }} placeholder="Search reactions" aria-label="Search reactions" /><select value={category} onChange={event => { setCategory(event.target.value); setPage(1) }} aria-label="Reaction type"><option value="All">All types</option>{categories.map(name => <option key={name} value={name}>{name}</option>)}</select></div>
