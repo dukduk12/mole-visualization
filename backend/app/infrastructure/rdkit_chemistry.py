@@ -23,16 +23,22 @@ FUNCTIONAL_GROUPS = {
     'fg_thioester': Chem.MolFromSmarts('[CX3](=[OX1])[SX2][#6]'),
     'fg_other_carbonyl': Chem.MolFromSmarts('[#6X3]=[OX1]'),
     'fg_nitrile': Chem.MolFromSmarts('[CX2]#[NX1]'),
+    'fg_imine': Chem.MolFromSmarts('[CX3;!$([CX3](=[NX2])[NX3])]=[NX2;!$(N[O,N])]'),
     'fg_nitro': Chem.MolFromSmarts('[N+](=[OX1])[O-]'),
     'fg_halide': Chem.MolFromSmarts('[#6][F,Cl,Br,I]'),
     'fg_thiol': Chem.MolFromSmarts('[SX2H]'),
     'fg_thioether': Chem.MolFromSmarts('[SX2]([#6;!$([#6]=O)])[#6;!$([#6]=O)]'),
+    'fg_sulfoxide': Chem.MolFromSmarts('[SX3](=[OX1])([#6])[#6]'),
     'fg_sulfonamide': Chem.MolFromSmarts('[SX4](=[OX1])(=[OX1])[NX3]'),
     'fg_sulfone': Chem.MolFromSmarts('[SX4](=[OX1])(=[OX1])([#6])[#6]'),
     'fg_phosphate': Chem.MolFromSmarts('[PX4](=[OX1])([O;X2,X1-])([O;X2,X1-])[O;X2,X1-]'),
+    'fg_phosphonate': Chem.MolFromSmarts('[PX4](=[OX1])([#6])([O;X2,X1-])[O;X2,X1-]'),
     'fg_alkene': Chem.MolFromSmarts('[CX3]=[CX3]'),
     'fg_alkyne': Chem.MolFromSmarts('[CX2]#[CX2]'),
 }
+
+# Some SMILES use the charge-separated resonance form R2S(+)-O(-).
+SULFOXIDE_CHARGE_SEPARATED = Chem.MolFromSmarts('[S+X3]([O-])([#6])[#6]')
 
 CARBONYL_SUBTYPES = (
     'fg_anhydride', 'fg_carbamate', 'fg_carbamic_acid', 'fg_carbonate',
@@ -49,6 +55,7 @@ class RdkitChemistry:
     def _functional_group_matches(self, molecule):
         matches = {name: molecule.GetSubstructMatches(pattern)
                    for name, pattern in FUNCTIONAL_GROUPS.items()}
+        matches['fg_sulfoxide'] += molecule.GetSubstructMatches(SULFOXIDE_CHARGE_SEPARATED)
 
         # A carbonyl can satisfy multiple SMARTS (for example, a carbamate
         # matches both ester and amide). Assign each center to one subtype.
@@ -276,14 +283,82 @@ class RdkitChemistry:
         except Exception as exc:
             raise InvalidStructure('Invalid reaction rule') from exc
 
+    def _reaction_center(self, reaction) -> dict:
+        """Find the atoms and bonds a mapped reaction rule changes.
+
+        Atoms are compared through their atom-map numbers. Indices are given in
+        the order the RXN block lists molecules (reactants, agents, products),
+        which is also the order an editor reads them in.
+        """
+        sides = {'reactant': list(reaction.GetReactants()), 'product': list(reaction.GetProducts())}
+        agents = list(reaction.GetAgents())
+
+        def side_info(templates):
+            atoms, bonds = {}, {}
+            for template in templates:
+                for atom in template.GetAtoms():
+                    if atom.GetAtomMapNum():
+                        atoms[atom.GetAtomMapNum()] = atom
+                for bond in template.GetBonds():
+                    begin, end = bond.GetBeginAtom().GetAtomMapNum(), bond.GetEndAtom().GetAtomMapNum()
+                    if begin and end:
+                        bonds[frozenset((begin, end))] = bond.GetBondType()
+            return atoms, bonds
+
+        info = {side: side_info(templates) for side, templates in sides.items()}
+        symbols = {Chem.BondType.SINGLE: '–', Chem.BondType.DOUBLE: '=',
+                   Chem.BondType.TRIPLE: '≡', Chem.BondType.AROMATIC: ':'}
+
+        def label(bond, bond_type=None):
+            return (f'{bond.GetBeginAtom().GetSymbol()}{symbols.get(bond_type or bond.GetBondType(), "~")}'
+                    f'{bond.GetEndAtom().GetSymbol()}')
+
+        result = {'reactant_atoms': [], 'reactant_bonds': [], 'product_atoms': [], 'product_bonds': [],
+                  'changed_bonds': [], 'atom_symbols': [], 'broken': [], 'formed': [], 'changed': []}
+        atom_offset = bond_offset = 0
+        ordered = [('reactant', template) for template in sides['reactant']]
+        ordered += [('agent', template) for template in agents]
+        ordered += [('product', template) for template in sides['product']]
+        for side, template in ordered:
+            result['atom_symbols'] += [atom.GetSymbol() for atom in template.GetAtoms()]
+            if side != 'agent':
+                other = 'product' if side == 'reactant' else 'reactant'
+                other_atoms, other_bonds = info[other]
+                center_atoms: set[int] = set()
+                for atom in template.GetAtoms():
+                    mapped = other_atoms.get(atom.GetAtomMapNum()) if atom.GetAtomMapNum() else None
+                    if mapped is None or (mapped.GetAtomicNum() != atom.GetAtomicNum()
+                                          or mapped.GetFormalCharge() != atom.GetFormalCharge()):
+                        center_atoms.add(atom.GetIdx())
+                for bond in template.GetBonds():
+                    key = frozenset((bond.GetBeginAtom().GetAtomMapNum(), bond.GetEndAtom().GetAtomMapNum()))
+                    other_type = other_bonds.get(key) if 0 not in key else None
+                    if other_type == bond.GetBondType():
+                        continue
+                    center_atoms.update((bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()))
+                    if other_type is None:
+                        result[f'{side}_bonds'].append(bond_offset + bond.GetIdx())
+                        result['broken' if side == 'reactant' else 'formed'].append(label(bond))
+                    else:
+                        result['changed_bonds'].append(bond_offset + bond.GetIdx())
+                        if side == 'reactant':
+                            result['changed'].append(f'{label(bond)} → {label(bond, other_type)}')
+                result[f'{side}_atoms'] += sorted(atom_offset + index for index in center_atoms)
+            atom_offset += template.GetNumAtoms()
+            bond_offset += template.GetNumBonds()
+        return result
+
     def reaction(self, smirks: str) -> dict:
         reaction, warnings = self._reaction(smirks)
+        center = self._reaction_center(reaction)
         return {'valid': True, 'reactant_templates': reaction.GetNumReactantTemplates(),
                 'product_templates': reaction.GetNumProductTemplates(),
+                'changes': {key: center[key] for key in ('broken', 'formed', 'changed')},
                 'warning': f'{warnings} mapping warning(s)' if warnings else None}
 
     def reaction_preview(self, smirks: str) -> dict:
         reaction, warnings = self._reaction(smirks)
+        center = self._reaction_center(reaction)
         try:
             # Atom maps identify corresponding atoms in the rule; they are not
             # useful labels in the editable structure preview.
@@ -297,4 +372,22 @@ class RdkitChemistry:
         return {'rxn_block': rxn_block,
                 'reactant_templates': reaction.GetNumReactantTemplates(),
                 'product_templates': reaction.GetNumProductTemplates(),
+                'changes': {key: center[key] for key in ('broken', 'formed', 'changed')},
+                'center': {key: center[key] for key in ('reactant_atoms', 'reactant_bonds', 'product_atoms',
+                                                         'product_bonds', 'changed_bonds', 'atom_symbols')},
                 'warning': f'{warnings} mapping warning(s)' if warnings else None}
+
+    def run_reaction(self, smirks: str, reactants: str) -> list[str]:
+        reaction, _ = self._reaction(smirks)
+        molecules = [Chem.MolFromSmiles(part) for part in reactants.split('.')]
+        if any(molecule is None for molecule in molecules) or len(molecules) != reaction.GetNumReactantTemplates():
+            raise InvalidStructure('Reactants do not fit this reaction rule')
+        products = set()
+        for outcome in reaction.RunReactants(molecules):
+            try:
+                for product in outcome:
+                    Chem.SanitizeMol(product)
+                products.add('.'.join(Chem.MolToSmiles(product) for product in outcome))
+            except Exception:
+                continue
+        return sorted(products)

@@ -29,21 +29,24 @@ const functionalGroups: {feature:FunctionalGroup;label:string}[] = [
  {feature:'fg_thioester',label:'Thioester'},
  {feature:'fg_other_carbonyl',label:'Other C=O sites'},
  {feature:'fg_nitrile',label:'Nitrile'},
+ {feature:'fg_imine',label:'Imine'},
  {feature:'fg_nitro',label:'Nitro'},
  {feature:'fg_halide',label:'Organic halide'},
  {feature:'fg_thiol',label:'Thiol'},
  {feature:'fg_thioether',label:'Thioether'},
+ {feature:'fg_sulfoxide',label:'Sulfoxide'},
  {feature:'fg_sulfonamide',label:'Sulfonamide'},
  {feature:'fg_sulfone',label:'Sulfone'},
  {feature:'fg_phosphate',label:'Phosphate'},
+ {feature:'fg_phosphonate',label:'Phosphonate'},
  {feature:'fg_alkene',label:'Alkene'},
  {feature:'fg_alkyne',label:'Alkyne'},
 ]
 const carbonylSubtypes: FunctionalGroup[] = ['fg_carboxylic_acid','fg_carboxylate','fg_ester','fg_carbonate','fg_anhydride','fg_acyl_halide','fg_thioester','fg_aldehyde','fg_ketone','fg_other_carbonyl']
 const carbonylNitrogenSubtypes: FunctionalGroup[] = ['fg_amide','fg_carbamate','fg_carbamic_acid']
 const oxygenSubtypes: FunctionalGroup[] = ['fg_hydroxyl','fg_phenol','fg_ether']
-const nitrogenSubtypes: FunctionalGroup[] = ['fg_amine','fg_nitrile','fg_nitro']
-const sulfurSubtypes: FunctionalGroup[] = ['fg_thiol','fg_thioether','fg_sulfonamide','fg_sulfone']
+const nitrogenSubtypes: FunctionalGroup[] = ['fg_amine','fg_nitrile','fg_imine','fg_nitro']
+const sulfurSubtypes: FunctionalGroup[] = ['fg_thiol','fg_thioether','fg_sulfoxide','fg_sulfonamide','fg_sulfone']
 export function MoleculePage(){
  const [editor,setEditor]=useState<KetcherInstance|null>(null)
  const [smiles,setSmiles]=useState(starter),[input,setInput]=useState(starter)
@@ -223,7 +226,7 @@ function FunctionalGroupsPanel({properties,showAll,onToggle,selected,onClick}:{p
    ['oxygen','Oxygen · other',oxygenSubtypes],
    ['nitrogen','Nitrogen · non-carbonyl',nitrogenSubtypes],
    ['sulfur','Sulfur',sulfurSubtypes],
-   ['phosphorus','Phosphorus',['fg_phosphate']],
+   ['phosphorus','Phosphorus',['fg_phosphate','fg_phosphonate']],
    ['unsaturation','Unsaturation',['fg_alkene','fg_alkyne']],
    ['halogens','Halogens',['fg_halide']],
   ] as [string,string,FunctionalGroup[]][]).map(([key,title,features])=>({key,active:features.some(feature=>groups[feature]>0),content:<GroupRows title={title} features={features} properties={properties} showAll={showAll} selected={selected} onClick={onClick} />})),
