@@ -1,0 +1,56 @@
+import { useState } from 'react'
+import { chemistryApi, type InorganicProfile, type QuantumResult } from '../../shared/api/chemistry'
+import './QuantumPanel.css'
+
+export function QuantumPanel({ smiles, charge, profile, active }: { smiles: string; charge: number; profile: InorganicProfile; active: boolean }) {
+  const [unpaired, setUnpaired] = useState(0)
+  const [busyKey, setBusyKey] = useState<string | null>(null)
+  const [calculation, setCalculation] = useState<{ key: string; result: QuantumResult } | null>(null)
+  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null)
+  const key = `${smiles}|${unpaired}`
+  const result = calculation?.key === key ? calculation.result : null
+  const error = failure?.key === key ? failure.message : null
+  const unsupported = profile.fragment_count !== 1
+    ? 'Load one connected molecular species to calculate its orbitals.'
+    : profile.metal_symbols.length > 0
+      ? 'Metal complexes need a validated 3D geometry and spin state; this calculation supports metal-free molecules.'
+      : null
+
+  async function calculate() {
+    const requestedKey = key
+    setBusyKey(requestedKey)
+    setFailure(null)
+    try {
+      const data = await chemistryApi.quantum(smiles, unpaired)
+      setCalculation({ key: requestedKey, result: data })
+    } catch (cause) {
+      setFailure({ key: requestedKey, message: cause instanceof Error ? cause.message : 'Quantum calculation failed.' })
+    } finally {
+      setBusyKey(null)
+    }
+  }
+
+  return <div className="quantum-panel" hidden={!active}>
+    <p className="quantum-intro">GFN2-xTB estimates molecular orbital energies after optimizing a generated 3D structure. This is a semiempirical, gas-phase calculation.</p>
+    <div className="quantum-setup">
+      <div><span>Net charge</span><strong>{charge > 0 ? `+${charge}` : charge}</strong></div>
+      <label><span>Unpaired electrons</span><input type="number" min="0" max="4" step="1" value={unpaired} onChange={event => setUnpaired(Math.min(4, Math.max(0, Math.trunc(Number(event.target.value) || 0))))} aria-label="Unpaired electrons" /></label>
+    </div>
+    <p className="quantum-note">Set the spin state deliberately. 0 means a closed shell; this number is not the spin multiplicity.</p>
+    {unsupported && <p className="quantum-warning">{unsupported}</p>}
+    <button className="quantum-run" onClick={() => void calculate()} disabled={!!busyKey || !!unsupported}>{busyKey ? 'Calculating…' : 'Calculate orbitals'}</button>
+    {error && <p className="quantum-error" role="alert">{error}</p>}
+    {result && <div className="quantum-result">
+      <div className="quantum-result-head"><strong>{result.method}</strong><span>xTB {result.xtb_version}</span></div>
+      <p>{result.geometry}</p>
+      <div className="orbital-diagram" aria-label="HOMO and LUMO energy levels">
+        <div className="orbital-level lumo"><span>LUMO</span><i /><strong>{result.lumo_ev.toFixed(3)} eV</strong></div>
+        <div className="orbital-gap">Gap {result.gap_ev.toFixed(3)} eV</div>
+        <div className="orbital-level homo"><span>{result.unpaired_electrons ? 'HOMO / SOMO' : 'HOMO'}</span><i /><strong>{result.homo_ev.toFixed(3)} eV</strong></div>
+      </div>
+      <div className="quantum-metrics"><div><span>Dipole moment</span><strong>{result.dipole_debye.toFixed(3)} D</strong></div><div><span>Total energy</span><strong>{result.total_energy_hartree.toFixed(6)} Eh</strong></div></div>
+      <details className="quantum-charges"><summary>Atomic partial charges</summary><div>{result.atom_charges.map(item => <div key={item.atom}><span>{item.atom} · {item.element}</span><strong>{item.charge >= 0 ? '+' : ''}{item.charge.toFixed(3)}</strong></div>)}</div></details>
+      <p className="quantum-note">The orbital gap is a model result, not a measured optical gap. Compare total energies only for matching composition, charge, spin, and method.</p>
+    </div>}
+  </div>
+}

@@ -7,6 +7,7 @@ import { chemistryApi, type FunctionalGroup, type IupacName, type Properties, ty
 import { ErrorDialog } from '../../shared/ui/ErrorDialog'
 import { StructureFilters } from './StructureFilters'
 import { InorganicPanel } from './InorganicPanel'
+import { QuantumPanel } from './QuantumPanel'
 import { ReactionPanel } from './ReactionPanel'
 import './MoleculePage.css'
 const starter='CC(=O)Oc1ccccc1C(=O)O'
@@ -56,7 +57,7 @@ export function MoleculePage(){
  const properties=propertyResult?.smiles===smiles?propertyResult.properties:null
  const [iupacLookup,setIupacLookup]=useState<{smiles:string;status:'found'|'missing'|'error';result?:IupacName}|null>(null)
  const iupacCache=useRef(new Map<string,IupacName|null>())
- const [infoTab,setInfoTab]=useState<'basic'|'structure'|'inorganic'>('basic')
+ const [infoTab,setInfoTab]=useState<'basic'|'structure'|'inorganic'|'quantum'>('basic')
  const [selectedFeature,setSelectedFeature]=useState<StructureFeature|null>(null)
  const [showAllGroups,setShowAllGroups]=useState(true)
  const [infoFilter,setInfoFilter]=useState('groups')
@@ -155,7 +156,7 @@ export function MoleculePage(){
        <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load</button><button onClick={()=>void toggleNumbering()} disabled={!editor||numberingBusy} aria-pressed={!!atomIds} aria-label={atomIds?'Hide atom IDs':'Show atom IDs'} title={atomIds?'Hide atom IDs':'Show atom IDs'}>#</button></div>
        {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">PubChem Search ↗</a>}
       </section>
-      <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('groups')}}>Structure</button><button className={infoTab==='inorganic'?'active':''} onClick={()=>{setInfoTab('inorganic');editor?.editor.selection(null);setSelectedFeature(null)}}>Inorganic</button></div>{infoTab==='structure' && <StructureFilters selected={infoFilter} onSelect={key=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} />}{properties ? <div className={`property-list${infoTab==='basic'?' basic-info':''}`}>
+      <section className="card"><h2>Molecule information</h2><div className="info-tabs molecule-info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('groups')}}>Structure</button><button className={infoTab==='inorganic'?'active':''} onClick={()=>{setInfoTab('inorganic');editor?.editor.selection(null);setSelectedFeature(null)}}>Inorganic</button><button className={infoTab==='quantum'?'active':''} onClick={()=>{setInfoTab('quantum');editor?.editor.selection(null);setSelectedFeature(null)}}>Quantum</button></div>{infoTab==='structure' && <StructureFilters selected={infoFilter} onSelect={key=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} />}{properties ? <div className={`property-list${infoTab==='basic'?' basic-info':''}`}>
        {infoTab==='basic' ? <>
         <div className="property iupac-property"><span>IUPAC name <small>PubChem</small></span><strong aria-live="polite">{currentIupac?.status==='found'&&currentIupac.result?<a href={currentIupac.result.url} target="_blank" rel="noopener noreferrer">{currentIupac.result.name} ↗</a>:currentIupac?.status==='missing'?'Not found':currentIupac?.status==='error'?'Unavailable':'Looking up…'}</strong></div>
         <Property label="Molecular formula" value={properties.formula} />
@@ -164,7 +165,7 @@ export function MoleculePage(){
         <ExplainedProperty label="LogP" value={properties.logp.toFixed(2)} explanation="Estimated octanol/water partition coefficient. Higher values mean greater lipophilicity." />
         <ExplainedProperty label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} explanation="Topological polar surface area estimated from the molecule's polar atoms." />
         <Property label="H-bond donors / acceptors" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
-       </> : infoTab==='inorganic' ? <InorganicPanel profile={properties.inorganic_profile} /> : <>
+       </> : infoTab==='inorganic' ? <InorganicPanel profile={properties.inorganic_profile} /> : infoTab==='quantum' ? null : <>
         {visible('rings') && <section className="info-section"><h3>Ring types</h3>
         <FeatureRows items={[
          {label:'Aromatic rings',value:properties.aromatic_ring_count,feature:'aromatic_rings'},
@@ -199,6 +200,7 @@ export function MoleculePage(){
         <Feature label="Murcko scaffold" value={properties.scaffold_smiles || 'None'} feature="core_scaffold" selected={selectedFeature} onClick={showFeature} />
         </section>}
        </>}
+       <QuantumPanel smiles={properties.canonical_smiles} charge={properties.formal_charge} profile={properties.inorganic_profile} active={infoTab==='quantum'} />
       </div> : <p className="muted">Molecule properties are unavailable.</p>}</section>
      </>}
      {mode === 'reaction' && <ReactionPanel editor={editor} smirks={smirks} moleculeSmiles={smiles} onSmirksChange={setSmirks} onError={setError} />}
