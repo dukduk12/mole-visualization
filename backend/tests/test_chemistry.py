@@ -76,7 +76,7 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         library = payload['reactions']
-        self.assertGreaterEqual(len(library), 165)
+        self.assertGreaterEqual(len(library), 166)
         self.assertEqual(len({rule['id'] for rule in library}), len(library))
         self.assertEqual(len(payload['categories']), 6)
         concept_ids = {concept['id'] for concept in self.client.get('/api/reactions/concepts').json()}
@@ -110,13 +110,13 @@ class ChemistryApiTests(unittest.TestCase):
                     if rule['id'] == rule_id)
         response = self.client.post('/api/reactions/apply', json={'reactants': reactants, 'smirks': rule['smirks']})
         self.assertEqual(response.status_code, 200)
-        return sorted(outcome['products'] for outcome in response.json()[0]['outcomes'])
+        return sorted(outcome['products'] for result in response.json() for outcome in result['outcomes'])
 
     def test_rules_that_over_match_say_what_they_over_match(self):
         """The SMIRKS stay plain, so a rule that can fire on the wrong group must say so."""
         library = {rule['id']: rule for rule in self.client.get('/api/reactions/library').json()['reactions']}
         for rule_id, wrong_group in (('ether_autoxidation', 'ester'), ('alpha_halogenation', 'acid'),
-                                     ('grignard_addition', 'ester'), ('williamson_ether', 'carboxylic acid'),
+                                     ('williamson_ether', 'carboxylic acid'),
                                      ('halide_to_alcohol', 'chloroform'), ('friedel_crafts_acylation', 'nitrobenzene')):
             with self.subTest(rule=rule_id):
                 caveat = library[rule_id]['caveat']
@@ -135,6 +135,9 @@ class ChemistryApiTests(unittest.TestCase):
             ('ether_autoxidation', 'C1COCCO1', 'OOC1COCCO1'),
             ('alpha_halogenation', 'CC(C)=O', 'CC(=O)CBr'),
             ('grignard_addition', 'CC(C)=O.C[Mg]Br', 'CC(C)(C)O'),
+            ('grignard_addition', 'CC=O.C[Mg]Br', 'CC(C)O'),
+            ('grignard_ester', 'CC(=O)OC.C[Mg]Br.C[Mg]Br', 'CC(C)(C)O.CO'),
+            ('grignard_ester', 'CCOC(=O)c1ccccc1.CC[Mg]Br.CC[Mg]Br', 'CCC(O)(CC)c1ccccc1.CCO'),
             ('williamson_ether', 'CCO.CBr', 'CCOC'),
             ('halide_to_alcohol', 'CCBr', 'CCO'),
             ('friedel_crafts_acylation', 'c1ccccc1.CC(=O)Cl', 'CC(=O)c1ccccc1'),
@@ -142,6 +145,14 @@ class ChemistryApiTests(unittest.TestCase):
         for rule_id, reactants, expected in must_fire:
             with self.subTest(rule=rule_id):
                 self.assertIn(expected, self._apply(rule_id, reactants))
+
+    def test_grignard_adds_once_only_to_aldehydes_and_ketones(self):
+        """An ester takes two equivalents, so the single-addition rule must not offer a product for it."""
+        for reactants in ('CC(=O)OC.C[Mg]Br', 'CC(=O)O.C[Mg]Br', 'CC(N)=O.C[Mg]Br'):
+            with self.subTest(reactants=reactants):
+                self.assertEqual(self._apply('grignard_addition', reactants), [])
+        # An acid has no alkoxy group to lose, so the double-addition rule leaves it alone too.
+        self.assertEqual(self._apply('grignard_ester', 'CC(=O)O.C[Mg]Br.C[Mg]Br'), [])
 
     def test_regiochemistry_of_alkene_additions(self):
         """Markovnikov and anti-Markovnikov must disagree, and internal alkenes must work."""
