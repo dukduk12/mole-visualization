@@ -16,6 +16,9 @@ class MoleculeUseCases:
     def properties(self, smiles: str) -> dict:
         return self.chemistry.properties(smiles)
 
+    def coordination_geometry(self, xyz: str) -> dict:
+        return self.chemistry.coordination_geometry(xyz)
+
     def iupac_name(self, smiles: str) -> dict | None:
         canonical_smiles = self.chemistry.properties(smiles)['canonical_smiles']
         if self.name_lookup is None:

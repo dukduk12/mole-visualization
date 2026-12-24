@@ -1,4 +1,5 @@
 import type { InorganicProfile } from '../../shared/api/chemistry'
+import { CoordinationGeometryPanel } from './CoordinationGeometryPanel'
 import './InorganicPanel.css'
 
 const titles: Record<InorganicProfile['category'], string> = {
@@ -26,5 +27,6 @@ export function InorganicPanel({ profile }: { profile: InorganicProfile }) {
       <div><span>Metals</span><strong>{profile.metal_symbols.join(', ') || 'None'}</strong></div>
       <div><span>Solid / crystal</span><strong>Unknown · CIF needed</strong></div>
     </div>
+    <CoordinationGeometryPanel />
   </div>
 }

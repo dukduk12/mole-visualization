@@ -4,6 +4,7 @@ from rdkit.Chem.Draw import rdMolDraw2D
 from rdkit.Chem import Crippen, Descriptors, Lipinski, QED, rdMolDescriptors, rdChemReactions
 from rdkit.Chem.Scaffolds import MurckoScaffold
 from app.infrastructure.inorganic_profile import inorganic_profile, is_metal
+from app.infrastructure.coordination_geometry import coordination_geometry
 
 FUNCTIONAL_GROUPS = {
     'fg_hydroxyl': Chem.MolFromSmarts('[OX2H][CX4]'),
@@ -55,6 +56,12 @@ class InvalidStructure(ValueError):
 
 
 class RdkitChemistry:
+    def coordination_geometry(self, xyz: str) -> dict:
+        try:
+            return coordination_geometry(xyz)
+        except ValueError as exc:
+            raise InvalidStructure(str(exc)) from exc
+
     def _functional_group_matches(self, molecule):
         matches = {name: molecule.GetSubstructMatches(pattern)
                    for name, pattern in FUNCTIONAL_GROUPS.items()}

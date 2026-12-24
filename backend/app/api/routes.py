@@ -38,6 +38,10 @@ class MolfileInput(BaseModel):
     molfile: str = Field(min_length=1, max_length=200_000)
 
 
+class XyzInput(BaseModel):
+    xyz: str = Field(min_length=1, max_length=50_000)
+
+
 class AtomMappingInput(MolfileInput):
     smiles: str = Field(min_length=1, max_length=2000)
 
@@ -64,6 +68,11 @@ def health():
 @router.post('/molecules/properties')
 def properties(body: SmilesInput):
     return run(lambda: service.properties(body.smiles))
+
+
+@router.post('/molecules/coordination-geometry')
+def coordination_geometry(body: XyzInput):
+    return run(lambda: service.coordination_geometry(body.xyz))
 
 
 @router.post('/molecules/iupac-name')
