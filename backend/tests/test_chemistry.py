@@ -79,7 +79,8 @@ class ChemistryApiTests(unittest.TestCase):
         samples = {
             'fg_hydroxyl': 'CCO', 'fg_phenol': 'Oc1ccccc1', 'fg_ether': 'COC',
             'fg_carbonyl': 'CC=O', 'fg_aldehyde': 'CC=O', 'fg_ketone': 'CC(=O)C',
-            'fg_amine': 'CCN', 'fg_amide': 'CC(=O)N', 'fg_carboxylic_acid': 'CC(=O)O',
+            'fg_amine': 'CCN', 'fg_amide': 'CC(=O)N',
+            'fg_carbonyl_nitrogen': 'COC(=O)N', 'fg_carboxylic_acid': 'CC(=O)O',
             'fg_ester': 'CC(=O)OC', 'fg_carbamate': 'COC(=O)N',
             'fg_carbonate': 'COC(=O)OC', 'fg_anhydride': 'CC(=O)OC(=O)C',
             'fg_acyl_halide': 'CC(=O)Cl', 'fg_nitrile': 'CC#N',
@@ -99,13 +100,16 @@ class ChemistryApiTests(unittest.TestCase):
 
     def test_overlapping_group_patterns_are_classified_once(self):
         samples = {
-            'COC(=O)N': {'fg_carbamate': 1, 'fg_ester': 0, 'fg_amide': 0, 'fg_carbonyl': 1},
+            'COC(=O)N': {'fg_carbamate': 1, 'fg_ester': 0, 'fg_amide': 0,
+                         'fg_carbonyl_nitrogen': 1, 'fg_carbonyl': 1},
             'COC(=O)OC': {'fg_carbonate': 1, 'fg_ester': 0, 'fg_carbonyl': 1},
             'CC(=O)OC(=O)C': {'fg_anhydride': 1, 'fg_ester': 0, 'fg_carbonyl': 2},
             'CC(=O)Cl': {'fg_acyl_halide': 1, 'fg_halide': 0, 'fg_carbonyl': 1},
-            'NC(=O)N': {'fg_amide': 1, 'fg_carbonyl': 1, 'fg_amine': 0},
+            'NC(=O)N': {'fg_amide': 1, 'fg_carbonyl_nitrogen': 1,
+                        'fg_carbonyl': 1, 'fg_amine': 0},
             'NS(=O)(=O)N': {'fg_sulfonamide': 1, 'fg_amine': 0},
-            'NC(=O)O': {'fg_carboxylic_acid': 1, 'fg_amide': 0, 'fg_carbonyl': 1},
+            'NC(=O)O': {'fg_carboxylic_acid': 1, 'fg_amide': 0,
+                        'fg_carbonyl_nitrogen': 0, 'fg_carbonyl': 1},
             'NC(=O)Cl': {'fg_acyl_halide': 1, 'fg_amide': 0, 'fg_halide': 0},
             'CC(=O)OC': {'fg_ester': 1, 'fg_carbamate': 0, 'fg_carbonate': 0},
             'CC(=O)N': {'fg_amide': 1, 'fg_carbamate': 0},

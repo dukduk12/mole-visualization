@@ -11,6 +11,7 @@ FUNCTIONAL_GROUPS = {
     'fg_ketone': Chem.MolFromSmarts('[CX3](=[OX1])([#6])[#6]'),
     'fg_amine': Chem.MolFromSmarts('[NX3;!$([N+](=O)[O-]);!$(NC=O);!$(NS(=O)=O)]'),
     'fg_amide': Chem.MolFromSmarts('[NX3][CX3](=[OX1])'),
+    'fg_carbonyl_nitrogen': Chem.MolFromSmarts('[NX3][CX3](=[OX1])'),
     'fg_carboxylic_acid': Chem.MolFromSmarts('[CX3](=[OX1])[OX2H1]'),
     'fg_ester': Chem.MolFromSmarts('[CX3](=[OX1])[OX2][#6]'),
     'fg_carbamate': Chem.MolFromSmarts('[NX3][CX3](=[OX1])[OX2][#6;!$(C=O)]'),
@@ -67,6 +68,14 @@ class RdkitChemistry:
             matches[feature] = tuple(selected)
             classified_centers.update(feature_centers)
 
+        # The parent C=O-N row includes the mutually classified amides and
+        # carbamates, without pulling in acid or acyl-halide centers.
+        nitrogen_carbonyl_centers = ({match[1] for match in matches['fg_amide']}
+                                     | {match[1] for match in matches['fg_carbamate']})
+        matches['fg_carbonyl_nitrogen'] = tuple(
+            match for match in matches['fg_carbonyl_nitrogen']
+            if match[1] in nitrogen_carbonyl_centers)
+
         acyl_halide_centers = {match[0] for match in matches['fg_acyl_halide']}
         matches['fg_halide'] = tuple(match for match in matches['fg_halide']
                                     if match[0] not in acyl_halide_centers)
@@ -77,6 +86,7 @@ class RdkitChemistry:
         # Urea and sulfamide can have two N attachments on one C=O or SO2.
         # Count the functional center once, while highlighting both bonds.
         counts['fg_amide'] = len({match[1] for match in matches['fg_amide']})
+        counts['fg_carbonyl_nitrogen'] = len({match[1] for match in matches['fg_carbonyl_nitrogen']})
         counts['fg_sulfonamide'] = len({match[0] for match in matches['fg_sulfonamide']})
         return counts
 
