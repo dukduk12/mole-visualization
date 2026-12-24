@@ -110,6 +110,11 @@ def apply_reaction(body: ApplyReactionInput):
     return run(lambda: service.apply_reaction(body.reactants, body.smirks))
 
 
+@router.get('/reactions/map-data')
+def reaction_map_data():
+    return run(service.reaction_map_data)
+
+
 @router.get('/reactions/map')
 def reaction_map():
     svg = run(service.reaction_map)

@@ -439,7 +439,8 @@
           "element": "take_proton",
           "text": "Loss of the last proton gives the carboxylic acid."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "saponification": {
       "textbook": "18.5, Mechanism 18.3",
@@ -458,7 +459,8 @@
           "element": "take_proton",
           "text": "The alkoxide takes the acid proton, giving the carboxylate. This last step is why base hydrolysis does not reverse."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "amide_hydrolysis": {
       "textbook": "18.5, Mechanism 18.4",
@@ -485,7 +487,8 @@
           "element": "break_bond",
           "text": "The C=O re-forms and the amine leaves; it is protonated at once, which drives the reaction."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "nitrile_hydration": {
       "textbook": "18.5, Mechanism 18.6",
@@ -504,7 +507,8 @@
           "element": "tautomerism",
           "text": "The imidic acid tautomerises to the more stable amide."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "nitrile_to_acid": {
       "textbook": "18.5",
@@ -523,7 +527,8 @@
           "element": "break_bond",
           "text": "Ammonia (or ammonium) leaves and the carboxylic acid remains."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "imine_hydrolysis": {
       "textbook": "16.8, Mechanism 16.9 run backwards",
@@ -550,7 +555,8 @@
           "element": "break_bond",
           "text": "The C=O forms and the amine leaves."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "epoxide_hydrolysis": {
       "textbook": "11.9, Mechanism 11.5",
@@ -569,7 +575,8 @@
           "element": "take_proton",
           "text": "The added oxygen loses its proton, giving a trans 1,2-diol."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "acetal_hydrolysis": {
       "textbook": "16.7, Mechanism 16.8 run backwards",
@@ -596,7 +603,8 @@
           "element": "break_bond",
           "text": "The second alcohol leaves and the C=O re-forms."
         }
-      ]
+      ],
+      "mechanism_class": "sn1"
     },
     "anhydride_hydrolysis": {
       "textbook": "18.5",
@@ -615,7 +623,8 @@
           "element": "break_bond",
           "text": "The C=O re-forms and a carboxylate leaves, which is a good leaving group."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "acyl_halide_hydrolysis": {
       "textbook": "18.5, Mechanism 18.1",
@@ -634,7 +643,8 @@
           "element": "take_proton",
           "text": "The protonated acid loses H+, giving the carboxylic acid and HCl."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "carbamate_hydrolysis": {
       "textbook": "",
@@ -653,7 +663,8 @@
           "element": "break_bond",
           "text": "The carbamic acid loses CO2 and releases the amine."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "urea_hydrolysis": {
       "textbook": "",
@@ -672,7 +683,8 @@
           "element": "break_bond",
           "text": "The carbamic acid loses CO2 and releases the second amine."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "glycoside_hydrolysis": {
       "textbook": "25.3",
@@ -695,7 +707,8 @@
           "element": "take_proton",
           "text": "Loss of a proton gives the free sugar hemiacetal."
         }
-      ]
+      ],
+      "mechanism_class": "sn1"
     },
     "enol_ether_hydrolysis": {
       "textbook": "",
@@ -718,7 +731,8 @@
           "element": "break_bond",
           "text": "The hemiacetal falls apart into the carbonyl and the alcohol."
         }
-      ]
+      ],
+      "mechanism_class": "sn1"
     },
     "primary_alcohol_oxidation": {
       "textbook": "10.8, Mechanisms 10.8 to 10.10",
@@ -737,7 +751,8 @@
           "element": "break_bond",
           "text": "The C=O forms as the reduced oxidant leaves. Without water the aldehyde is not hydrated, so it is not oxidised further."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "primary_alcohol_to_acid": {
       "textbook": "10.8, Mechanism 10.8",
@@ -760,7 +775,8 @@
           "element": "break_bond",
           "text": "The hydrate is oxidised in the same way, giving the carboxylic acid."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "secondary_alcohol_oxidation": {
       "textbook": "10.8, Mechanism 10.8",
@@ -779,7 +795,8 @@
           "element": "break_bond",
           "text": "The C=O forms and the reduced oxidant leaves. A ketone has no further C-H on that carbon, so it stops here."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "aldehyde_oxidation": {
       "textbook": "16.10, Mechanism 16.12",
@@ -794,7 +811,8 @@
           "element": "break_bond",
           "text": "The aldehyde hydrogen is lost as the reduced oxidant leaves, giving the carboxylic acid."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "benzylic_oxidation": {
       "textbook": "21.5",
@@ -809,7 +827,8 @@
           "element": "make_bond",
           "text": "Repeated oxidation at that carbon cuts the chain back to a single carboxylic acid carbon."
         }
-      ]
+      ],
+      "mechanism_class": "radical_chain"
     },
     "sulfide_oxidation": {
       "textbook": "11.12",
@@ -824,7 +843,8 @@
           "element": "break_bond",
           "text": "The O-O bond breaks and an alcohol or carboxylic acid leaves, leaving S=O."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "sulfoxide_oxidation": {
       "textbook": "11.12",
@@ -839,7 +859,8 @@
           "element": "break_bond",
           "text": "The O-O bond breaks, giving the sulfone. This step is slower than the first oxidation."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "amine_n_oxidation": {
       "textbook": "23.10",
@@ -854,7 +875,8 @@
           "element": "break_bond",
           "text": "The O-O bond breaks and the N-oxide forms."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "thiol_to_disulfide": {
       "textbook": "10.9",
@@ -873,7 +895,8 @@
           "element": "radical_termination",
           "text": "Two thiyl radicals pair up into the S-S bond."
         }
-      ]
+      ],
+      "mechanism_class": "radical_chain"
     },
     "epoxidation": {
       "textbook": "11.8, Mechanism 11.4",
@@ -884,7 +907,8 @@
           "element": "pericyclic",
           "text": "The alkene pi bond attacks the terminal peroxide oxygen while the O-H and O-O bonds rearrange in one cyclic step, so both new C-O bonds form on the same face."
         }
-      ]
+      ],
+      "mechanism_class": "concerted_addition"
     },
     "dihydroxylation": {
       "textbook": "6.6",
@@ -899,7 +923,8 @@
           "element": "break_bond",
           "text": "Hydrolysis of the cyclic ester frees the cis-1,2-diol."
         }
-      ]
+      ],
+      "mechanism_class": "concerted_addition"
     },
     "ozonolysis": {
       "textbook": "6.6, Mechanism 6.9",
@@ -922,7 +947,8 @@
           "element": "break_bond",
           "text": "A reducing workup such as Me2S breaks the O-O bond, releasing two carbonyls."
         }
-      ]
+      ],
+      "mechanism_class": "concerted_addition"
     },
     "ether_autoxidation": {
       "textbook": "8.7",
@@ -945,7 +971,8 @@
           "element": "radical_propagation",
           "text": "The peroxy radical abstracts a hydrogen from another ether, giving the hydroperoxide and a new radical."
         }
-      ]
+      ],
+      "mechanism_class": "radical_chain"
     },
     "baeyer_villiger": {
       "textbook": "",
@@ -964,7 +991,8 @@
           "element": "take_proton",
           "text": "Loss of a proton gives the ester."
         }
-      ]
+      ],
+      "mechanism_class": "rearrangement"
     },
     "aldose_oxidation": {
       "textbook": "25.3",
@@ -979,7 +1007,8 @@
           "element": "break_bond",
           "text": "Loss of the aldehyde hydrogen gives the aldonic acid."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "phenol_oxidation": {
       "textbook": "21.4",
@@ -998,7 +1027,8 @@
           "element": "electron_transfer",
           "text": "A second proton and electron are removed, giving the quinone."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "alkyne_ozonolysis": {
       "textbook": "",
@@ -1013,7 +1043,8 @@
           "element": "break_bond",
           "text": "The adduct breaks apart; with water each carbon ends as a carboxylic acid."
         }
-      ]
+      ],
+      "mechanism_class": "concerted_addition"
     },
     "singlet_oxygen_ene": {
       "textbook": "",
@@ -1028,7 +1059,8 @@
           "element": "pericyclic",
           "text": "Singlet oxygen bonds to one alkene carbon while taking an allylic hydrogen, and the double bond shifts over."
         }
-      ]
+      ],
+      "mechanism_class": "concerted_addition"
     },
     "singlet_oxygen_endoperoxide": {
       "textbook": "",
@@ -1043,7 +1075,8 @@
           "element": "pericyclic",
           "text": "Singlet oxygen acts as a dienophile in a [4+2] cycloaddition across the diene."
         }
-      ]
+      ],
+      "mechanism_class": "concerted_addition"
     },
     "sharpless_epoxidation": {
       "textbook": "",
@@ -1062,7 +1095,8 @@
           "element": "break_bond",
           "text": "The epoxy alcohol is released and the catalyst takes up new reagents."
         }
-      ]
+      ],
+      "mechanism_class": "concerted_addition"
     },
     "sharpless_dihydroxylation": {
       "textbook": "",
@@ -1077,7 +1111,8 @@
           "element": "break_bond",
           "text": "Hydrolysis releases the diol; the co-oxidant regenerates OsO4."
         }
-      ]
+      ],
+      "mechanism_class": "concerted_addition"
     },
     "wacker_oxidation": {
       "textbook": "",
@@ -1096,7 +1131,8 @@
           "element": "break_bond",
           "text": "Loss of Pd(0) gives the methyl ketone; CuCl2 and O2 re-oxidise the palladium."
         }
-      ]
+      ],
+      "mechanism_class": "catalytic_cycle"
     },
     "carbonyl_reduction": {
       "textbook": "16.11, Mechanism 16.13",
@@ -1111,7 +1147,8 @@
           "element": "add_proton",
           "text": "The alkoxide takes a proton from the solvent or from the workup, giving the alcohol."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "ester_reduction": {
       "textbook": "18.11, Mechanism 18.9",
@@ -1134,7 +1171,8 @@
           "element": "add_proton",
           "text": "Workup protonates both alkoxides, giving two alcohols."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "acid_reduction": {
       "textbook": "17.6",
@@ -1157,7 +1195,8 @@
           "element": "make_bond",
           "text": "Hydride adds to the aldehyde; workup gives the primary alcohol."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "amide_reduction": {
       "textbook": "18.11, Mechanism 18.10",
@@ -1176,7 +1215,8 @@
           "element": "make_bond",
           "text": "A second hydride adds to the iminium carbon, giving the amine."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "nitrile_reduction": {
       "textbook": "18.11",
@@ -1195,7 +1235,8 @@
           "element": "add_proton",
           "text": "Workup protonates the nitrogen, giving the primary amine."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "imine_reduction": {
       "textbook": "16.8",
@@ -1210,7 +1251,8 @@
           "element": "make_bond",
           "text": "Hydride from NaBH3CN attacks the iminium carbon, giving the amine."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "nitro_reduction": {
       "textbook": "23.7",
@@ -1229,7 +1271,8 @@
           "element": "electron_transfer",
           "text": "Further electrons and protons cut the N-O bond, giving the amine."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "azide_reduction": {
       "textbook": "23.7",
@@ -1248,7 +1291,8 @@
           "element": "make_bond",
           "text": "Water attacks phosphorus and the amine is released with Ph3P=O."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "alkene_hydrogenation": {
       "textbook": "6.7",
@@ -1267,7 +1311,8 @@
           "element": "reductive_elimination",
           "text": "The second hydrogen moves over and the alkane leaves; both H atoms arrive on the same face."
         }
-      ]
+      ],
+      "mechanism_class": "catalytic_cycle"
     },
     "alkyne_full_hydrogenation": {
       "textbook": "7.9",
@@ -1282,7 +1327,8 @@
           "element": "insertion",
           "text": "With an active catalyst the alkene stays and takes two more hydrogens."
         }
-      ]
+      ],
+      "mechanism_class": "catalytic_cycle"
     },
     "alkyne_lindlar": {
       "textbook": "7.9",
@@ -1297,7 +1343,8 @@
           "element": "break_bond",
           "text": "The cis alkene leaves the weakened catalyst before it can be reduced further."
         }
-      ]
+      ],
+      "mechanism_class": "catalytic_cycle"
     },
     "disulfide_reduction": {
       "textbook": "10.9",
@@ -1316,7 +1363,8 @@
           "element": "add_proton",
           "text": "The thiolate takes a proton, giving the thiol."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "cannizzaro": {
       "textbook": "",
@@ -1335,7 +1383,8 @@
           "element": "take_proton",
           "text": "Proton exchange leaves one molecule as the carboxylate and the other as the alcohol."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "wolff_kishner": {
       "textbook": "16.11, Mechanism 16.14",
@@ -1362,7 +1411,8 @@
           "element": "add_proton",
           "text": "The carbanion takes a proton from the solvent, giving the CH2."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "clemmensen": {
       "textbook": "16.11",
@@ -1377,7 +1427,8 @@
           "element": "add_proton",
           "text": "Repeated protonation and electron transfer remove the oxygen as water, leaving CH2."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "aldose_reduction": {
       "textbook": "25.3",
@@ -1392,7 +1443,8 @@
           "element": "add_proton",
           "text": "Protonation gives the alditol, which can no longer close into a ring."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "photopinacol_coupling": {
       "textbook": "",
@@ -1411,7 +1463,8 @@
           "element": "radical_termination",
           "text": "Two ketyl radicals join at carbon, giving the 1,2-diol."
         }
-      ]
+      ],
+      "mechanism_class": "photochemical"
     },
     "mcmurry_coupling": {
       "textbook": "",
@@ -1430,7 +1483,8 @@
           "element": "break_bond",
           "text": "Titanium, which binds oxygen strongly, strips both oxygens and leaves the alkene."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "birch_reduction": {
       "textbook": "",
@@ -1453,7 +1507,8 @@
           "element": "add_proton",
           "text": "A second protonation, para to the first, gives the 1,4-cyclohexadiene."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "halide_to_alcohol": {
       "textbook": "9.2, Mechanisms 9.1 and 9.2",
@@ -1472,7 +1527,8 @@
           "element": "make_bond",
           "text": "Water attacks the carbocation; loss of a proton gives the alcohol."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "halide_to_nitrile": {
       "textbook": "9.4, Mechanism 9.1",
@@ -1483,7 +1539,8 @@
           "element": "concerted",
           "text": "Cyanide attacks the carbon from the back side as the halide leaves, adding one carbon to the chain."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "halide_to_azide": {
       "textbook": "9.4",
@@ -1494,7 +1551,8 @@
           "element": "concerted",
           "text": "Azide ion, a strong nucleophile and weak base, displaces the halide by back-side attack."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "halide_to_amine": {
       "textbook": "23.7",
@@ -1509,7 +1567,8 @@
           "element": "take_proton",
           "text": "Base removes the N-H proton. The product amine is often more nucleophilic than the starting one, so it can react again."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "williamson_ether": {
       "textbook": "11.4",
@@ -1524,7 +1583,8 @@
           "element": "concerted",
           "text": "The alkoxide displaces the halide from a primary carbon; on hindered carbons E2 would win."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "alcohol_to_halide": {
       "textbook": "10.5, Mechanisms 10.1 to 10.4",
@@ -1539,7 +1599,8 @@
           "element": "concerted",
           "text": "Chloride displaces that group from the carbon; tertiary alcohols ionise first instead."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "aromatic_nitration": {
       "textbook": "22.1, Mechanism 22.2",
@@ -1562,7 +1623,8 @@
           "element": "take_proton",
           "text": "Loss of a proton restores the aromatic ring."
         }
-      ]
+      ],
+      "mechanism_class": "eas"
     },
     "aromatic_halogenation": {
       "textbook": "22.1, Mechanism 22.1",
@@ -1581,7 +1643,8 @@
           "element": "take_proton",
           "text": "Loss of a proton restores aromaticity."
         }
-      ]
+      ],
+      "mechanism_class": "eas"
     },
     "aromatic_sulfonation": {
       "textbook": "22.1",
@@ -1596,7 +1659,8 @@
           "element": "take_proton",
           "text": "Loss of a proton restores aromaticity. In hot dilute acid the same steps run backwards."
         }
-      ]
+      ],
+      "mechanism_class": "eas"
     },
     "friedel_crafts_alkylation": {
       "textbook": "22.1, Mechanism 22.3",
@@ -1619,7 +1683,8 @@
           "element": "take_proton",
           "text": "Loss of a proton restores aromaticity."
         }
-      ]
+      ],
+      "mechanism_class": "eas"
     },
     "friedel_crafts_acylation": {
       "textbook": "22.1, Mechanism 22.4",
@@ -1642,7 +1707,8 @@
           "element": "take_proton",
           "text": "Loss of a proton gives the aryl ketone."
         }
-      ]
+      ],
+      "mechanism_class": "eas"
     },
     "suzuki_coupling": {
       "textbook": "24.5, Mechanism 24.3",
@@ -1661,7 +1727,8 @@
           "element": "reductive_elimination",
           "text": "The two aryl groups join and Pd(0) is regenerated."
         }
-      ]
+      ],
+      "mechanism_class": "catalytic_cycle"
     },
     "heck_reaction": {
       "textbook": "24.3, Mechanism 24.1",
@@ -1684,7 +1751,8 @@
           "element": "reductive_elimination",
           "text": "Base removes HX from palladium, regenerating Pd(0)."
         }
-      ]
+      ],
+      "mechanism_class": "catalytic_cycle"
     },
     "allylic_bromination": {
       "textbook": "8.6, Mechanism 8.2",
@@ -1703,7 +1771,8 @@
           "element": "radical_propagation",
           "text": "The allylic radical takes a bromine atom from Br2, regenerating a bromine atom."
         }
-      ]
+      ],
+      "mechanism_class": "radical_chain"
     },
     "benzylic_bromination": {
       "textbook": "21.5",
@@ -1722,7 +1791,8 @@
           "element": "radical_propagation",
           "text": "The benzylic radical takes a bromine atom from Br2."
         }
-      ]
+      ],
+      "mechanism_class": "radical_chain"
     },
     "haloform_reaction": {
       "textbook": "16.12",
@@ -1749,7 +1819,8 @@
           "element": "take_proton",
           "text": "Proton exchange gives the carboxylate and iodoform."
         }
-      ]
+      ],
+      "mechanism_class": "enolate_chemistry"
     },
     "acetylide_alkylation": {
       "textbook": "7.5",
@@ -1764,7 +1835,8 @@
           "element": "concerted",
           "text": "The acetylide displaces the halide from a primary carbon by back-side attack."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "diazotization": {
       "textbook": "23.8, Mechanism 23.3",
@@ -1783,7 +1855,8 @@
           "element": "take_proton",
           "text": "Proton shifts and loss of water give the aryl diazonium ion."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "sandmeyer": {
       "textbook": "23.8",
@@ -1802,7 +1875,8 @@
           "element": "radical_propagation",
           "text": "The aryl radical takes the halide from copper, regenerating Cu(I)."
         }
-      ]
+      ],
+      "mechanism_class": "radical_chain"
     },
     "azo_coupling": {
       "textbook": "23.8",
@@ -1817,7 +1891,8 @@
           "element": "take_proton",
           "text": "Loss of a proton restores aromaticity and gives the azo compound."
         }
-      ]
+      ],
+      "mechanism_class": "eas"
     },
     "snar": {
       "textbook": "22.3, Mechanism 22.6",
@@ -1832,7 +1907,8 @@
           "element": "break_bond",
           "text": "The halide leaves and aromaticity returns."
         }
-      ]
+      ],
+      "mechanism_class": "snar"
     },
     "gilman_coupling": {
       "textbook": "15.2",
@@ -1847,7 +1923,8 @@
           "element": "reductive_elimination",
           "text": "The two carbon groups on copper join and leave."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "sonogashira": {
       "textbook": "24.5",
@@ -1866,7 +1943,8 @@
           "element": "reductive_elimination",
           "text": "The aryl and alkynyl groups join and Pd(0) is regenerated."
         }
-      ]
+      ],
+      "mechanism_class": "catalytic_cycle"
     },
     "radical_halogenation": {
       "textbook": "8.5, Mechanism 8.1",
@@ -1889,7 +1967,8 @@
           "element": "radical_termination",
           "text": "Two radicals occasionally meet and end the chain."
         }
-      ]
+      ],
+      "mechanism_class": "radical_chain"
     },
     "acyl_halide_formation": {
       "textbook": "17.8",
@@ -1908,7 +1987,8 @@
           "element": "break_bond",
           "text": "The intermediate collapses, losing SO2 and HCl and giving the acid chloride."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "tosylation": {
       "textbook": "10.5",
@@ -1927,7 +2007,8 @@
           "element": "take_proton",
           "text": "Pyridine removes the proton. The C-O bond is untouched, so the configuration of the carbon is kept."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "photo_fries": {
       "textbook": "",
@@ -1950,7 +2031,8 @@
           "element": "tautomerism",
           "text": "The cyclohexadienone tautomerises back to the aromatic phenol."
         }
-      ]
+      ],
+      "mechanism_class": "photochemical"
     },
     "photochlorination": {
       "textbook": "8.5, Mechanism 8.1",
@@ -1969,7 +2051,8 @@
           "element": "radical_propagation",
           "text": "The alkyl radical takes a chlorine atom from Cl2."
         }
-      ]
+      ],
+      "mechanism_class": "radical_chain"
     },
     "mitsunobu": {
       "textbook": "",
@@ -1988,7 +2071,8 @@
           "element": "concerted",
           "text": "The carboxylate displaces Ph3P=O by back-side attack, inverting the carbon."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "appel_reaction": {
       "textbook": "",
@@ -2007,7 +2091,8 @@
           "element": "concerted",
           "text": "Bromide displaces Ph3P=O by back-side attack; the strong P=O bond drives it."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "stille_coupling": {
       "textbook": "24.5",
@@ -2026,7 +2111,8 @@
           "element": "reductive_elimination",
           "text": "The two groups join and Pd(0) is regenerated."
         }
-      ]
+      ],
+      "mechanism_class": "catalytic_cycle"
     },
     "negishi_coupling": {
       "textbook": "24.5",
@@ -2045,7 +2131,8 @@
           "element": "reductive_elimination",
           "text": "The two groups join and the catalyst is regenerated."
         }
-      ]
+      ],
+      "mechanism_class": "catalytic_cycle"
     },
     "buchwald_hartwig": {
       "textbook": "",
@@ -2064,7 +2151,8 @@
           "element": "reductive_elimination",
           "text": "The aryl and amino groups join, forming the C-N bond."
         }
-      ]
+      ],
+      "mechanism_class": "catalytic_cycle"
     },
     "alkene_hydrohalogenation": {
       "textbook": "6.4, Mechanism 6.1",
@@ -2079,7 +2167,8 @@
           "element": "make_bond",
           "text": "Bromide attacks the carbocation."
         }
-      ]
+      ],
+      "mechanism_class": "electrophilic_addition"
     },
     "alkene_hydration": {
       "textbook": "6.4, Mechanism 6.2",
@@ -2098,7 +2187,8 @@
           "element": "take_proton",
           "text": "The oxonium ion loses a proton, giving the alcohol."
         }
-      ]
+      ],
+      "mechanism_class": "electrophilic_addition"
     },
     "hydroboration_oxidation": {
       "textbook": "6.5, Mechanisms 6.7 and 6.8",
@@ -2121,7 +2211,8 @@
           "element": "break_bond",
           "text": "Hydrolysis of the B-O bond releases the alcohol."
         }
-      ]
+      ],
+      "mechanism_class": "concerted_addition"
     },
     "alkene_halogenation": {
       "textbook": "6.4, Mechanism 6.4",
@@ -2136,7 +2227,8 @@
           "element": "make_bond",
           "text": "Bromide opens the bridge from the opposite face, so the two bromines end up anti."
         }
-      ]
+      ],
+      "mechanism_class": "electrophilic_addition"
     },
     "halohydrin_formation": {
       "textbook": "6.4, Mechanism 6.5",
@@ -2155,7 +2247,8 @@
           "element": "take_proton",
           "text": "The oxonium ion loses a proton, giving the halohydrin."
         }
-      ]
+      ],
+      "mechanism_class": "electrophilic_addition"
     },
     "oxymercuration": {
       "textbook": "6.4, Mechanism 6.6",
@@ -2182,7 +2275,8 @@
           "element": "break_bond",
           "text": "NaBH4 replaces mercury with hydrogen."
         }
-      ]
+      ],
+      "mechanism_class": "electrophilic_addition"
     },
     "alkyne_hydration": {
       "textbook": "7.8, Mechanism 7.2",
@@ -2205,7 +2299,8 @@
           "element": "tautomerism",
           "text": "The enol tautomerises to the methyl ketone."
         }
-      ]
+      ],
+      "mechanism_class": "electrophilic_addition"
     },
     "alkyne_hydroboration": {
       "textbook": "7.8",
@@ -2224,7 +2319,8 @@
           "element": "tautomerism",
           "text": "The enol tautomerises to the aldehyde."
         }
-      ]
+      ],
+      "mechanism_class": "concerted_addition"
     },
     "grignard_addition": {
       "textbook": "16.5, Mechanism 16.1",
@@ -2239,7 +2335,8 @@
           "element": "add_proton",
           "text": "Aqueous acid in the workup protonates the alkoxide."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "grignard_ester": {
       "textbook": "18.10, Mechanism 18.8",
@@ -2262,7 +2359,8 @@
           "element": "add_proton",
           "text": "Workup protonates the alkoxide, giving the tertiary alcohol."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "grignard_acid_chloride": {
       "textbook": "18.10",
@@ -2285,7 +2383,8 @@
           "element": "add_proton",
           "text": "Workup protonates the alkoxide."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "grignard_formation": {
       "textbook": "15.1",
@@ -2300,7 +2399,8 @@
           "element": "radical_termination",
           "text": "The alkyl radical and the magnesium halide recombine at the surface, giving R-Mg-X with a nucleophilic carbon."
         }
-      ]
+      ],
+      "mechanism_class": "redox_transfer"
     },
     "epoxide_grignard": {
       "textbook": "11.9, Mechanism 11.6",
@@ -2315,7 +2415,8 @@
           "element": "add_proton",
           "text": "Workup protonates the alkoxide."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "epoxide_amine_opening": {
       "textbook": "11.9, Mechanism 11.6",
@@ -2330,7 +2431,8 @@
           "element": "take_proton",
           "text": "Proton transfer from nitrogen to the alkoxide gives the neutral amino alcohol."
         }
-      ]
+      ],
+      "mechanism_class": "sn2"
     },
     "cyanohydrin_formation": {
       "textbook": "16.5, Mechanism 16.4",
@@ -2345,7 +2447,8 @@
           "element": "add_proton",
           "text": "The alkoxide takes a proton from HCN, regenerating cyanide."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "wittig_reaction": {
       "textbook": "16.6, Mechanism 16.5",
@@ -2360,7 +2463,8 @@
           "element": "pericyclic",
           "text": "The ring falls apart into the alkene and Ph3P=O, whose strong P=O bond drives the reaction."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "diels_alder": {
       "textbook": "20.5",
@@ -2371,7 +2475,8 @@
           "element": "pericyclic",
           "text": "The s-cis diene and the dienophile form two new sigma bonds at once through a six-membered transition state, with no intermediate."
         }
-      ]
+      ],
+      "mechanism_class": "pericyclic"
     },
     "michael_addition": {
       "textbook": "19.8, Mechanism 19.6",
@@ -2394,7 +2499,8 @@
           "element": "tautomerism",
           "text": "The enol tautomerises to the 1,5-dicarbonyl."
         }
-      ]
+      ],
+      "mechanism_class": "enolate_chemistry"
     },
     "alcohol_dehydration": {
       "textbook": "10.6, Mechanism 10.5",
@@ -2413,7 +2519,8 @@
           "element": "take_proton",
           "text": "Loss of a beta hydrogen gives the alkene, mostly the more substituted one."
         }
-      ]
+      ],
+      "mechanism_class": "e1"
     },
     "dehydrohalogenation": {
       "textbook": "9.6, Mechanism 9.5",
@@ -2424,7 +2531,8 @@
           "element": "concerted",
           "text": "The base removes a beta hydrogen anti-periplanar to the halide while the halide leaves and the pi bond forms (E2)."
         }
-      ]
+      ],
+      "mechanism_class": "e2"
     },
     "decarboxylation": {
       "textbook": "17.9, Mechanism 17.2",
@@ -2439,7 +2547,8 @@
           "element": "tautomerism",
           "text": "The enol tautomerises to the ketone."
         }
-      ]
+      ],
+      "mechanism_class": "pericyclic"
     },
     "amide_dehydration": {
       "textbook": "",
@@ -2458,7 +2567,8 @@
           "element": "break_bond",
           "text": "The activated oxygen leaves as a second N-H proton is removed, giving the triple bond."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "hemiacetal_formation": {
       "textbook": "16.7, Mechanisms 16.6 and 16.7",
@@ -2477,7 +2587,8 @@
           "element": "take_proton",
           "text": "Loss of a proton gives the hemiacetal."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "carbonyl_hydration": {
       "textbook": "16.7",
@@ -2492,7 +2603,8 @@
           "element": "take_proton",
           "text": "Proton transfer gives the gem-diol; electron-poor or unhindered carbonyls favour it."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "simmons_smith": {
       "textbook": "15.3, Mechanism 15.2",
@@ -2507,7 +2619,8 @@
           "element": "pericyclic",
           "text": "The carbenoid delivers CH2 to both alkene carbons at once, on the same face."
         }
-      ]
+      ],
+      "mechanism_class": "concerted_addition"
     },
     "alkene_metathesis": {
       "textbook": "24.6",
@@ -2522,7 +2635,8 @@
           "element": "pericyclic",
           "text": "The ring splits the other way, releasing a new alkene and a new ruthenium carbene."
         }
-      ]
+      ],
+      "mechanism_class": "catalytic_cycle"
     },
     "hofmann_elimination": {
       "textbook": "23.9, Mechanism 23.5",
@@ -2533,7 +2647,8 @@
           "element": "concerted",
           "text": "Hydroxide removes a beta hydrogen as the neutral amine leaves; the bulky leaving group favours the least substituted alkene."
         }
-      ]
+      ],
+      "mechanism_class": "e2"
     },
     "polyurethane_formation": {
       "textbook": "26.5",
@@ -2548,7 +2663,8 @@
           "element": "add_proton",
           "text": "The proton moves from oxygen to nitrogen, giving the urethane link."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "alkyne_dihalogenation": {
       "textbook": "7.7",
@@ -2563,7 +2679,8 @@
           "element": "make_bond",
           "text": "The dibromoalkene adds a second Br2 in the same way."
         }
-      ]
+      ],
+      "mechanism_class": "electrophilic_addition"
     },
     "norrish_type_i": {
       "textbook": "",
@@ -2586,7 +2703,8 @@
           "element": "radical_termination",
           "text": "The two alkyl radicals recombine."
         }
-      ]
+      ],
+      "mechanism_class": "photochemical"
     },
     "norrish_type_ii": {
       "textbook": "",
@@ -2609,7 +2727,8 @@
           "element": "tautomerism",
           "text": "The enol tautomerises to the smaller ketone."
         }
-      ]
+      ],
+      "mechanism_class": "photochemical"
     },
     "paterno_buchi": {
       "textbook": "",
@@ -2628,7 +2747,8 @@
           "element": "radical_termination",
           "text": "The biradical closes into the four-membered oxetane."
         }
-      ]
+      ],
+      "mechanism_class": "photochemical"
     },
     "photo_2_2_cycloaddition": {
       "textbook": "20.4",
@@ -2643,7 +2763,8 @@
           "element": "pericyclic",
           "text": "The excited alkene adds to a second alkene across both ends. This [2+2] is allowed by light but not by heat."
         }
-      ]
+      ],
+      "mechanism_class": "pericyclic"
     },
     "photo_electrocyclization": {
       "textbook": "20.4",
@@ -2658,7 +2779,8 @@
           "element": "pericyclic",
           "text": "The ends of the triene join in a ring closure; under light it runs conrotatory, the opposite of the thermal path."
         }
-      ]
+      ],
+      "mechanism_class": "pericyclic"
     },
     "hwe_olefination": {
       "textbook": "",
@@ -2677,7 +2799,8 @@
           "element": "pericyclic",
           "text": "An oxaphosphetane forms and splits into the alkene and a water-soluble phosphate."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "peterson_olefination": {
       "textbook": "",
@@ -2692,7 +2815,8 @@
           "element": "break_bond",
           "text": "The oxygen and the silicon group are eliminated together, giving the alkene."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "corey_chaykovsky": {
       "textbook": "",
@@ -2707,7 +2831,8 @@
           "element": "concerted",
           "text": "The alkoxide attacks that same carbon and pushes out dimethyl sulfide, closing the epoxide."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "nazarov_cyclization": {
       "textbook": "",
@@ -2730,7 +2855,8 @@
           "element": "tautomerism",
           "text": "The enol tautomerises to the cyclopentenone."
         }
-      ]
+      ],
+      "mechanism_class": "pericyclic"
     },
     "ritter_reaction": {
       "textbook": "",
@@ -2753,7 +2879,8 @@
           "element": "tautomerism",
           "text": "Tautomerism gives the amide."
         }
-      ]
+      ],
+      "mechanism_class": "electrophilic_addition"
     },
     "carbene_cyclopropanation": {
       "textbook": "15.3",
@@ -2768,7 +2895,8 @@
           "element": "pericyclic",
           "text": "The carbene carbon adds to both alkene carbons at once."
         }
-      ]
+      ],
+      "mechanism_class": "concerted_addition"
     },
     "ene_reaction": {
       "textbook": "20.4",
@@ -2779,7 +2907,8 @@
           "element": "pericyclic",
           "text": "The enophile bonds to the ene carbon while taking its allylic hydrogen, and the ene double bond shifts, all in one cyclic step."
         }
-      ]
+      ],
+      "mechanism_class": "pericyclic"
     },
     "hydroformylation": {
       "textbook": "",
@@ -2802,7 +2931,8 @@
           "element": "reductive_elimination",
           "text": "The acyl and a hydrogen join and leave as the aldehyde."
         }
-      ]
+      ],
+      "mechanism_class": "catalytic_cycle"
     },
     "fischer_esterification": {
       "textbook": "17.7",
@@ -2825,7 +2955,8 @@
           "element": "break_bond",
           "text": "Water leaves and the C=O re-forms; every step is reversible, so water is removed to push it forward."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "amide_coupling": {
       "textbook": "",
@@ -2844,7 +2975,8 @@
           "element": "break_bond",
           "text": "The activating group leaves, giving the amide."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "acyl_halide_amine": {
       "textbook": "18.7, Mechanism 18.7",
@@ -2863,7 +2995,8 @@
           "element": "take_proton",
           "text": "A second equivalent of amine or added base removes the N-H proton."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "acyl_halide_alcohol": {
       "textbook": "18.6",
@@ -2882,7 +3015,8 @@
           "element": "take_proton",
           "text": "Pyridine removes the proton and takes up the HCl."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "anhydride_amine": {
       "textbook": "18.7",
@@ -2901,7 +3035,8 @@
           "element": "take_proton",
           "text": "Proton transfer gives the amide and the carboxylic acid."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "transesterification": {
       "textbook": "18.6",
@@ -2920,7 +3055,8 @@
           "element": "break_bond",
           "text": "The original alcohol leaves; excess of the new alcohol pushes the equilibrium."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "imine_formation": {
       "textbook": "16.8, Mechanism 16.9",
@@ -2947,7 +3083,8 @@
           "element": "take_proton",
           "text": "Loss of the N-H proton gives the imine."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "enamine_formation": {
       "textbook": "19.5",
@@ -2966,7 +3103,8 @@
           "element": "take_proton",
           "text": "With no N-H to lose, a proton is lost from the alpha carbon instead, giving the enamine."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "oxime_formation": {
       "textbook": "16.8",
@@ -2985,7 +3123,8 @@
           "element": "take_proton",
           "text": "Loss of the N-H proton gives the oxime."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "hydrazone_formation": {
       "textbook": "16.8",
@@ -3004,7 +3143,8 @@
           "element": "take_proton",
           "text": "Loss of the N-H proton gives the hydrazone."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "acetal_formation": {
       "textbook": "16.7, Mechanism 16.8",
@@ -3031,7 +3171,8 @@
           "element": "make_bond",
           "text": "The second OH of the diol closes the ring; removing water drives it."
         }
-      ]
+      ],
+      "mechanism_class": "sn1"
     },
     "reductive_amination": {
       "textbook": "16.8",
@@ -3046,7 +3187,8 @@
           "element": "make_bond",
           "text": "NaBH3CN, too weak to reduce the carbonyl, delivers hydride to the iminium carbon."
         }
-      ]
+      ],
+      "mechanism_class": "carbonyl_addition"
     },
     "aldol_addition": {
       "textbook": "19.2, Mechanism 19.1",
@@ -3065,7 +3207,8 @@
           "element": "add_proton",
           "text": "The alkoxide takes a proton from water, giving the beta-hydroxy carbonyl."
         }
-      ]
+      ],
+      "mechanism_class": "enolate_chemistry"
     },
     "aldol_condensation": {
       "textbook": "19.2, Mechanisms 19.1 and 19.3",
@@ -3088,7 +3231,8 @@
           "element": "break_bond",
           "text": "Hydroxide leaves (E1cB), giving the conjugated enone."
         }
-      ]
+      ],
+      "mechanism_class": "enolate_chemistry"
     },
     "claisen_condensation": {
       "textbook": "19.3, Mechanism 19.4",
@@ -3111,7 +3255,8 @@
           "element": "take_proton",
           "text": "The very acidic hydrogen between the two carbonyls is removed, which pulls the equilibrium forward."
         }
-      ]
+      ],
+      "mechanism_class": "enolate_chemistry"
     },
     "alpha_halogenation": {
       "textbook": "16.12, Mechanisms 16.15 and 16.16",
@@ -3134,7 +3279,8 @@
           "element": "take_proton",
           "text": "The protonated carbonyl loses its proton."
         }
-      ]
+      ],
+      "mechanism_class": "enolate_chemistry"
     },
     "keto_enol": {
       "textbook": "16.9, Mechanisms 16.10 and 16.11",
@@ -3149,7 +3295,8 @@
           "element": "take_proton",
           "text": "Loss of an alpha hydrogen gives the enol. The C=O bond is stronger than C=C, so the keto form usually dominates."
         }
-      ]
+      ],
+      "mechanism_class": "enolate_chemistry"
     },
     "ester_aminolysis": {
       "textbook": "18.7",
@@ -3168,7 +3315,8 @@
           "element": "take_proton",
           "text": "Proton transfer gives the amide and the alcohol."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "acid_to_anhydride": {
       "textbook": "",
@@ -3187,7 +3335,8 @@
           "element": "break_bond",
           "text": "The activating group leaves, giving the anhydride."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "hofmann_rearrangement": {
       "textbook": "",
@@ -3210,7 +3359,8 @@
           "element": "break_bond",
           "text": "The carbamic acid loses CO2, giving the amine with one carbon fewer."
         }
-      ]
+      ],
+      "mechanism_class": "rearrangement"
     },
     "beckmann_rearrangement": {
       "textbook": "",
@@ -3233,7 +3383,8 @@
           "element": "tautomerism",
           "text": "Tautomerism gives the amide."
         }
-      ]
+      ],
+      "mechanism_class": "rearrangement"
     },
     "pinacol_rearrangement": {
       "textbook": "10.7, Mechanism 10.7",
@@ -3256,7 +3407,8 @@
           "element": "take_proton",
           "text": "Loss of the O-H proton gives the ketone."
         }
-      ]
+      ],
+      "mechanism_class": "rearrangement"
     },
     "thioacetal_formation": {
       "textbook": "",
@@ -3275,7 +3427,8 @@
           "element": "make_bond",
           "text": "The second thiol closes the ring."
         }
-      ]
+      ],
+      "mechanism_class": "sn1"
     },
     "mannich": {
       "textbook": "",
@@ -3298,7 +3451,8 @@
           "element": "take_proton",
           "text": "Loss of a proton gives the beta-amino ketone."
         }
-      ]
+      ],
+      "mechanism_class": "enolate_chemistry"
     },
     "knoevenagel": {
       "textbook": "",
@@ -3317,7 +3471,8 @@
           "element": "break_bond",
           "text": "Water is lost, giving the conjugated alkene."
         }
-      ]
+      ],
+      "mechanism_class": "enolate_chemistry"
     },
     "claisen_rearrangement": {
       "textbook": "20.6, Mechanism 20.2",
@@ -3328,7 +3483,8 @@
           "element": "pericyclic",
           "text": "The allyl vinyl ether reorganises through a six-membered ring: the C-O bond breaks while a C-C bond forms ([3,3] shift)."
         }
-      ]
+      ],
+      "mechanism_class": "pericyclic"
     },
     "cope_rearrangement": {
       "textbook": "20.6, Mechanism 20.3",
@@ -3339,7 +3495,8 @@
           "element": "pericyclic",
           "text": "The 1,5-diene reorganises through a six-membered ring: the central sigma bond breaks while a new one forms between the ends ([3,3] shift)."
         }
-      ]
+      ],
+      "mechanism_class": "pericyclic"
     },
     "glycoside_formation": {
       "textbook": "25.3",
@@ -3362,7 +3519,8 @@
           "element": "take_proton",
           "text": "Loss of a proton gives the glycoside."
         }
-      ]
+      ],
+      "mechanism_class": "sn1"
     },
     "polyester_formation": {
       "textbook": "26.5",
@@ -3381,7 +3539,8 @@
           "element": "break_bond",
           "text": "Water leaves; repeating this at both ends of each monomer builds the chain."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "polyamide_formation": {
       "textbook": "26.5",
@@ -3400,7 +3559,8 @@
           "element": "break_bond",
           "text": "Water leaves; repeating this at both ends builds the chain."
         }
-      ]
+      ],
+      "mechanism_class": "acyl_substitution"
     },
     "wolff_rearrangement": {
       "textbook": "",
@@ -3415,7 +3575,8 @@
           "element": "shift_1_2",
           "text": "The carbon group moves from the carbonyl carbon to the carbene carbon, giving a ketene."
         }
-      ]
+      ],
+      "mechanism_class": "rearrangement"
     },
     "arndt_eistert": {
       "textbook": "",
@@ -3434,7 +3595,8 @@
           "element": "make_bond",
           "text": "Water adds to the ketene, giving the longer acid."
         }
-      ]
+      ],
+      "mechanism_class": "rearrangement"
     },
     "curtius_rearrangement": {
       "textbook": "",
@@ -3445,7 +3607,8 @@
           "element": "shift_1_2",
           "text": "On heating, the carbon group moves from carbon to nitrogen as N2 leaves, all in one step, giving the isocyanate."
         }
-      ]
+      ],
+      "mechanism_class": "rearrangement"
     },
     "schmidt_reaction": {
       "textbook": "",
@@ -3468,7 +3631,8 @@
           "element": "tautomerism",
           "text": "Water addition and tautomerism give the amide."
         }
-      ]
+      ],
+      "mechanism_class": "rearrangement"
     },
     "favorskii": {
       "textbook": "",
@@ -3491,7 +3655,8 @@
           "element": "break_bond",
           "text": "The ring opens to the more stable carbanion, which is protonated, giving the ester."
         }
-      ]
+      ],
+      "mechanism_class": "enolate_chemistry"
     },
     "benzilic_acid_rearrangement": {
       "textbook": "",
@@ -3510,7 +3675,8 @@
           "element": "take_proton",
           "text": "Proton transfer gives the alpha-hydroxy carboxylate."
         }
-      ]
+      ],
+      "mechanism_class": "rearrangement"
     },
     "baylis_hillman": {
       "textbook": "",
@@ -3533,7 +3699,8 @@
           "element": "break_bond",
           "text": "DABCO leaves, restoring the alkene and freeing the catalyst."
         }
-      ]
+      ],
+      "mechanism_class": "enolate_chemistry"
     },
     "oxy_cope": {
       "textbook": "",
@@ -3552,7 +3719,273 @@
           "element": "tautomerism",
           "text": "Protonation and tautomerism give the unsaturated carbonyl."
         }
+      ],
+      "mechanism_class": "pericyclic"
+    }
+  },
+  "classes": [
+    {
+      "id": "sn2",
+      "title": "SN2 — bimolecular substitution",
+      "family": "Substitution & elimination",
+      "source": "Brown, Organic Chemistry 9e, 9.2 and 9.3",
+      "summary": "The nucleophile attacks the carbon while the leaving group is still leaving, so bond making and bond breaking happen in the same step.",
+      "rate": "Rate = k[substrate][nucleophile]. Both appear, which is what \"bimolecular\" means.",
+      "substrate": "Methyl > primary > secondary. Tertiary carbons are too crowded for the back-side approach and do not react this way.",
+      "stereochemistry": "The nucleophile comes in opposite the leaving group, so the carbon turns inside out and the configuration inverts.",
+      "recognise": "A strong nucleophile, an unhindered carbon, and a good leaving group, usually in a polar aprotic solvent.",
+      "steps": [
+        "concerted"
+      ]
+    },
+    {
+      "id": "sn1",
+      "title": "SN1 — substitution through a cation",
+      "family": "Substitution & elimination",
+      "source": "Brown, Organic Chemistry 9e, 9.2 and 9.3",
+      "summary": "The leaving group goes first and leaves a carbocation, which the nucleophile then captures.",
+      "rate": "Rate = k[substrate]. Only the ionisation matters, because it is the slow step.",
+      "substrate": "Tertiary > secondary > primary, the same order as carbocation stability. An oxygen or a ring next door helps a lot.",
+      "stereochemistry": "The cation is flat, so the nucleophile arrives from either face and a single enantiomer becomes a mixture.",
+      "recognise": "A weak nucleophile, a stable cation, and often a protic solvent. Rearranged products are a giveaway.",
+      "steps": [
+        "break_bond",
+        "make_bond"
+      ]
+    },
+    {
+      "id": "e2",
+      "title": "E2 — bimolecular elimination",
+      "family": "Substitution & elimination",
+      "source": "Brown, Organic Chemistry 9e, 9.6 and 9.7",
+      "summary": "A base removes a hydrogen while the leaving group departs from the next carbon, and the pi bond forms in the same step.",
+      "rate": "Rate = k[substrate][base].",
+      "substrate": "Works on primary, secondary and tertiary. Strong or bulky bases push substitution aside in favour of this.",
+      "stereochemistry": "The hydrogen and the leaving group must line up anti-periplanar, which decides which alkene can form.",
+      "recognise": "A strong base with a leaving group one carbon away. Usually gives the more substituted alkene (Zaitsev); a bulky base gives the less substituted one.",
+      "steps": [
+        "concerted"
+      ]
+    },
+    {
+      "id": "e1",
+      "title": "E1 — elimination through a cation",
+      "family": "Substitution & elimination",
+      "source": "Brown, Organic Chemistry 9e, 9.6 and 10.6",
+      "summary": "The leaving group goes first, and a weak base then takes a hydrogen from the carbon next to the cation.",
+      "rate": "Rate = k[substrate], like SN1, because the two share the ionisation step.",
+      "substrate": "Tertiary > secondary, following carbocation stability.",
+      "stereochemistry": "No alignment is needed, so the more substituted alkene usually wins.",
+      "recognise": "Heat, acid, and a weak base. E1 and SN1 compete and usually appear together.",
+      "steps": [
+        "break_bond",
+        "take_proton"
+      ]
+    },
+    {
+      "id": "electrophilic_addition",
+      "title": "Electrophilic addition",
+      "family": "Addition to pi bonds",
+      "source": "Brown, Organic Chemistry 9e, 6.4 and 7.7",
+      "summary": "The pi bond acts as the nucleophile and attacks an electrophile; a nucleophile then adds to the cation that forms.",
+      "rate": "The first step, attack on the electrophile, is the slow one.",
+      "substrate": "The more substituted the alkene, the faster it goes, because the alkene is more electron rich.",
+      "stereochemistry": "An open cation gives both faces. A bridged ion, as with Br+ or Hg2+, forces the second group to add anti.",
+      "recognise": "An alkene or alkyne plus an acid, a halogen, or a metal cation. The electrophile ends up on the carbon that makes the more stable cation (Markovnikov).",
+      "steps": [
+        "add_proton",
+        "make_bond"
+      ]
+    },
+    {
+      "id": "concerted_addition",
+      "title": "One-step addition across a pi bond",
+      "family": "Addition to pi bonds",
+      "source": "Brown, Organic Chemistry 9e, 6.5 and 6.6",
+      "summary": "The reagent adds to both carbons at once, with no ion or radical in between.",
+      "rate": "One step, so there is nothing to trap or rearrange.",
+      "substrate": "Electron-rich alkenes react faster with electrophilic oxidants such as a peroxyacid.",
+      "stereochemistry": "Both new bonds form on the same face, which is why these give syn products.",
+      "recognise": "Hydroboration, epoxidation, dihydroxylation, ozonolysis and carbene additions.",
+      "steps": [
+        "pericyclic"
+      ]
+    },
+    {
+      "id": "eas",
+      "title": "Electrophilic aromatic substitution",
+      "family": "Aromatic chemistry",
+      "source": "Brown, Organic Chemistry 9e, 22.1 and 22.2",
+      "summary": "The ring attacks an electrophile, giving a cation that is stabilised by the ring, and then loses a proton to become aromatic again.",
+      "rate": "Attack on the electrophile is the slow step; losing the proton is fast.",
+      "substrate": "Donating groups speed it up and send the next group ortho and para; withdrawing groups slow it down and send it meta.",
+      "stereochemistry": "No stereocentre forms. The question is which ring position reacts.",
+      "recognise": "A benzene ring and a strong electrophile, usually made by a Lewis or strong acid.",
+      "steps": [
+        "make_bond",
+        "take_proton"
+      ]
+    },
+    {
+      "id": "snar",
+      "title": "Nucleophilic aromatic substitution",
+      "family": "Aromatic chemistry",
+      "source": "Brown, Organic Chemistry 9e, 22.3",
+      "summary": "The nucleophile adds to the ring carbon bearing the leaving group, and the leaving group then departs to restore aromaticity.",
+      "rate": "Addition is the slow step, so the ring must stabilise the anion that forms.",
+      "substrate": "The ring needs strong withdrawing groups, such as nitro, ortho or para to the leaving group.",
+      "stereochemistry": "None; the ring stays flat.",
+      "recognise": "An electron-poor aryl halide and a good nucleophile. Fluoride is the best leaving group here, the opposite of SN2.",
+      "steps": [
+        "make_bond",
+        "break_bond"
+      ]
+    },
+    {
+      "id": "acyl_substitution",
+      "title": "Nucleophilic acyl substitution",
+      "family": "Carbonyl chemistry",
+      "source": "Brown, Organic Chemistry 9e, 18.3 and 18.4",
+      "summary": "The nucleophile adds to the carbonyl, giving a tetrahedral intermediate, and then a leaving group is expelled and the C=O comes back.",
+      "rate": "Reactivity follows the leaving group: acid chloride > anhydride > ester > amide.",
+      "substrate": "Only carbonyls that carry a leaving group. Aldehydes and ketones have none, so they stop at addition.",
+      "stereochemistry": "The carbonyl carbon is flat again at the end, so no stereocentre is set.",
+      "recognise": "A carboxylic acid derivative plus a nucleophile. A derivative can only be converted into a less reactive one.",
+      "steps": [
+        "make_bond",
+        "break_bond"
+      ]
+    },
+    {
+      "id": "carbonyl_addition",
+      "title": "Nucleophilic addition to C=O",
+      "family": "Carbonyl chemistry",
+      "source": "Brown, Organic Chemistry 9e, 16.5 to 16.8",
+      "summary": "The nucleophile attacks the carbonyl carbon and the electrons move onto oxygen, which is then protonated.",
+      "rate": "Addition is the slow step; acid speeds it up by making the carbon more electrophilic.",
+      "substrate": "Aldehydes react faster than ketones: less crowding and less electron donation from carbon groups.",
+      "stereochemistry": "The nucleophile can arrive from either face, so a new stereocentre comes out as a mixture.",
+      "recognise": "An aldehyde or ketone with no leaving group, plus a nucleophile such as a hydride, a Grignard, or an amine.",
+      "steps": [
+        "make_bond",
+        "add_proton"
+      ]
+    },
+    {
+      "id": "enolate_chemistry",
+      "title": "Reaction at the alpha carbon",
+      "family": "Carbonyl chemistry",
+      "source": "Brown, Organic Chemistry 9e, 19.1 and 19.2",
+      "summary": "A base removes the hydrogen next to a carbonyl and the carbon that is left becomes the nucleophile.",
+      "rate": "Forming the enolate is usually the slow step under base; forming the enol is the slow step under acid.",
+      "substrate": "Needs a hydrogen on the alpha carbon. Two flanking carbonyls make it acidic enough for a weak base.",
+      "stereochemistry": "The enolate is flat, so a new alpha stereocentre forms as a mixture.",
+      "recognise": "A carbonyl with an alpha hydrogen plus a base or acid, and a new bond made at that alpha carbon.",
+      "steps": [
+        "take_proton",
+        "make_bond"
+      ]
+    },
+    {
+      "id": "radical_chain",
+      "title": "Radical chain",
+      "family": "Radicals and light",
+      "source": "Brown, Organic Chemistry 9e, 8.5",
+      "summary": "Light or heat makes a few radicals, and each one keeps the chain going by making a product and a new radical.",
+      "rate": "One initiation can turn over thousands of molecules before two radicals meet and stop the chain.",
+      "substrate": "Follows C-H bond strength: tertiary > secondary > primary. Allylic and benzylic positions are easiest of all.",
+      "stereochemistry": "The radical is flat, so a new stereocentre comes out racemic.",
+      "recognise": "Light, peroxides or high heat, with no acid, base or ions involved.",
+      "steps": [
+        "radical_initiation",
+        "radical_propagation",
+        "radical_termination"
+      ]
+    },
+    {
+      "id": "pericyclic",
+      "title": "Pericyclic reaction",
+      "family": "Concerted reorganisation",
+      "source": "Brown, Organic Chemistry 9e, 20.4 to 20.6",
+      "summary": "Bonds form and break together around a closed loop of atoms, in one step with no intermediate.",
+      "rate": "One step, with a highly ordered transition state.",
+      "substrate": "The pieces must be able to reach the ring shape; a diene, for instance, has to be able to sit s-cis.",
+      "stereochemistry": "Tightly controlled, and it changes between heat and light: a [2+2] needs light, a [4+2] runs on heat.",
+      "recognise": "Heat or light with no reagent, and a cyclic shuffle of electrons: cycloadditions, [3,3] shifts, ring closures.",
+      "steps": [
+        "pericyclic"
+      ]
+    },
+    {
+      "id": "catalytic_cycle",
+      "title": "Transition metal catalytic cycle",
+      "family": "Catalysis",
+      "source": "Brown, Organic Chemistry 9e, 24.2 and 24.5",
+      "summary": "The metal picks up both partners, joins them, and is released unchanged to start again.",
+      "rate": "Turnover is set by the slowest step of the cycle, so the catalyst is used in small amounts.",
+      "substrate": "Aryl and vinyl halides work well; alkyl halides with beta hydrogens tend to fall apart on the metal.",
+      "stereochemistry": "Alkene geometry is usually kept, and chiral ligands can choose a face.",
+      "recognise": "A palladium, nickel, rhodium or ruthenium catalyst with a ligand and often a base.",
+      "steps": [
+        "oxidative_addition",
+        "transmetalation",
+        "reductive_elimination"
+      ]
+    },
+    {
+      "id": "rearrangement",
+      "title": "Rearrangement by 1,2-shift",
+      "family": "Concerted reorganisation",
+      "source": "Brown, Organic Chemistry 9e, 6.4 and 10.7",
+      "summary": "A group moves with its bonding electrons onto the neighbouring electron-poor atom, which changes the skeleton.",
+      "rate": "The shift is fast once the electron-poor centre exists; making that centre is usually the slow step.",
+      "substrate": "Needs an empty or soon-to-be-empty orbital next to a group that can migrate.",
+      "stereochemistry": "The migrating group keeps its own configuration, and in many of these the group anti to the leaving group is the one that moves.",
+      "recognise": "The product has a different carbon skeleton, or a carbon has become a nitrogen or an oxygen in the chain.",
+      "steps": [
+        "shift_1_2"
+      ]
+    },
+    {
+      "id": "redox_transfer",
+      "title": "Oxidation and reduction by transfer",
+      "family": "Redox",
+      "source": "Brown, Organic Chemistry 9e, 10.8 and 16.11",
+      "summary": "The change in oxidation state happens by handing over a hydride, an electron, or an oxygen, rather than by one of the patterns above.",
+      "rate": "Depends on the reagent; a metal surface or a dissolving metal works heterogeneously.",
+      "substrate": "Set by what can be oxidised or reduced: an alcohol C-H, a pi bond, a heteroatom lone pair.",
+      "stereochemistry": "Hydride delivery to a flat carbonyl gives both faces; surface reactions add both atoms to one face.",
+      "recognise": "A named oxidant or reductant with no C-C bond change: chromium, permanganate, peroxide, borohydride, dissolving metals.",
+      "steps": [
+        "make_bond",
+        "break_bond"
+      ]
+    },
+    {
+      "id": "photochemical",
+      "title": "Photochemical reaction",
+      "family": "Radicals and light",
+      "source": "Brown, Organic Chemistry 9e, 20.3",
+      "summary": "The molecule absorbs a photon and reacts from an excited state, which is a different molecule chemically from the ground state.",
+      "rate": "Depends on light intensity and wavelength, not on heating.",
+      "substrate": "Needs a chromophore: a carbonyl n to pi* band, or a conjugated system.",
+      "stereochemistry": "Excited states and biradicals are usually free to rotate, so selectivity is low.",
+      "recognise": "UV light is required and the same mixture does nothing in the dark.",
+      "steps": [
+        "photoexcitation",
+        "break_bond",
+        "radical_termination"
       ]
     }
-  }
+  ],
+  "class_families": [
+    "Substitution & elimination",
+    "Addition to pi bonds",
+    "Aromatic chemistry",
+    "Carbonyl chemistry",
+    "Radicals and light",
+    "Concerted reorganisation",
+    "Catalysis",
+    "Redox"
+  ]
 }
