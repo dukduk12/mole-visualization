@@ -3,7 +3,7 @@ from rdkit.Chem import Crippen, Descriptors, Lipinski, QED, rdMolDescriptors, rd
 from rdkit.Chem.Scaffolds import MurckoScaffold
 
 FUNCTIONAL_GROUPS = {
-    'fg_hydroxyl': Chem.MolFromSmarts('[OX2H]'),
+    'fg_hydroxyl': Chem.MolFromSmarts('[OX2H][CX4]'),
     'fg_phenol': Chem.MolFromSmarts('[OX2H]-[c]'),
     'fg_ether': Chem.MolFromSmarts('[OD2]([#6;!$(C=O)])[#6;!$(C=O)]'),
     'fg_carbonyl': Chem.MolFromSmarts('[CX3]=[OX1]'),

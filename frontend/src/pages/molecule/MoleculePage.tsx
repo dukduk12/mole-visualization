@@ -9,7 +9,7 @@ import { StructureFilters } from './StructureFilters'
 import './MoleculePage.css'
 const starter='CC(=O)Oc1ccccc1C(=O)O'
 const functionalGroups: {feature:FunctionalGroup;label:string}[] = [
- {feature:'fg_hydroxyl',label:'Hydroxyl'},
+ {feature:'fg_hydroxyl',label:'Alcohol OH'},
  {feature:'fg_phenol',label:'Phenol'},
  {feature:'fg_ether',label:'Ether'},
  {feature:'fg_carbonyl',label:'Carbonyl'},
@@ -30,6 +30,7 @@ const functionalGroups: {feature:FunctionalGroup;label:string}[] = [
  {feature:'fg_alkene',label:'Alkene'},
  {feature:'fg_alkyne',label:'Alkyne'},
 ]
+const carbonylSubtypes: FunctionalGroup[] = ['fg_carboxylic_acid','fg_ester','fg_amide','fg_aldehyde','fg_ketone']
 export function MoleculePage(){
  const [editor,setEditor]=useState<KetcherInstance|null>(null)
  const [smiles,setSmiles]=useState(starter),[input,setInput]=useState(starter)
@@ -165,7 +166,8 @@ export function MoleculePage(){
         ]} selected={selectedFeature} onClick={showFeature} />
         </section>}
         {visible('groups') && <section className="info-section"><div className="property-group-head"><h3>Functional groups</h3><button className="group-toggle" onClick={()=>setShowAllGroups(value=>!value)}>{showAllGroups?'Show detected':`Show all ${functionalGroups.length}`}</button></div>
-        <FeatureRows items={functionalGroups.filter(({feature})=>showAllGroups||properties.functional_groups[feature]>0).map(({feature,label})=>({feature,label,value:properties.functional_groups[feature]}))} selected={selectedFeature} onClick={showFeature} />
+        {(showAllGroups||properties.functional_groups.fg_carbonyl>0) && <div className="group-family"><Feature label="Carbonyl family (total)" value={String(properties.functional_groups.fg_carbonyl)} feature="fg_carbonyl" selected={selectedFeature} onClick={showFeature} /><div className="group-children"><FeatureRows items={functionalGroups.filter(({feature})=>carbonylSubtypes.includes(feature)&&(showAllGroups||properties.functional_groups[feature]>0)).map(({feature,label})=>({feature,label,value:properties.functional_groups[feature]}))} selected={selectedFeature} onClick={showFeature} /></div><p className="group-note">Subtypes are included in the family total.</p></div>}
+        <FeatureRows items={functionalGroups.filter(({feature})=>feature!=='fg_carbonyl'&&!carbonylSubtypes.includes(feature)&&(showAllGroups||properties.functional_groups[feature]>0)).map(({feature,label})=>({feature,label,value:properties.functional_groups[feature]}))} selected={selectedFeature} onClick={showFeature} />
         {!showAllGroups && functionalGroups.every(({feature})=>properties.functional_groups[feature]===0) && <p className="muted">None detected</p>}
         </section>}
         {visible('stereo') && <section className="info-section"><h3>Stereocenters</h3>
