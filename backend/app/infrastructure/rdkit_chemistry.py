@@ -2,6 +2,7 @@ from collections import Counter
 from rdkit import Chem
 from rdkit.Chem import Crippen, Descriptors, Lipinski, QED, rdMolDescriptors, rdChemReactions
 from rdkit.Chem.Scaffolds import MurckoScaffold
+from app.infrastructure.inorganic_profile import inorganic_profile, is_metal
 
 FUNCTIONAL_GROUPS = {
     'fg_hydroxyl': Chem.MolFromSmarts('[OX2H][CX4]'),
@@ -145,14 +146,7 @@ class RdkitChemistry:
                        for neighbor in atom.GetNeighbors()))
             for atom in molecule.GetAtoms()
         )
-        has_metal = any(
-            atom.GetAtomicNum() in (3, 4, 11, 12, 13, 19, 20, 31, 37, 38, 49, 50, 55, 56, 81, 82, 83)
-            or 21 <= atom.GetAtomicNum() <= 30
-            or 39 <= atom.GetAtomicNum() <= 48
-            or 57 <= atom.GetAtomicNum() <= 80
-            or atom.GetAtomicNum() >= 89
-            for atom in molecule.GetAtoms()
-        )
+        has_metal = any(is_metal(atom.GetAtomicNum()) for atom in molecule.GetAtoms())
         qed_applicable = has_organic_carbon and not has_metal and len(Chem.GetMolFrags(molecule)) == 1
         return {
             'canonical_smiles': Chem.MolToSmiles(molecule, isomericSmiles=True),
@@ -173,6 +167,7 @@ class RdkitChemistry:
             'amide_bond_count': rdMolDescriptors.CalcNumAmideBonds(molecule),
             'qed': QED.qed(molecule),
             'qed_applicable': qed_applicable,
+            'inorganic_profile': inorganic_profile(molecule, has_organic_carbon),
             'aromatic_ring_count': rdMolDescriptors.CalcNumAromaticRings(molecule),
             'aromatic_atom_count': sum(atom.GetIsAromatic() for atom in molecule.GetAtoms()),
             'formal_charge': Chem.GetFormalCharge(molecule),

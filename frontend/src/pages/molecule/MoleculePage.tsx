@@ -6,6 +6,7 @@ import { SmilesAtomMap } from '../../features/smiles-input/ui/SmilesAtomMap'
 import { chemistryApi, type FunctionalGroup, type IupacName, type Properties, type StructureFeature } from '../../shared/api/chemistry'
 import { ErrorDialog } from '../../shared/ui/ErrorDialog'
 import { StructureFilters } from './StructureFilters'
+import { InorganicPanel } from './InorganicPanel'
 import { ReactionPanel } from './ReactionPanel'
 import './MoleculePage.css'
 const starter='CC(=O)Oc1ccccc1C(=O)O'
@@ -53,7 +54,7 @@ export function MoleculePage(){
  const [smiles,setSmiles]=useState(starter),[input,setInput]=useState(starter)
  const [properties,setProperties]=useState<Properties|null>(null)
  const [iupacLookup,setIupacLookup]=useState<{smiles:string;status:'loading'|'found'|'missing'|'error';result?:IupacName}|null>(null)
- const [infoTab,setInfoTab]=useState<'basic'|'structure'>('basic')
+ const [infoTab,setInfoTab]=useState<'basic'|'structure'|'inorganic'>('basic')
  const [selectedFeature,setSelectedFeature]=useState<StructureFeature|null>(null)
  const [showAllGroups,setShowAllGroups]=useState(true)
  const [infoFilter,setInfoFilter]=useState('groups')
@@ -146,7 +147,7 @@ export function MoleculePage(){
        <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load</button><button onClick={()=>void toggleNumbering()} disabled={!editor||numberingBusy} aria-pressed={!!atomIds} aria-label={atomIds?'Hide atom IDs':'Show atom IDs'} title={atomIds?'Hide atom IDs':'Show atom IDs'}>#</button></div>
        {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">PubChem Search ↗</a>}
       </section>
-      <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('groups')}}>Structure</button></div>{infoTab==='structure' && <StructureFilters selected={infoFilter} onSelect={key=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} />}{properties ? <div className={`property-list${infoTab==='basic'?' basic-info':''}`}>
+      <section className="card"><h2>Molecule information</h2><div className="info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('groups')}}>Structure</button><button className={infoTab==='inorganic'?'active':''} onClick={()=>{setInfoTab('inorganic');editor?.editor.selection(null);setSelectedFeature(null)}}>Inorganic</button></div>{infoTab==='structure' && <StructureFilters selected={infoFilter} onSelect={key=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} />}{properties ? <div className={`property-list${infoTab==='basic'?' basic-info':''}`}>
        {infoTab==='basic' ? <>
         <div className="property iupac-property"><span>IUPAC name <small>PubChem</small></span><button onClick={()=>void lookupIupac()} disabled={iupacLookup?.smiles===smiles&&iupacLookup.status==='loading'}>{iupacLookup?.smiles===smiles&&iupacLookup.status==='loading'?'Looking up…':'Look up'}</button></div>
         {iupacLookup?.smiles===smiles&&iupacLookup.status==='found'&&iupacLookup.result&&<a className="iupac-result" href={iupacLookup.result.url} target="_blank" rel="noopener noreferrer">{iupacLookup.result.name} ↗</a>}
@@ -158,7 +159,7 @@ export function MoleculePage(){
         <Property label="LogP" value={properties.logp.toFixed(2)} />
         <Property label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} />
         <Property label="H-bond donors / acceptors" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
-       </> : <>
+       </> : infoTab==='inorganic' ? <InorganicPanel profile={properties.inorganic_profile} /> : <>
         {visible('rings') && <section className="info-section"><h3>Ring types</h3>
         <FeatureRows items={[
          {label:'Aromatic rings',value:properties.aromatic_ring_count,feature:'aromatic_rings'},
