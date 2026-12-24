@@ -188,7 +188,8 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
       {rule.caveat && <span className="rule-caveat" title="What this rule does not model">{rule.caveat}</span>}
       <ChangeList changes={rule.changes} />
      </button>
-     <span className="rule-concepts">{rule.concepts.map(id => conceptById.get(id)).filter((concept): concept is Concept => !!concept).map(concept =>
+     <span className="rule-concepts">
+      <a className="rule-source" href={rule.source_url} target="_blank" rel="noopener noreferrer" title={`Reference: ${rule.source_title}`}>{rule.source_title} ↗</a>{rule.concepts.map(id => conceptById.get(id)).filter((concept): concept is Concept => !!concept).map(concept =>
       <button key={concept.id} className="concept-chip" onClick={() => setOpenConcept(openConcept === `${rule.id}:${concept.id}` ? null : `${rule.id}:${concept.id}`)} aria-expanded={openConcept === `${rule.id}:${concept.id}`}>{concept.title}</button>)}</span>
      {rule.concepts.map(id => conceptById.get(id)).filter((concept): concept is Concept => !!concept).map(concept =>
       openConcept === `${rule.id}:${concept.id}` && <ConceptNote key={concept.id} concept={concept} />)}

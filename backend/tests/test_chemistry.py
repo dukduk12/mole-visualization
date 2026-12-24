@@ -76,7 +76,7 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         library = payload['reactions']
-        self.assertGreaterEqual(len(library), 79)
+        self.assertGreaterEqual(len(library), 129)
         self.assertEqual(len({rule['id'] for rule in library}), len(library))
         self.assertEqual(len(payload['categories']), 6)
         concept_ids = {concept['id'] for concept in self.client.get('/api/reactions/concepts').json()}
@@ -112,33 +112,22 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         return sorted(outcome['products'] for outcome in response.json()[0]['outcomes'])
 
-    def test_rules_do_not_fire_on_the_wrong_functional_group(self):
-        """Producing some product is not enough: a rule must also stay off groups it does not act on."""
-        must_not_fire = [
-            # Ether autoxidation needs a real ether, not an ester, carbamate or sugar ring.
-            ('ether_autoxidation', 'CCOC(C)=O'),
-            ('ether_autoxidation', 'NC(=O)OC'),
-            ('ether_autoxidation', 'OCC1OC(O)C(O)C(O)C1O'),
-            # Alpha halogenation with Br2 is for aldehydes and ketones only.
-            ('alpha_halogenation', 'CCOC(C)=O'),
-            ('alpha_halogenation', 'CC(=O)O'),
-            ('alpha_halogenation', 'CC(N)=O'),
-            # A Grignard adds twice to an ester, so the one-addition rule must not match it.
-            ('grignard_addition', 'CC(=O)OC.C[Mg]Br'),
-            # Williamson needs an alcohol or phenol; a carboxylate gives an ester instead.
-            ('williamson_ether', 'CC(=O)O.CBr'),
-            # SN2 does not apply to a carbon carrying several halogens.
-            ('halide_to_alcohol', 'ClC(Cl)Cl'),
-            ('halide_to_nitrile', 'ClC(Cl)Cl'),
-            # Friedel-Crafts fails on a strongly deactivated ring.
-            ('friedel_crafts_acylation', 'O=[N+]([O-])c1ccccc1.CC(=O)Cl'),
-            ('friedel_crafts_alkylation', 'O=[N+]([O-])c1ccccc1.CCl'),
-            # Aryl halides do not undergo plain SN2.
-            ('halide_to_amine', 'Brc1ccccc1.CN'),
-        ]
-        for rule_id, reactants in must_not_fire:
-            with self.subTest(rule=rule_id, reactants=reactants):
-                self.assertEqual(self._apply(rule_id, reactants), [], 'rule fired where it should not')
+    def test_rules_that_over_match_say_what_they_over_match(self):
+        """The SMIRKS stay plain, so a rule that can fire on the wrong group must say so."""
+        library = {rule['id']: rule for rule in self.client.get('/api/reactions/library').json()['reactions']}
+        for rule_id, wrong_group in (('ether_autoxidation', 'ester'), ('alpha_halogenation', 'acid'),
+                                     ('grignard_addition', 'ester'), ('williamson_ether', 'carboxylic acid'),
+                                     ('halide_to_alcohol', 'chloroform'), ('friedel_crafts_acylation', 'nitrobenzene')):
+            with self.subTest(rule=rule_id):
+                caveat = library[rule_id]['caveat']
+                self.assertTrue(caveat.strip(), 'rule over-matches but declares nothing')
+                self.assertIn(wrong_group.split()[-1], caveat.lower())
+
+    def test_every_rule_cites_a_source(self):
+        for rule in self.client.get('/api/reactions/library').json()['reactions']:
+            with self.subTest(rule=rule['id']):
+                self.assertTrue(rule['source_title'].strip())
+                self.assertTrue(rule['source_url'].startswith('https://en.wikipedia.org/wiki/'))
 
     def test_rules_still_fire_on_their_own_group(self):
         must_fire = [

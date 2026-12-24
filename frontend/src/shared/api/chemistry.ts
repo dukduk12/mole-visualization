@@ -7,7 +7,7 @@ export interface ReactionCenter { reactant_atoms:number[];reactant_bonds:number[
 export interface ReactionPreview extends ReactionInfo { rxn_block:string;center:ReactionCenter }
 export interface ApplyOutcome { products:string;rxn_block:string;center:ReactionCenter }
 export interface ApplyResult { rule_id:string|null;name:string;category:string;smirks:string;outcomes:ApplyOutcome[] }
-export interface ReactionRule { id:string;name:string;category:string;stress:string;topic:string;transformation:string;conditions:string;description:string;smirks:string;example:string;caveat:string;example_products:string;changes:ReactionChanges;concepts:string[] }
+export interface ReactionRule { id:string;name:string;category:string;stress:string;topic:string;transformation:string;conditions:string;description:string;smirks:string;example:string;caveat:string;source_title:string;source_url:string;example_products:string;changes:ReactionChanges;concepts:string[] }
 export interface ReactionLibrary { categories:string[];stresses:string[];topics:string[];reactions:ReactionRule[] }
 export interface Concept { id:string;title:string;summary:string;body:string[];examples:string[] }
 export type FunctionalGroup = 'fg_hydroxyl'|'fg_phenol'|'fg_ether'|'fg_carbonyl'|'fg_aldehyde'|'fg_ketone'|'fg_amine'|'fg_amide'|'fg_carbonyl_nitrogen'|'fg_carbamic_acid'|'fg_carboxylic_acid'|'fg_carboxylate'|'fg_ester'|'fg_carbamate'|'fg_carbonate'|'fg_anhydride'|'fg_acyl_halide'|'fg_thioester'|'fg_other_carbonyl'|'fg_nitrile'|'fg_imine'|'fg_nitro'|'fg_halide'|'fg_thiol'|'fg_thioether'|'fg_sulfoxide'|'fg_sulfonamide'|'fg_sulfone'|'fg_phosphate'|'fg_phosphonate'|'fg_alkene'|'fg_alkyne'

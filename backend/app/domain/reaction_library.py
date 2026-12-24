@@ -24,6 +24,8 @@ class ReactionRule:
     smirks: str
     example: str
     caveat: str
+    source_title: str
+    source_url: str
     concepts: tuple[str, ...]
 
 
