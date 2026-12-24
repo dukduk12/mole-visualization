@@ -1,3 +1,4 @@
+from collections import Counter
 from dataclasses import asdict
 from app.application.reaction_map import build_map, render_reaction_map
 from app.domain.reaction_library import (CATEGORIES, CLASS_FAMILIES, CONCEPTS, FAMILIES, FUNCTIONAL_GROUPS,
@@ -13,6 +14,7 @@ class MoleculeUseCases:
         self.repository = repository
         self.name_lookup = name_lookup
         self.quantum_calculator = quantum_calculator
+        self._signatures: dict[str, dict] | None = None
 
     def properties(self, smiles: str) -> dict:
         return self.chemistry.properties(smiles)
@@ -58,13 +60,47 @@ class MoleculeUseCases:
                 'class_families': list(CLASS_FAMILIES),
                 'mechanism_source': MECHANISM_SOURCE, 'reactions': entries}
 
+    def similar_reactions(self, smirks: str, limit: int = 5) -> list[dict]:
+        """Rank library rules by how much of the same chemistry they do.
+
+        Half the score is the bonds both rules break, form or change, a fifth is
+        the kind of atoms at the reaction center, and the rest is the overlap of
+        their structural fingerprints. Each part is a Jaccard index, so 1.0 means
+        identical and 0 means nothing in common.
+        """
+        query = self.chemistry.reaction_signature(smirks)
+        if self._signatures is None:
+            self._signatures = {rule.id: self.chemistry.reaction_signature(rule.smirks) for rule in REACTION_LIBRARY}
+        ranked = []
+        for rule in REACTION_LIBRARY:
+            if rule.smirks == smirks.strip():
+                continue
+            other = self._signatures[rule.id]
+            bonds, atoms = _overlap(query['bonds'], other['bonds']), _overlap(query['atoms'], other['atoms'])
+            bits = _overlap(query['bits'], other['bits'])
+            score = 0.5 * bonds + 0.2 * atoms + 0.3 * bits
+            shared = sorted((Counter(query['bonds']) & Counter(other['bonds'])).elements())
+            ranked.append({'id': rule.id, 'name': rule.name, 'category': rule.category,
+                           'mechanism_class': rule.mechanism_class, 'transformation': rule.transformation,
+                           'smirks': rule.smirks, 'score': round(score, 3),
+                           'shared': [label[0].upper() + label[1:].replace(':', ' ', 1) for label in shared]})
+        ranked.sort(key=lambda item: -item['score'])
+        return [item for item in ranked[:limit] if item['score'] > 0]
+
     def reaction_map_data(self) -> dict:
-        """The map's layout and arrows, for the interactive version in the browser."""
-        return build_map(FAMILIES, FUNCTIONAL_GROUPS, REACTION_LIBRARY)
+        """The map's layout and arrows, plus the mechanism types and priority ladders behind them."""
+        data = build_map(FAMILIES, FUNCTIONAL_GROUPS, REACTION_LIBRARY)
+        data['foundations'] = {
+            'families': list(CLASS_FAMILIES),
+            'elements': {element.id: element.title for element in MECHANISM_ELEMENTS},
+            'classes': [{**asdict(item), 'rules': [rule.id for rule in REACTION_LIBRARY if rule.mechanism_class == item.id]}
+                        for item in MECHANISM_CLASSES]}
+        return data
 
     def reaction_map(self) -> str:
         """Draw the whole library as one functional-group map."""
-        return render_reaction_map(FAMILIES, FUNCTIONAL_GROUPS, REACTION_LIBRARY, MECHANISM_ELEMENTS, MECHANISM_SOURCE)
+        return render_reaction_map(FAMILIES, FUNCTIONAL_GROUPS, REACTION_LIBRARY, MECHANISM_ELEMENTS, MECHANISM_SOURCE,
+                                   MECHANISM_CLASSES, CLASS_FAMILIES)
 
     def reaction_image(self, rule_id: str) -> str:
         """Draw the worked example for one library rule."""
@@ -104,3 +140,10 @@ class MoleculeUseCases:
         if self.repository is None:
             raise RuntimeError('Database is not configured')
         return self.repository.list()
+
+
+def _overlap(first: list, second: list) -> float:
+    """Jaccard index of two multisets: shared items over all items."""
+    a, b = Counter(first), Counter(second)
+    union = sum((a | b).values())
+    return sum((a & b).values()) / union if union else 0.0

@@ -3736,6 +3736,60 @@
       "recognise": "A strong nucleophile, an unhindered carbon, and a good leaving group, usually in a polar aprotic solvent.",
       "steps": [
         "concerted"
+      ],
+      "priorities": [
+        {
+          "label": "Carbon",
+          "kind": "order",
+          "order": [
+            "CH₃–X",
+            "1°",
+            "2°",
+            "3° (no SN2)"
+          ],
+          "note": "The nucleophile has to reach the back of the carbon; every extra alkyl group blocks the way."
+        },
+        {
+          "label": "Leaving group",
+          "kind": "order",
+          "order": [
+            "TsO⁻ ≈ I⁻",
+            "Br⁻",
+            "Cl⁻",
+            "F⁻, HO⁻, RO⁻ (do not leave)"
+          ],
+          "note": "The weaker the base, the better it leaves. OH only leaves after it is protonated or turned into a tosylate."
+        },
+        {
+          "label": "Nucleophile",
+          "kind": "order",
+          "order": [
+            "RS⁻, I⁻, CN⁻",
+            "RO⁻, HO⁻",
+            "Br⁻, Cl⁻, NH₃, RCO₂⁻",
+            "H₂O, ROH"
+          ],
+          "note": "Charged beats neutral, and large, polarisable atoms are better nucleophiles in protic solvents."
+        },
+        {
+          "label": "Solvent",
+          "kind": "order",
+          "order": [
+            "polar aprotic (DMSO, DMF, acetone)",
+            "polar protic (H₂O, ROH)"
+          ],
+          "note": "Protic solvents hydrogen-bond to the nucleophile and slow it down."
+        },
+        {
+          "label": "SN2 or E2? Choose by carbon",
+          "kind": "cases",
+          "order": [
+            "1°: SN2 (E2 only with a bulky base)",
+            "2°: SN2 with a weak base, E2 with a strong one",
+            "3°: E2 with a strong base, SN1/E1 without one"
+          ],
+          "note": "Substitution and elimination compete. The carbon type and the base strength decide which wins."
+        }
       ]
     },
     {
@@ -3751,6 +3805,51 @@
       "steps": [
         "break_bond",
         "make_bond"
+      ],
+      "priorities": [
+        {
+          "label": "Carbocation",
+          "kind": "order",
+          "order": [
+            "benzylic ≈ allylic",
+            "3°",
+            "2°",
+            "1°, methyl (never)"
+          ],
+          "note": "The rate is set by forming the cation, so the more stable the cation, the faster the reaction."
+        },
+        {
+          "label": "Leaving group",
+          "kind": "order",
+          "order": [
+            "TsO⁻ ≈ I⁻",
+            "Br⁻",
+            "Cl⁻",
+            "H₂O (from R–OH₂⁺)"
+          ],
+          "note": "Same order as SN2. The leaving group goes in the slow step."
+        },
+        {
+          "label": "Solvent",
+          "kind": "order",
+          "order": [
+            "H₂O",
+            "HCO₂H",
+            "CH₃OH",
+            "EtOH",
+            "aprotic (slow)"
+          ],
+          "note": "Polar protic solvents stabilise the ion pair that forms in the slow step."
+        },
+        {
+          "label": "Outcome at a stereocentre",
+          "kind": "cases",
+          "order": [
+            "racemic mixture",
+            "slight excess of inversion"
+          ],
+          "note": "The flat cation can be attacked from either face."
+        }
       ]
     },
     {
@@ -3765,6 +3864,46 @@
       "recognise": "A strong base with a leaving group one carbon away. Usually gives the more substituted alkene (Zaitsev); a bulky base gives the less substituted one.",
       "steps": [
         "concerted"
+      ],
+      "priorities": [
+        {
+          "label": "Carbon",
+          "kind": "order",
+          "order": [
+            "3°",
+            "2°",
+            "1°"
+          ],
+          "note": "More substituted carbons give more substituted, more stable alkenes and resist substitution."
+        },
+        {
+          "label": "Which alkene",
+          "kind": "cases",
+          "order": [
+            "more substituted (Zaitsev)",
+            "less substituted (Hofmann, with bulky t-BuO⁻)"
+          ],
+          "note": "A small base takes the proton that gives the most stable alkene. A crowded base takes the most accessible proton."
+        },
+        {
+          "label": "Geometry",
+          "kind": "cases",
+          "order": [
+            "H and leaving group anti-periplanar",
+            "syn (rare)"
+          ],
+          "note": "On a cyclohexane, both must be axial."
+        },
+        {
+          "label": "Base",
+          "kind": "order",
+          "order": [
+            "t-BuO⁻, NH₂⁻",
+            "EtO⁻, HO⁻",
+            "weak bases (no E2)"
+          ],
+          "note": "E2 needs a strong base. A weak base on a 3° carbon gives E1 instead."
+        }
       ]
     },
     {
@@ -3780,6 +3919,46 @@
       "steps": [
         "break_bond",
         "take_proton"
+      ],
+      "priorities": [
+        {
+          "label": "Carbocation",
+          "kind": "order",
+          "order": [
+            "3°",
+            "2°",
+            "1° (does not go E1)"
+          ],
+          "note": "The slow step is the same as in SN1."
+        },
+        {
+          "label": "Alcohol dehydration rate",
+          "kind": "order",
+          "order": [
+            "3° alcohol",
+            "2° alcohol",
+            "1° alcohol"
+          ],
+          "note": "Protonated OH leaves as water. The more stable the cation, the milder the acid and heat needed."
+        },
+        {
+          "label": "Major alkene",
+          "kind": "order",
+          "order": [
+            "more substituted (Zaitsev)",
+            "less substituted"
+          ],
+          "note": "Both pathways start from the same cation, so the most stable alkene wins. Watch for 1,2 shifts first."
+        },
+        {
+          "label": "E1 or SN1?",
+          "kind": "cases",
+          "order": [
+            "heat and a non-nucleophilic acid (H₂SO₄, H₃PO₄): E1",
+            "cool, nucleophilic solvent: SN1"
+          ],
+          "note": "Elimination makes more molecules, so heat favours it."
+        }
       ]
     },
     {
@@ -3795,6 +3974,50 @@
       "steps": [
         "add_proton",
         "make_bond"
+      ],
+      "priorities": [
+        {
+          "label": "Where H⁺ adds (Markovnikov)",
+          "kind": "order",
+          "order": [
+            "gives 3° cation",
+            "gives 2° cation",
+            "gives 1° cation"
+          ],
+          "note": "The proton goes to the carbon that leaves the more stable cation behind."
+        },
+        {
+          "label": "Alkene reactivity",
+          "kind": "order",
+          "order": [
+            "tetrasubstituted",
+            "trisubstituted",
+            "disubstituted",
+            "monosubstituted",
+            "ethylene"
+          ],
+          "note": "Alkyl groups push electron density into the π bond and stabilise the cation."
+        },
+        {
+          "label": "Acid strength (HX)",
+          "kind": "order",
+          "order": [
+            "HI",
+            "HBr",
+            "HCl",
+            "HF"
+          ],
+          "note": "The stronger the acid, the faster the first proton transfer."
+        },
+        {
+          "label": "Cation or bridged ion?",
+          "kind": "cases",
+          "order": [
+            "Br₂, Cl₂, Hg²⁺: bridged ion, anti addition, no shifts",
+            "H⁺: open cation, can rearrange"
+          ],
+          "note": "A bridged intermediate blocks one face and cannot undergo a 1,2 shift."
+        }
       ]
     },
     {
@@ -3809,11 +4032,52 @@
       "recognise": "Hydroboration, epoxidation, dihydroxylation, ozonolysis and carbene additions.",
       "steps": [
         "pericyclic"
+      ],
+      "priorities": [
+        {
+          "label": "Hydroboration regiochemistry",
+          "kind": "order",
+          "order": [
+            "B to the less substituted carbon",
+            "B to the more substituted carbon"
+          ],
+          "note": "Boron is the bulky end, and hydrogen arrives with its electrons. After oxidation the result is anti-Markovnikov, syn."
+        },
+        {
+          "label": "Epoxidation rate",
+          "kind": "order",
+          "order": [
+            "tetrasubstituted",
+            "trisubstituted",
+            "disubstituted",
+            "monosubstituted"
+          ],
+          "note": "The peracid is an electrophile, so electron-rich alkenes react first."
+        },
+        {
+          "label": "Face of attack",
+          "kind": "cases",
+          "order": [
+            "both new bonds on the same face (syn)"
+          ],
+          "note": "Epoxidation, OsO₄, hydroboration and H₂/Pd all add in one step, so both atoms arrive together."
+        },
+        {
+          "label": "Hydrogenation ease",
+          "kind": "order",
+          "order": [
+            "monosubstituted",
+            "disubstituted",
+            "trisubstituted",
+            "tetrasubstituted"
+          ],
+          "note": "Hindered alkenes bind the metal surface less well."
+        }
       ]
     },
     {
       "id": "eas",
-      "title": "Electrophilic aromatic substitution",
+      "title": "EAS — electrophilic aromatic substitution",
       "family": "Aromatic chemistry",
       "source": "Brown, Organic Chemistry 9e, 22.1 and 22.2",
       "summary": "The ring attacks an electrophile, giving a cation that is stabilised by the ring, and then loses a proton to become aromatic again.",
@@ -3824,11 +4088,56 @@
       "steps": [
         "make_bond",
         "take_proton"
+      ],
+      "priorities": [
+        {
+          "label": "Ring activation",
+          "kind": "order",
+          "order": [
+            "–NH₂, –NR₂, –OH, –O⁻",
+            "–OR, –NHCOR",
+            "–R, –Ar",
+            "–H",
+            "–F, –Cl, –Br, –I",
+            "–CHO, –COR, –CO₂R",
+            "–CO₂H, –SO₃H, –CN",
+            "–NO₂, –NR₃⁺"
+          ],
+          "note": "Groups that donate electrons by resonance speed up the attack. Groups that withdraw electrons slow it."
+        },
+        {
+          "label": "Directing effect",
+          "kind": "cases",
+          "order": [
+            "activators and halogens: ortho/para",
+            "carbonyl, CN, SO₃H, NO₂, NR₃⁺: meta"
+          ],
+          "note": "Ortho/para attack puts the positive charge next to a donating group; meta attack keeps it away from a withdrawing one."
+        },
+        {
+          "label": "Two substituents disagree",
+          "kind": "cases",
+          "order": [
+            "strongest activator wins",
+            "between two groups: least favoured (crowded)"
+          ],
+          "note": "Follow the most strongly activating group."
+        },
+        {
+          "label": "Friedel–Crafts works on",
+          "kind": "cases",
+          "order": [
+            "activated and neutral rings",
+            "halobenzenes",
+            "not meta-directing rings or anilines"
+          ],
+          "note": "Deactivated rings are too poor as nucleophiles, and an amine binds the Lewis acid."
+        }
       ]
     },
     {
       "id": "snar",
-      "title": "Nucleophilic aromatic substitution",
+      "title": "SNAr — nucleophilic aromatic substitution",
       "family": "Aromatic chemistry",
       "source": "Brown, Organic Chemistry 9e, 22.3",
       "summary": "The nucleophile adds to the ring carbon bearing the leaving group, and the leaving group then departs to restore aromaticity.",
@@ -3839,6 +4148,50 @@
       "steps": [
         "make_bond",
         "break_bond"
+      ],
+      "priorities": [
+        {
+          "label": "Leaving group (opposite of SN2)",
+          "kind": "order",
+          "order": [
+            "F",
+            "Cl ≈ Br",
+            "I"
+          ],
+          "note": "The slow step is the attack, not the departure. Fluorine pulls the most electron density and speeds that attack."
+        },
+        {
+          "label": "Ring activation",
+          "kind": "order",
+          "order": [
+            "2,4,6-trinitro",
+            "2,4-dinitro",
+            "2- or 4-nitro",
+            "meta-nitro only (barely)",
+            "no EWG (no reaction)"
+          ],
+          "note": "The anionic intermediate needs electron-withdrawing groups ortho or para to hold its charge."
+        },
+        {
+          "label": "Withdrawing groups",
+          "kind": "order",
+          "order": [
+            "–NO₂",
+            "–CN",
+            "–COR, –CO₂R",
+            "–CF₃"
+          ],
+          "note": "Groups that take the negative charge by resonance work best."
+        },
+        {
+          "label": "Addition–elimination or benzyne?",
+          "kind": "cases",
+          "order": [
+            "EWG o/p + Nu⁻: addition–elimination",
+            "no EWG + NH₂⁻ or high heat: benzyne"
+          ],
+          "note": "Without activation, a very strong base takes an ortho proton and forms benzyne instead."
+        }
       ]
     },
     {
@@ -3854,6 +4207,53 @@
       "steps": [
         "make_bond",
         "break_bond"
+      ],
+      "priorities": [
+        {
+          "label": "Acyl derivative reactivity",
+          "kind": "order",
+          "order": [
+            "acid chloride",
+            "anhydride",
+            "thioester",
+            "ester ≈ acid",
+            "amide",
+            "carboxylate"
+          ],
+          "note": "The weaker the base that leaves, the more reactive the derivative. A derivative can be turned into any one below it directly."
+        },
+        {
+          "label": "Leaving group basicity",
+          "kind": "order",
+          "order": [
+            "Cl⁻ (weakest base)",
+            "RCO₂⁻",
+            "RS⁻",
+            "RO⁻",
+            "NH₂⁻ (strongest base)"
+          ],
+          "note": "This is the same ladder as the reactivity order, read as leaving groups."
+        },
+        {
+          "label": "Activation",
+          "kind": "order",
+          "order": [
+            "acid catalyst (protonated C=O)",
+            "base (better nucleophile)",
+            "neither (slow)"
+          ],
+          "note": "Acid makes the carbonyl a better electrophile; base makes the nucleophile stronger. Esters and amides need one or the other."
+        },
+        {
+          "label": "Equivalents of hydride or Grignard",
+          "kind": "cases",
+          "order": [
+            "acid chloride, ester: two",
+            "aldehyde, ketone: one",
+            "carboxylic acid: deprotonated first"
+          ],
+          "note": "The first addition gives a ketone or aldehyde, and that is more reactive than the starting ester."
+        }
       ]
     },
     {
@@ -3869,6 +4269,48 @@
       "steps": [
         "make_bond",
         "add_proton"
+      ],
+      "priorities": [
+        {
+          "label": "Carbonyl reactivity",
+          "kind": "order",
+          "order": [
+            "formaldehyde",
+            "aldehydes",
+            "ketones",
+            "esters, amides (substitute instead)"
+          ],
+          "note": "Alkyl groups crowd the carbon and feed it electron density. Lone pairs on O or N make it less electrophilic still."
+        },
+        {
+          "label": "Nucleophile type",
+          "kind": "cases",
+          "order": [
+            "H⁻, R⁻ (LiAlH₄, RMgX): irreversible",
+            "CN⁻, RNH₂, ROH, H₂O: reversible"
+          ],
+          "note": "Strongly basic nucleophiles never come back off. Weak ones set up an equilibrium that acid or water can shift."
+        },
+        {
+          "label": "Imine, enamine or hemiaminal?",
+          "kind": "cases",
+          "order": [
+            "1° amine: imine",
+            "2° amine: enamine",
+            "H₂O or ROH alone: hydrate or hemiacetal"
+          ],
+          "note": "Whether an N–H is left to lose decides where the double bond ends up."
+        },
+        {
+          "label": "Aldehyde vs ketone with NaBH₄",
+          "kind": "order",
+          "order": [
+            "aldehyde",
+            "ketone",
+            "ester (no reaction)"
+          ],
+          "note": "Selective reduction follows this same order."
+        }
       ]
     },
     {
@@ -3884,6 +4326,50 @@
       "steps": [
         "take_proton",
         "make_bond"
+      ],
+      "priorities": [
+        {
+          "label": "α-H acidity (pKa)",
+          "kind": "order",
+          "order": [
+            "1,3-diketone ~9",
+            "β-ketoester ~11",
+            "malonate ~13",
+            "aldehyde ~17",
+            "ketone ~20",
+            "ester ~25",
+            "nitrile ~25",
+            "amide ~30"
+          ],
+          "note": "The more groups share the negative charge, the easier the proton comes off."
+        },
+        {
+          "label": "Which enolate",
+          "kind": "cases",
+          "order": [
+            "LDA, −78 °C: less substituted (kinetic)",
+            "NaOEt, warm: more substituted (thermodynamic)"
+          ],
+          "note": "A strong, bulky base removes the most accessible proton fast and irreversibly. A weaker base lets the enolates equilibrate."
+        },
+        {
+          "label": "Base strength needed",
+          "kind": "cases",
+          "order": [
+            "simple ketone or ester: LDA or NaH",
+            "β-dicarbonyl: alkoxide is enough"
+          ],
+          "note": "Pick a base whose conjugate acid has a higher pKa than the C–H."
+        },
+        {
+          "label": "Michael acceptor attack site",
+          "kind": "cases",
+          "order": [
+            "soft, stabilised Nu (enolate, R₂CuLi): 1,4",
+            "hard Nu (RLi, RMgX): 1,2"
+          ],
+          "note": "Stabilised nucleophiles add reversibly and end up at the β-carbon."
+        }
       ]
     },
     {
@@ -3900,6 +4386,52 @@
         "radical_initiation",
         "radical_propagation",
         "radical_termination"
+      ],
+      "priorities": [
+        {
+          "label": "Radical stability",
+          "kind": "order",
+          "order": [
+            "benzylic ≈ allylic",
+            "3°",
+            "2°",
+            "1°",
+            "methyl"
+          ],
+          "note": "This matches C–H bond strength: the weakest C–H gives the most stable radical."
+        },
+        {
+          "label": "Halogen selectivity",
+          "kind": "cases",
+          "order": [
+            "Br₂: very selective (3° ≫ 1°)",
+            "Cl₂: barely selective"
+          ],
+          "note": "Bromine abstraction is uphill, so the transition state looks like the radical and feels its stability (Hammond)."
+        },
+        {
+          "label": "Halogen reactivity",
+          "kind": "order",
+          "order": [
+            "F₂ (explosive)",
+            "Cl₂",
+            "Br₂",
+            "I₂ (no reaction)"
+          ],
+          "note": "Reactivity and selectivity run in opposite directions."
+        },
+        {
+          "label": "Weakest bond, first to break",
+          "kind": "order",
+          "order": [
+            "RO–OR",
+            "Br–Br",
+            "Cl–Cl, C–I",
+            "C–Br",
+            "C–H"
+          ],
+          "note": "Initiation breaks the weakest bond. Peroxides and halogens split with heat or light."
+        }
       ]
     },
     {
@@ -3914,6 +4446,46 @@
       "recognise": "Heat or light with no reagent, and a cyclic shuffle of electrons: cycloadditions, [3,3] shifts, ring closures.",
       "steps": [
         "pericyclic"
+      ],
+      "priorities": [
+        {
+          "label": "Diels–Alder rate",
+          "kind": "order",
+          "order": [
+            "electron-rich diene + electron-poor dienophile",
+            "neutral pair",
+            "mismatched pair"
+          ],
+          "note": "Donor groups on the diene and C=O, CN or CO₂R on the dienophile narrow the orbital gap."
+        },
+        {
+          "label": "Diene shape",
+          "kind": "order",
+          "order": [
+            "locked s-cis (cyclopentadiene)",
+            "free to rotate",
+            "locked s-trans (no reaction)"
+          ],
+          "note": "Both ends of the diene must reach the dienophile at once."
+        },
+        {
+          "label": "Product",
+          "kind": "order",
+          "order": [
+            "endo",
+            "exo"
+          ],
+          "note": "Under kinetic control, the substituent tucks under the diene."
+        },
+        {
+          "label": "Heat or light?",
+          "kind": "cases",
+          "order": [
+            "[4+2], 6-electron electrocyclic, [3,3]: heat",
+            "[2+2]: light"
+          ],
+          "note": "Orbital symmetry decides which reactions run thermally and which need a photon."
+        }
       ]
     },
     {
@@ -3930,6 +4502,41 @@
         "oxidative_addition",
         "transmetalation",
         "reductive_elimination"
+      ],
+      "priorities": [
+        {
+          "label": "Oxidative addition (C–X)",
+          "kind": "order",
+          "order": [
+            "C–I",
+            "C–OTf ≈ C–Br",
+            "C–Cl",
+            "C–F (inert)"
+          ],
+          "note": "Weaker carbon–halogen bonds add to Pd(0) faster, so aryl iodides and bromides are the usual partners."
+        },
+        {
+          "label": "Cycle order",
+          "kind": "sequence",
+          "order": [
+            "oxidative addition",
+            "transmetalation or migratory insertion",
+            "β-hydride elimination (Heck)",
+            "reductive elimination"
+          ],
+          "note": "The metal goes up two oxidation states and then back down. It is regenerated at the end."
+        },
+        {
+          "label": "Partner (cross-coupling)",
+          "kind": "cases",
+          "order": [
+            "Suzuki: R–B(OH)₂",
+            "Stille: R–SnR₃",
+            "Sonogashira: alkyne + Cu",
+            "Heck: alkene"
+          ],
+          "note": "What carries the second carbon onto the metal names the reaction."
+        }
       ]
     },
     {
@@ -3944,6 +4551,38 @@
       "recognise": "The product has a different carbon skeleton, or a carbon has become a nitrogen or an oxygen in the chain.",
       "steps": [
         "shift_1_2"
+      ],
+      "priorities": [
+        {
+          "label": "Carbocation 1,2 shift",
+          "kind": "order",
+          "order": [
+            "shift that gives 3° or resonance-stabilised",
+            "to 2°",
+            "no shift toward 1°"
+          ],
+          "note": "A hydride or alkyl moves only if it makes the cation more stable."
+        },
+        {
+          "label": "Migratory aptitude (Baeyer–Villiger)",
+          "kind": "order",
+          "order": [
+            "H",
+            "3° alkyl",
+            "2° alkyl ≈ cyclohexyl ≈ aryl",
+            "1° alkyl",
+            "methyl"
+          ],
+          "note": "The group best able to carry positive charge moves to oxygen. This makes an aldehyde into an acid and a methyl ketone into an acetate."
+        },
+        {
+          "label": "Which group moves (Beckmann)",
+          "kind": "cases",
+          "order": [
+            "group anti to the leaving OH"
+          ],
+          "note": "Geometry decides, not aptitude: the group trans to the N–O bond migrates."
+        }
       ]
     },
     {
@@ -3959,6 +4598,51 @@
       "steps": [
         "make_bond",
         "break_bond"
+      ],
+      "priorities": [
+        {
+          "label": "Hydride donor strength",
+          "kind": "order",
+          "order": [
+            "LiAlH₄",
+            "DIBAL-H",
+            "NaBH₄",
+            "NaBH₃CN"
+          ],
+          "note": "LiAlH₄ reduces acids, esters and amides. NaBH₄ stops at aldehydes and ketones, and NaBH₃CN reduces only iminium ions."
+        },
+        {
+          "label": "Carbon oxidation level",
+          "kind": "order",
+          "order": [
+            "CO₂",
+            "acid / ester / amide",
+            "aldehyde / ketone",
+            "alcohol / halide / amine",
+            "alkane"
+          ],
+          "note": "Count bonds to heteroatoms. Each step up is an oxidation, and each step down is a reduction."
+        },
+        {
+          "label": "Alcohol oxidation",
+          "kind": "cases",
+          "order": [
+            "1° → aldehyde (PCC) → acid (CrO₃/H₂O)",
+            "2° → ketone",
+            "3° → no reaction"
+          ],
+          "note": "Oxidation removes the H on the carbinol carbon. A 3° alcohol has none."
+        },
+        {
+          "label": "Dissolving-metal or catalytic H₂",
+          "kind": "cases",
+          "order": [
+            "alkyne + Na/NH₃: trans-alkene",
+            "alkyne + Lindlar: cis-alkene",
+            "arene + Na/NH₃: 1,4-diene (Birch)"
+          ],
+          "note": "Electron-by-electron transfer and surface delivery give different stereochemistry."
+        }
       ]
     },
     {
@@ -3975,6 +4659,39 @@
         "photoexcitation",
         "break_bond",
         "radical_termination"
+      ],
+      "priorities": [
+        {
+          "label": "What absorbs",
+          "kind": "order",
+          "order": [
+            "aryl ketones, enones",
+            "conjugated dienes",
+            "isolated C=O (n→π*)",
+            "isolated C=C (far UV)"
+          ],
+          "note": "The longer the conjugation, the longer the wavelength it can use."
+        },
+        {
+          "label": "Excited-state pathway",
+          "kind": "cases",
+          "order": [
+            "Norrish I: α-cleavage",
+            "Norrish II: γ-H abstraction",
+            "[2+2]: cyclobutane",
+            "Paternò–Büchi: oxetane"
+          ],
+          "note": "Light allows the reactions that heat forbids. This is the counterpart of the thermal pericyclic rules."
+        },
+        {
+          "label": "Singlet or triplet",
+          "kind": "cases",
+          "order": [
+            "triplet: stepwise, via a diradical",
+            "singlet: concerted"
+          ],
+          "note": "Intersystem crossing lets a long-lived triplet react one bond at a time."
+        }
       ]
     }
   ],

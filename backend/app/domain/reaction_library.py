@@ -40,6 +40,8 @@ class MechanismClass:
     recognise: str
     source: str
     steps: tuple[str, ...]
+    # Ordered ladders, first item most favoured: leaving groups, carbon types, reactivity.
+    priorities: tuple[dict, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -97,7 +99,7 @@ MECHANISM_ELEMENTS: tuple[MechanismElement, ...] = tuple(MechanismElement(**e) f
 FAMILIES: tuple[dict, ...] = tuple(_mechanisms['families'])
 FUNCTIONAL_GROUPS: tuple[FunctionalGroup, ...] = tuple(FunctionalGroup(**g) for g in _mechanisms['groups'])
 MECHANISM_CLASSES: tuple[MechanismClass, ...] = tuple(
-    MechanismClass(**{**c, 'steps': tuple(c['steps'])}) for c in _mechanisms['classes'])
+    MechanismClass(**{**c, 'steps': tuple(c['steps']), 'priorities': tuple(c.get('priorities', ()))}) for c in _mechanisms['classes'])
 CLASS_FAMILIES: tuple[str, ...] = tuple(_mechanisms['class_families'])
 
 

@@ -66,7 +66,8 @@ def build_map(families, groups, rules) -> dict:
             'categories': [{'name': name, 'color': color} for name, color in CATEGORY_COLORS.items()]}
 
 
-def render_reaction_map(families, groups, rules, elements, source: str) -> str:
+def render_reaction_map(families, groups, rules, elements, source: str,
+                        classes=(), class_families=()) -> str:
     columns = {family['id']: index for index, family in enumerate(families)}
     rows: dict[str, int] = {}
     position: dict[str, tuple[float, float]] = {}
@@ -88,7 +89,9 @@ def render_reaction_map(families, groups, rules, elements, source: str) -> str:
     core = [element for element in elements if element.id in CORE_ELEMENTS]
     other = [element for element in elements if element.id not in CORE_ELEMENTS]
     legend_top = map_bottom + 40
-    height = legend_top + 150 + 22 * ((len(other) + 1) // 2) + 60
+    steps_bottom = legend_top + 150 + 22 * ((len(other) + 1) // 2)
+    foundations, foundations_height = _foundations(classes, class_families, rules, steps_bottom + 30, width)
+    height = steps_bottom + 30 + foundations_height + 60
 
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
            f'viewBox="0 0 {width} {height}" font-family="Inter, Segoe UI, Arial, sans-serif" class="map">',
@@ -155,9 +158,73 @@ def render_reaction_map(families, groups, rules, elements, source: str) -> str:
         row_y = y + 22 + (index // 2) * 22
         out.append(f'<text x="{x}" y="{row_y}" class="t"><tspan font-weight="700">{escape(element.title)}</tspan>'
                    f'<tspan class="s"> - {escape(element.use_when)}</tspan></text>')
+    out += foundations
     out.append(f'<text x="36" y="{height - 22}" class="s">{escape(source)}</text>')
     out.append('</svg>')
     return '\n'.join(out)
+
+
+FOUNDATION_COLUMNS = 4
+FOUNDATION_GAP = 16
+
+
+def _foundations(classes, class_families, rules, top: float, width: float) -> tuple[list[str], float]:
+    """Draw one card per mechanism class, grouped by family, with its priority ladders.
+
+    Each ladder reads left to right from most favoured to least, joined by ">".
+    Returns the SVG lines and the height they take.
+    """
+    if not classes:
+        return [], 0
+    counts: dict[str, int] = {}
+    for rule in rules:
+        counts[rule.mechanism_class] = counts.get(rule.mechanism_class, 0) + 1
+    order = {family: index for index, family in enumerate(class_families)}
+    ordered = sorted(classes, key=lambda item: order.get(item.family, len(order)))
+    card_w = (width - 72 - FOUNDATION_GAP * (FOUNDATION_COLUMNS - 1)) / FOUNDATION_COLUMNS
+    chars = int((card_w - 24) / 6.1)
+
+    cards = []
+    for item in ordered:
+        lines = [('ct', item.title), ('cf', f'{item.family} · {counts.get(item.id, 0)} rules · Brown 9e, '
+                                            f'{item.source.replace("Brown, Organic Chemistry 9e, ", "")}')]
+        lines += [('s', line) for line in _wrap(item.summary, chars)]
+        for ladder in item.priorities:
+            lines.append(('gap', ''))
+            lines.append(('pl', ladder['label']))
+            if ladder.get('kind') == 'cases':
+                for case in ladder['order']:
+                    lines += [('po', ('• ' if index == 0 else '  ') + line)
+                              for index, line in enumerate(_wrap(case, chars - 2))]
+            else:
+                joiner = ' → ' if ladder.get('kind') == 'sequence' else ' > '
+                lines += [('po', line) for line in _wrap(joiner.join(ladder['order']), chars)]
+            lines += [('s', line) for line in _wrap(ladder['note'], chars + 4)]
+        cards.append((item, lines))
+
+    heights = {'ct': 18, 'cf': 16, 's': 14, 'gap': 6, 'pl': 16, 'po': 15}
+    out = [f'<text x="36" y="{top}" class="h">Mechanism foundations and priority orders</text>',
+           f'<text x="36" y="{top + 18}" class="s">Every arrow above belongs to one of these mechanism types. '
+           'Each ladder runs from most favoured (left) to least favoured (right); → marks steps in order, '
+           'and bullet lists are choices that depend on conditions.</text>',
+           '<style>.ct{font-size:13px;font-weight:700;fill:#0f172a}.cf{font-size:10px;fill:#64748b}'
+           '.pl{font-size:11px;font-weight:700;fill:#1d4ed8}.po{font-size:12px;fill:#0f172a}</style>']
+    y = top + 36
+    for start in range(0, len(cards), FOUNDATION_COLUMNS):
+        row = cards[start:start + FOUNDATION_COLUMNS]
+        row_h = max(sum(heights[kind] for kind, _ in lines) for _, lines in row) + 22
+        for column, (item, lines) in enumerate(row):
+            x = 36 + column * (card_w + FOUNDATION_GAP)
+            out.append(f'<g class="foundation" data-class="{item.id}"><rect x="{x}" y="{y}" width="{card_w:.0f}" '
+                       f'height="{row_h}" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>')
+            line_y = y + 8
+            for kind, text in lines:
+                line_y += heights[kind]
+                if kind != 'gap':
+                    out.append(f'<text x="{x + 12}" y="{line_y}" class="{kind}">{escape(text)}</text>')
+            out.append('</g>')
+        y += row_h + FOUNDATION_GAP
+    return out, y - top
 
 
 def _edge(position, start: str, end: str, bundle) -> str:
