@@ -9,6 +9,8 @@ from tempfile import TemporaryDirectory
 
 from rdkit import Chem
 from rdkit.Chem import AllChem
+from pyscf.tools import cubegen, molden
+import numpy as np
 
 from app.infrastructure.inorganic_profile import is_metal
 from app.infrastructure.rdkit_chemistry import InvalidStructure
@@ -70,7 +72,7 @@ class XtbQuantumCalculator:
             if optimized.returncode != 0 or not Path(directory, 'xtbopt.xyz').is_file():
                 raise RuntimeError('xTB could not optimize this structure or converge. Check the 3D geometry and spin.')
             try:
-                single_point = subprocess.run([binary, 'xtbopt.xyz', *options, '--json'],
+                single_point = subprocess.run([binary, 'xtbopt.xyz', *options, '--json', '--molden'],
                                               cwd=directory, env=environment, capture_output=True,
                                               text=True, errors='replace', stdin=subprocess.DEVNULL,
                                               timeout=30, check=False)
@@ -83,6 +85,29 @@ class XtbQuantumCalculator:
                     data = json.load(result_file)
             except (OSError, ValueError) as exc:
                 raise RuntimeError('xTB did not return readable orbital data.') from exc
+            try:
+                orbital_mol, _, coefficients, occupations, _, _ = molden.load(
+                    str(Path(directory, 'molden.input')))
+                occupied = np.flatnonzero(occupations > 0.5)
+                if not len(occupied):
+                    raise ValueError('No occupied orbital in Molden output')
+                homo_index = int(occupied[-1])
+                virtual = np.flatnonzero((np.arange(len(occupations)) > homo_index)
+                                             & (occupations < 0.5))
+                if not len(virtual):
+                    raise ValueError('No unoccupied orbital in Molden output')
+                cubes = {}
+                for label, index in [('homo', homo_index), ('lumo', int(virtual[0]))]:
+                    cube_path = Path(directory, f'{label}.cube')
+                    cubegen.orbital(orbital_mol, str(cube_path), coefficients[:, index],
+                                    nx=40, ny=40, nz=40)
+                    if cube_path.stat().st_size > 2_000_000:
+                        raise ValueError('Orbital grid too large')
+                    cubes[label] = cube_path.read_text(encoding='utf-8')
+                data['orbital_cubes'] = cubes
+                data['optimized_xyz'] = Path(directory, 'xtbopt.xyz').read_text(encoding='utf-8')
+            except (OSError, ValueError, IndexError) as exc:
+                raise RuntimeError('Could not prepare 3D orbital surfaces from xTB output.') from exc
             try:
                 fukui = subprocess.run([binary, 'xtbopt.xyz', *options, '--vfukui'],
                                        cwd=directory, env=environment, capture_output=True,
@@ -165,4 +190,6 @@ class XtbQuantumCalculator:
             'atom_charges': atom_charges,
             'fukui_indices': [row for row, atom in zip(fukui, molecule.GetAtoms())
                               if atom.GetAtomicNum() > 1],
+            'orbital_cubes': data['orbital_cubes'],
+            'optimized_xyz': data['optimized_xyz'],
         }

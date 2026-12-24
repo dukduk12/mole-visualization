@@ -16,11 +16,10 @@ export function InorganicPanel({ profile }: { profile: InorganicProfile }) {
       <span className="inorganic-summary-mark" aria-hidden="true">{profile.category === 'coordination' ? '◆' : profile.category === 'ion' ? '±' : '◇'}</span>
       <strong>{titles[profile.category]}</strong>
     </div>
-    <div className="inorganic-category-list">
-      {ionDetected && <section className="inorganic-category detected"><div className="inorganic-category-heading"><h3>Ions &amp; salts</h3><strong>{profile.ionic_component_count}</strong></div><p>Charged components</p></section>}
-      {coordinationDetected && <section className="inorganic-category detected"><div className="inorganic-category-heading"><h3>Coordination</h3><strong>{profile.coordination_bond_count}</strong></div><p>Metal–ligand bonds · {profile.coordination_center_count} center{profile.coordination_center_count === 1 ? '' : 's'}</p></section>}
-      {!ionDetected && !coordinationDetected && <p className="inorganic-empty">No ionic or coordination features detected</p>}
-    </div>
+    {(ionDetected || coordinationDetected) && <div className="inorganic-signals">
+      {ionDetected && <span>Charged components <strong>{profile.ionic_component_count}</strong></span>}
+      {coordinationDetected && <span>Metal–ligand bonds <strong>{profile.coordination_bond_count}</strong></span>}
+    </div>}
     <div className="inorganic-details">
       <div><span>Net formal charge</span><strong>{profile.net_charge > 0 ? `+${profile.net_charge}` : profile.net_charge}</strong></div>
       <div><span>Components</span><strong>{profile.fragment_count}</strong></div>

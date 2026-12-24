@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { chemistryApi, type InorganicProfile, type QuantumResult } from '../../shared/api/chemistry'
+import { OrbitalViewer } from './OrbitalViewer'
 import './QuantumPanel.css'
 
 export function QuantumPanel({ smiles, charge, profile, active }: { smiles: string; charge: number; profile: InorganicProfile; active: boolean }) {
@@ -48,6 +49,7 @@ export function QuantumPanel({ smiles, charge, profile, active }: { smiles: stri
         <div className="orbital-gap">Gap {result.gap_ev.toFixed(3)} eV</div>
         <div className="orbital-level homo"><span>{result.unpaired_electrons ? 'HOMO / SOMO' : 'HOMO'}</span><i /><strong>{result.homo_ev.toFixed(3)} eV</strong></div>
       </div>
+      <OrbitalViewer result={result} active={active} />
       <section className="fukui-section"><h3>Atomic Fukui indices</h3>
         <div className="fukui-highlights">
           {topGain && topGain.f_plus > 0 && <div><span>Electron gain · f+</span><strong>{topGain.element}{topGain.atom}</strong></div>}

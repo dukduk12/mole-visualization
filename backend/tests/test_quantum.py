@@ -29,6 +29,8 @@ class FakeXtb(XtbQuantumCalculator):
             'fukui_indices': [{'atom': index + 1, 'element': line.split()[0],
                                'f_plus': 0.1, 'f_minus': 0.2}
                               for index, line in enumerate(xyz.splitlines()[2:])],
+            'orbital_cubes': {'homo': 'HOMO cube', 'lumo': 'LUMO cube'},
+            'optimized_xyz': xyz,
         }
 
 
@@ -49,6 +51,7 @@ class QuantumTests(unittest.TestCase):
         self.assertEqual(len(result['atom_charges']), 3)
         self.assertEqual(len(result['fukui_indices']), 3)
         self.assertEqual(result['fukui_indices'][0]['f_plus'], 0.1)
+        self.assertEqual(result['orbital_cubes']['homo'], 'HOMO cube')
         with patch.object(service, 'quantum_calculator', FakeXtb()):
             water = self.client.post('/api/molecules/quantum', json={'smiles': 'O'}).json()
             ammonium = self.client.post('/api/molecules/quantum', json={'smiles': '[NH4+]'}).json()
@@ -105,6 +108,8 @@ class QuantumTests(unittest.TestCase):
         self.assertEqual(len(result['atom_charges']), 1)
         self.assertEqual(len(result['fukui_indices']), 1)
         self.assertEqual(result['fukui_indices'][0]['element'], 'O')
+        self.assertIn('Orbital value in real space', result['orbital_cubes']['homo'])
+        self.assertIn('Orbital value in real space', result['orbital_cubes']['lumo'])
 
 
 if __name__ == '__main__':
