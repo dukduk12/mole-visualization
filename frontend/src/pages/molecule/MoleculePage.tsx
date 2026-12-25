@@ -4,7 +4,6 @@ import { AtomIdOverlay } from '../../features/molecule-editor/ui/AtomIdOverlay'
 import { SmilesInput } from '../../features/smiles-input/ui/SmilesInput'
 import { SmilesAtomMap } from '../../features/smiles-input/ui/SmilesAtomMap'
 import { chemistryApi, type FunctionalGroup, type InorganicFormat, type InorganicStructure, type IupacName, type Properties, type StructureFeature } from '../../entities/chemistry/api'
-import { IsotopePattern } from '../../entities/chemistry/ui/IsotopePattern'
 import { ErrorDialog } from '../../shared/ui/ErrorDialog'
 import { StructureFilters } from '../../features/structure-filters/ui/StructureFilters'
 import { InorganicPanel } from '../../widgets/inorganic/InorganicPanel'
@@ -171,7 +170,6 @@ export function MoleculePage(){
         <ExplainedProperty label="LogP" value={properties.logp.toFixed(2)} explanation="Estimated octanol/water partition coefficient. Higher values mean greater lipophilicity." />
         <ExplainedProperty label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} explanation="Topological polar surface area estimated from the molecule's polar atoms." />
         <Property label="H-bond donors / acceptors" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
-        {properties.isotope_pattern && <IsotopePattern peaks={properties.isotope_pattern} />}
        </> : infoTab==='inorganic' ? <InorganicPanel profile={properties.inorganic_profile} analysis={inorganicView} onView={(result,source)=>{setInorganicSource(source);setDonorOverrides({});setInorganicView(result);setShowInorganicView(true)}} /> : infoTab==='quantum' ? null : <>
         {visible('rings') && <section className="info-section"><h3>Ring types</h3>
         <FeatureRows items={[

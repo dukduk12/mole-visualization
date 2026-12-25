@@ -53,18 +53,6 @@ class ChemistryApiTests(unittest.TestCase):
             self.assertEqual(highlight.status_code, 200)
             self.assertEqual(len(highlight.json()['bond_indices']), 1)
 
-    def test_natural_isotope_pattern(self):
-        ethanol = self.client.post('/api/molecules/properties', json={'smiles': 'CCO'}).json()
-        self.assertEqual(ethanol['isotope_pattern']['m'], 100)
-        self.assertGreater(ethanol['isotope_pattern']['m1'], 2)
-        self.assertLess(ethanol['isotope_pattern']['m2'], 1)
-        chlorine = self.client.post('/api/molecules/properties', json={'smiles': 'CCl'}).json()
-        bromine = self.client.post('/api/molecules/properties', json={'smiles': 'CBr'}).json()
-        self.assertAlmostEqual(chlorine['isotope_pattern']['m2'], 32, delta=1)
-        self.assertAlmostEqual(bromine['isotope_pattern']['m2'], 97, delta=2)
-        ion = self.client.post('/api/molecules/properties', json={'smiles': '[NH4+]'}).json()
-        self.assertIsNone(ion['isotope_pattern'])
-
     def test_reaction_preview_is_rxn(self):
         response = self.client.post('/api/reactions/preview', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})
         self.assertEqual(response.status_code, 200)

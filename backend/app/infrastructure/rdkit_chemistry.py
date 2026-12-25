@@ -3,7 +3,6 @@ from rdkit import Chem
 from rdkit.Chem import Crippen, Descriptors, Lipinski, QED, rdMolDescriptors
 from rdkit.Chem.Scaffolds import MurckoScaffold
 from app.infrastructure.inorganic_profile import inorganic_profile, is_metal
-from app.infrastructure.isotope_pattern import isotope_pattern
 from app.domain.errors import InvalidStructure
 
 FUNCTIONAL_GROUPS = {
@@ -173,7 +172,6 @@ class RdkitChemistry:
             'molecular_weight': Descriptors.MolWt(molecule),
             'exact_mass': Descriptors.ExactMolWt(molecule),
             'dbe': self._dbe(molecule),
-            'isotope_pattern': isotope_pattern(molecule),
             'logp': Crippen.MolLogP(molecule),
             'tpsa': rdMolDescriptors.CalcTPSA(molecule),
             'h_bond_donors': Lipinski.NumHDonors(molecule),
