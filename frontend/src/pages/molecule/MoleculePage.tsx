@@ -166,6 +166,7 @@ export function MoleculePage(){
         <Property label="Molecular formula" value={properties.formula} />
         <Property label="Molecular weight" value={`${properties.molecular_weight.toFixed(2)} g/mol`} />
         <Property label="Exact mass" value={`${properties.exact_mass.toFixed(4)} Da`} />
+        <ExplainedProperty label="DBE" value={properties.dbe===null?'—':String(properties.dbe)} explanation="Degrees of unsaturation: rings and π bonds. Shown for neutral CHNO/halogen molecules." />
         <ExplainedProperty label="LogP" value={properties.logp.toFixed(2)} explanation="Estimated octanol/water partition coefficient. Higher values mean greater lipophilicity." />
         <ExplainedProperty label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} explanation="Topological polar surface area estimated from the molecule's polar atoms." />
         <Property label="H-bond donors / acceptors" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
@@ -193,11 +194,13 @@ export function MoleculePage(){
         ]} selected={selectedFeature} onClick={showFeature} />
         </section>}
         {visible('groups') && <FunctionalGroupsPanel properties={properties} showAll={showAllGroups} onToggle={()=>setShowAllGroups(value=>!value)} selected={selectedFeature} onClick={showFeature} />}
-        {visible('stereo') && <section className="info-section"><h3>Stereocenters</h3>
+        {visible('stereo') && <section className="info-section"><h3>Stereochemistry</h3>
         <FeatureRows items={[
          {label:'R centers',value:properties.stereocenters.r,feature:'stereo_r'},
          {label:'S centers',value:properties.stereocenters.s,feature:'stereo_s'},
          {label:'Unassigned centers',value:properties.stereocenters.unassigned,feature:'stereo_unassigned'},
+         {label:'E double bonds',value:properties.double_bond_stereo.e,feature:'stereo_e'},
+         {label:'Z double bonds',value:properties.double_bond_stereo.z,feature:'stereo_z'},
         ]} selected={selectedFeature} onClick={showFeature} />
         </section>}
         {visible('scaffold') && <section className="info-section"><h3>Core scaffold</h3>

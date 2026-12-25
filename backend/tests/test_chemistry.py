@@ -35,6 +35,24 @@ class ChemistryApiTests(unittest.TestCase):
         highlighted = self.client.post('/api/molecules/highlight', json={'molfile': molfile, 'feature': 'spiro_atoms'})
         self.assertEqual(len(highlighted.json()['atom_indices']), 1)
 
+    def test_dbe_and_double_bond_stereochemistry(self):
+        for smiles, dbe in [('CCO', 0), ('c1ccccc1', 4), ('CC(=O)O', 1), ('C#N', 2)]:
+            result = self.client.post('/api/molecules/properties', json={'smiles': smiles})
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.json()['dbe'], dbe)
+        for smiles in ('[NH4+]', 'CCO.O', 'O=P(O)(O)O'):
+            result = self.client.post('/api/molecules/properties', json={'smiles': smiles})
+            self.assertIsNone(result.json()['dbe'])
+        for smiles, feature, expected in [('F/C=C/F', 'stereo_e', 'e'),
+                                           ('F/C=C\\F', 'stereo_z', 'z')]:
+            result = self.client.post('/api/molecules/properties', json={'smiles': smiles}).json()
+            self.assertEqual(result['double_bond_stereo'][expected], 1)
+            molfile = Chem.MolToMolBlock(Chem.MolFromSmiles(smiles))
+            highlight = self.client.post('/api/molecules/highlight',
+                                         json={'molfile': molfile, 'feature': feature})
+            self.assertEqual(highlight.status_code, 200)
+            self.assertEqual(len(highlight.json()['bond_indices']), 1)
+
     def test_reaction_preview_is_rxn(self):
         response = self.client.post('/api/reactions/preview', json={'smirks': '[C:1]=[O:2]>>[C:1]-[O:2]'})
         self.assertEqual(response.status_code, 200)

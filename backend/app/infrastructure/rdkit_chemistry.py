@@ -131,6 +131,26 @@ class RdkitChemistry:
     def _stereocenters(self, molecule):
         return Chem.FindMolChiralCenters(molecule, includeUnassigned=True, force=True)
 
+    @staticmethod
+    def _double_bond_stereo(molecule):
+        return {bond.GetIdx(): bond.GetStereo() for bond in molecule.GetBonds()
+                if bond.GetBondType() == Chem.BondType.DOUBLE
+                and bond.GetStereo() in (Chem.BondStereo.STEREOE, Chem.BondStereo.STEREOZ)}
+
+    @staticmethod
+    def _dbe(molecule):
+        # The usual DBE formula applies to neutral, closed-shell CHNO/halogen
+        # molecules. Other valence models and disconnected mixtures need care.
+        allowed = {1, 6, 7, 8, 9, 17, 35, 53}
+        if (Chem.GetFormalCharge(molecule) != 0 or len(Chem.GetMolFrags(molecule)) != 1
+                or any(atom.GetAtomicNum() not in allowed or atom.GetNumRadicalElectrons()
+                       for atom in molecule.GetAtoms())):
+            return None
+        counts = Counter(atom.GetAtomicNum() for atom in Chem.AddHs(molecule).GetAtoms())
+        value = (2 * counts[6] + 2 + counts[7] - counts[1]
+                 - sum(counts[element] for element in (9, 17, 35, 53))) / 2
+        return int(value) if value >= 0 and value.is_integer() else None
+
     def _molecule(self, smiles: str):
         if not smiles or len(smiles) > 2000:
             raise InvalidStructure('SMILES must contain 1–2000 characters')
@@ -142,6 +162,7 @@ class RdkitChemistry:
     def properties(self, smiles: str) -> dict:
         molecule = self._molecule(smiles)
         stereocenters = self._stereocenters(molecule)
+        double_bond_stereo = self._double_bond_stereo(molecule)
         scaffold = MurckoScaffold.GetScaffoldForMol(molecule)
         # QED models drug likeness for organic compounds, not ions, salts, or
         # inorganic carbon species such as CO2 and carbonate.
@@ -161,6 +182,7 @@ class RdkitChemistry:
             'formula': rdMolDescriptors.CalcMolFormula(molecule),
             'molecular_weight': Descriptors.MolWt(molecule),
             'exact_mass': Descriptors.ExactMolWt(molecule),
+            'dbe': self._dbe(molecule),
             'logp': Crippen.MolLogP(molecule),
             'tpsa': rdMolDescriptors.CalcTPSA(molecule),
             'h_bond_donors': Lipinski.NumHDonors(molecule),
@@ -187,6 +209,10 @@ class RdkitChemistry:
                 's': sum(label == 'S' for _, label in stereocenters),
                 'unassigned': sum(label == '?' for _, label in stereocenters),
             },
+            'double_bond_stereo': {
+                'e': sum(stereo == Chem.BondStereo.STEREOE for stereo in double_bond_stereo.values()),
+                'z': sum(stereo == Chem.BondStereo.STEREOZ for stereo in double_bond_stereo.values()),
+            },
             'scaffold_smiles': Chem.MolToSmiles(scaffold) if scaffold.GetNumAtoms() else '',
         }
 
@@ -210,6 +236,13 @@ class RdkitChemistry:
                                                             match[scaffold_bond.GetEndAtomIdx()])
                         if bond is not None:
                             bonds.add(bond.GetIdx())
+        elif feature in ('stereo_e', 'stereo_z'):
+            expected = Chem.BondStereo.STEREOE if feature == 'stereo_e' else Chem.BondStereo.STEREOZ
+            for index, stereo in self._double_bond_stereo(molecule).items():
+                if stereo == expected:
+                    bond = molecule.GetBondWithIdx(index)
+                    bonds.add(index)
+                    atoms.update((bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()))
         elif feature.startswith('stereo_'):
             labels = {'stereo_r': 'R', 'stereo_s': 'S', 'stereo_unassigned': '?'}
             if feature not in labels:
