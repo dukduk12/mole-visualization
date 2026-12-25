@@ -248,7 +248,7 @@ class ChemistryApiTests(unittest.TestCase):
         """Each mechanism type sits on the map with ordered ladders, and every rule belongs to one."""
         foundations = self.client.get('/api/reactions/map-data').json()['foundations']
         classes = {item['id']: item for item in foundations['classes']}
-        self.assertEqual(len(classes), 17)
+        self.assertEqual(len(classes), 18)
         self.assertEqual(sum(len(item['rules']) for item in classes.values()), 168)
         for item in classes.values():
             with self.subTest(mechanism=item['id']):
@@ -264,7 +264,7 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertIn('I⁻', ladder('sn2', 'Leaving group')[0])
         self.assertEqual(ladder('acyl_substitution', 'Acyl derivative')[0], 'acid chloride')
         svg = self.client.get('/api/reactions/map').text
-        self.assertEqual(svg.count('class="foundation"'), 17)
+        self.assertEqual(svg.count('class="foundation"'), 18)
         self.assertIn('Mechanism foundations and priority orders', svg)
 
     def test_smirks_guide_examples(self):
@@ -396,6 +396,7 @@ class ChemistryApiTests(unittest.TestCase):
         # The classic pairs must not be muddled with each other.
         by_id = {rule['id']: rule['mechanism_class'] for rule in data['reactions']}
         self.assertEqual(by_id['halide_to_nitrile'], 'sn2')
+        self.assertEqual(by_id['tosylation'], 'alcohol_activation')
         self.assertEqual(by_id['dehydrohalogenation'], 'e2')
         self.assertEqual(by_id['alcohol_dehydration'], 'e1')
         self.assertEqual(by_id['acetal_hydrolysis'], 'sn1')
@@ -405,6 +406,16 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertEqual(by_id['radical_halogenation'], 'radical_chain')
         self.assertEqual(by_id['diels_alder'], 'pericyclic')
         self.assertEqual(by_id['suzuki_coupling'], 'catalytic_cycle')
+
+    def test_snar_example_uses_methoxide_and_yields_neutral_ether(self):
+        rules = {rule['id']: rule for rule in self.client.get('/api/reactions/library').json()['reactions']}
+        rule = rules['snar']
+        self.assertIn('C[O-]', rule['example'])
+        reaction = rdChemReactions.ReactionFromSmarts(rule['smirks'])
+        reactants = tuple(Chem.MolFromSmiles(smiles) for smiles in rule['example'].split('.'))
+        products = reaction.RunReactants(reactants)
+        self.assertTrue(products)
+        self.assertIn('COc1ccc([N+](=O)[O-])cc1', {Chem.MolToSmiles(product[0]) for product in products})
 
     def test_map_data_matches_the_drawn_map(self):
         """The picture and the clickable map read the same layout, so they cannot drift apart."""

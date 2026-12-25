@@ -4,6 +4,11 @@ import './MechanismAnimation.css'
 type Frame = { structure: string; caption: string }
 
 const frames: Record<string, Frame[]> = {
+  alcohol_activation: [
+    { structure: 'R*–OH + TsCl', caption: '알코올 산소가 황에 접근' },
+    { structure: 'R*–O–SO₂Tol', caption: '황에서 Cl 이탈·염기가 H 제거' },
+    { structure: 'R*–OTs', caption: 'C–O 결합 유지 · 입체 배열 보존' },
+  ],
   sn1: [
     { structure: 'R–X', caption: '이탈기가 결합된 기질' },
     { structure: 'R⁺  +  X⁻', caption: '카보양이온 형성' },

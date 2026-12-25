@@ -1,0 +1,24 @@
+.stereo-sn2{margin:0 0 16px;padding:14px;border:1px solid #d8e8ea;border-radius:10px;background:#f7fbfb}
+.stereo-sn2-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#263b42;font-size:13px}
+.stereo-sn2-heading button{border:1px solid #a8d3d7;border-radius:7px;padding:6px 10px;background:#fff;color:#126b75;font-size:11px;font-weight:700;cursor:pointer}
+.stereo-sn2-heading button:disabled{opacity:.55}
+.stereo-sn2-canvas{margin:10px 0 8px;overflow-x:auto;border:1px solid #dfebed;border-radius:8px;background:#fff}
+.stereo-sn2-canvas svg{display:block;min-width:700px;width:100%;height:auto}
+.stereo-sn2-canvas .stereo-sn2-step{opacity:.52;transition:opacity .45s ease}
+.stereo-sn2-canvas .stereo-sn2-step.active{opacity:1}
+.stereo-sn2-canvas text{fill:#263b42;font-family:inherit;font-size:13px;font-weight:700}
+.stereo-sn2-canvas .stereo-sn2-carbon{font-size:16px}
+.stereo-sn2-canvas .stereo-sn2-group{font-size:12px}
+.stereo-sn2-canvas .stereo-sn2-stage-label{fill:#126b75;font-size:12px}
+.stereo-sn2-canvas .stereo-sn2-nu{fill:#087c86}
+.stereo-sn2-canvas .stereo-sn2-x{fill:#9b642c}
+.stereo-sn2-canvas .stereo-sn2-bracket{fill:#697c84;font-size:24px;font-weight:400}
+.stereo-sn2-arrow{fill:none;stroke:#278b93;stroke-width:2}
+.stereo-sn2-flow{fill:none;stroke:#8da6ab;stroke-width:2}
+.stereo-sn2-partial{stroke:#6da4a9;stroke-width:3;stroke-dasharray:5 4}
+.stereo-sn2-stages{display:flex;flex-wrap:wrap;gap:6px}
+.stereo-sn2-stages button{border:1px solid #d4e0e2;border-radius:999px;padding:5px 9px;background:#fff;color:#586575;font-size:11px;cursor:pointer}
+.stereo-sn2-stages button.active{border-color:#79bbc0;background:#e5f3f4;color:#126b75;font-weight:700}
+.stereo-sn2 p{margin:10px 0 4px;color:#465963;font-size:12px;line-height:1.5}
+.stereo-sn2 small{color:#76858d;font-size:11px;line-height:1.4}
+@media(prefers-reduced-motion:reduce){.stereo-sn2-canvas .stereo-sn2-step{transition:none}}

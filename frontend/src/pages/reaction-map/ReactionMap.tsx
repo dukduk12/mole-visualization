@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { chemistryApi, type MapEdge, type MechanismClass, type ReactionMapData } from '../../entities/chemistry/api'
 import { MechanismAnimation } from './MechanismAnimation'
 import { MechanismTrends } from './MechanismTrends'
+import { Sn2Mechanism } from './Sn2Mechanism'
 import './ReactionMap.css'
 
 const names: Record<string, string> = {
@@ -17,10 +18,11 @@ const categoryDescriptions: Record<string, string> = {
  'Condensation & rearrangement':'작은 분자가 빠지며 결합하거나 원자단이 이동해 골격이 바뀝니다.',
 }
 const familyNames: Record<string, string> = { 'Substitution & elimination':'치환·제거', 'Addition to pi bonds':'π 결합 첨가', 'Aromatic chemistry':'방향족 화학', 'Carbonyl chemistry':'카보닐 화학', 'Radicals and light':'라디칼·광반응', 'Concerted reorganisation':'협동 재배열', Catalysis:'촉매 반응', Redox:'산화·환원', Hydrocarbons:'탄화수소', 'Halogen & metal':'할로젠·금속', 'Alcohols & ethers':'알코올·에터', Carbonyls:'카보닐', 'Acids & derivatives':'산·유도체', Nitrogen:'질소', Sulfur:'황', Aromatics:'방향족' }
-const classNames: Record<string, string> = { sn2:'SN2 · 이분자 친핵성 치환', sn1:'SN1 · 카보양이온 치환', e2:'E2 · 이분자 제거', e1:'E1 · 카보양이온 제거', electrophilic_addition:'친전자성 첨가', concerted_addition:'협동적 π 결합 첨가', eas:'EAS · 친전자성 방향족 치환', snar:'SNAr · 친핵성 방향족 치환', acyl_substitution:'친핵성 아실 치환', carbonyl_addition:'카보닐 친핵성 첨가', enolate_chemistry:'알파 탄소 반응', radical_chain:'라디칼 연쇄 반응', pericyclic:'고리형 전자 재배열', catalytic_cycle:'전이금속 촉매 순환', rearrangement:'1,2-이동 재배열', redox_transfer:'전자 전달 산화·환원', photochemical:'광화학 반응' }
+const classNames: Record<string, string> = { sn2:'SN2 · 이분자 친핵성 치환', alcohol_activation:'알코올 활성화 · 토실화', sn1:'SN1 · 카보양이온 치환', e2:'E2 · 이분자 제거', e1:'E1 · 카보양이온 제거', electrophilic_addition:'친전자성 첨가', concerted_addition:'협동적 π 결합 첨가', eas:'EAS · 친전자성 방향족 치환', snar:'SNAr · 친핵성 방향족 치환', acyl_substitution:'친핵성 아실 치환', carbonyl_addition:'카보닐 친핵성 첨가', enolate_chemistry:'알파 탄소 반응', radical_chain:'라디칼 연쇄 반응', pericyclic:'고리형 전자 재배열', catalytic_cycle:'전이금속 촉매 순환', rearrangement:'1,2-이동 재배열', redox_transfer:'전자 전달 산화·환원', photochemical:'광화학 반응' }
 const mechanismSummary: Record<string, string> = {
  sn2:'친핵체가 이탈기의 반대편에서 접근합니다. 새 결합 생성과 이탈기 분리는 동시에 일어나며, 입체중심이 있으면 공간 배열이 반전됩니다.',
- sn1:'이탈기가 먼저 떠나 양이온성 중간체가 생기고, 뒤이어 친핵체가 결합합니다.',
+ alcohol_activation:'알코올의 산소가 TsCl의 황을 공격해 OH를 좋은 이탈기인 OTs로 바꿉니다. 이 단계에서 탄소의 입체 배열은 보존됩니다.',
+ sn1:'이탈기가 먼저 떠나 평면형 양이온성 중간체가 생긴 뒤 친핵체가 결합합니다.',
  e2:'염기가 수소를 떼는 동안 이탈기가 떠나고 이중 결합이 한 단계에서 형성됩니다.',
  e1:'이탈기가 먼저 떠나 카보양이온이 생긴 뒤, 염기가 이웃 탄소의 수소를 제거합니다.',
  electrophilic_addition:'π 결합이 친전자체와 결합한 뒤, 생긴 중간체에 친핵체가 더해집니다.',
@@ -38,7 +40,7 @@ const mechanismSummary: Record<string, string> = {
  photochemical:'분자가 빛을 흡수해 들뜬 상태가 된 뒤 바닥 상태와 다른 경로로 반응합니다.',
 }
 const exampleNames: Record<string, string> = {
- epoxide_hydrolysis:'에폭사이드 가수분해', halide_to_alcohol:'할로알케인의 알코올 치환', acetal_hydrolysis:'아세탈 가수분해', dehydrohalogenation:'할로젠화수소 제거', alcohol_dehydration:'알코올 탈수', alkene_hydrohalogenation:'알켄에 할로젠화수소 첨가', epoxidation:'알켄 에폭시화', aromatic_nitration:'방향족 나이트로화', snar:'친핵성 방향족 치환', ester_hydrolysis:'에스터 가수분해', imine_hydrolysis:'이민 가수분해', michael_addition:'마이클 첨가', benzylic_oxidation:'벤질 위치 산화', allylic_bromination:'알릴 위치 브로민화', diels_alder:'딜스–알더 고리첨가', alkene_hydrogenation:'알켄 수소화', suzuki_coupling:'스즈키 교차 커플링', hofmann_rearrangement:'호프만 재배열', primary_alcohol_oxidation:'1차 알코올의 알데하이드 산화', norrish_type_i:'노리시 I형 절단',
+ epoxide_hydrolysis:'에폭사이드 가수분해', halide_to_alcohol:'할로알케인의 알코올 치환', tosylation:'알코올의 토실화', acetal_hydrolysis:'아세탈 가수분해', dehydrohalogenation:'할로젠화수소 제거', alcohol_dehydration:'알코올 탈수', alkene_hydrohalogenation:'알켄에 할로젠화수소 첨가', epoxidation:'알켄 에폭시화', aromatic_nitration:'방향족 나이트로화', snar:'친핵성 방향족 치환', ester_hydrolysis:'에스터 가수분해', imine_hydrolysis:'이민 가수분해', michael_addition:'마이클 첨가', benzylic_oxidation:'벤질 위치 산화', allylic_bromination:'알릴 위치 브로민화', diels_alder:'딜스–알더 고리첨가', alkene_hydrogenation:'알켄 수소화', suzuki_coupling:'스즈키 교차 커플링', hofmann_rearrangement:'호프만 재배열', primary_alcohol_oxidation:'1차 알코올의 알데하이드 산화', norrish_type_i:'노리시 I형 절단',
 }
 const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '-')
 
@@ -57,7 +59,7 @@ export function ReactionMap() {
  const relevant = (edge: MapEdge) => (!group || edge.from === group) && (!category || edge.rules.some(rule => rule.category === category))
  const related = picked ? picked.rules : group ? map.edges.filter(edge => edge.from === group).flatMap(edge => edge.rules) : []
  const activeClass = map.foundations.classes.find(item => item.id === knowledge)
- const preferredExample: Record<string, string> = { sn2:'halide_to_alcohol', radical_chain:'allylic_bromination', catalytic_cycle:'suzuki_coupling' }
+ const preferredExample: Record<string, string> = { radical_chain:'allylic_bromination', catalytic_cycle:'suzuki_coupling', carbonyl_addition:'grignard_addition', rearrangement:'pinacol_rearrangement' }
  const representativeId = activeClass?.rules.find(id => id === preferredExample[activeClass.id] && map.edges.some(edge => edge.rules.some(rule => rule.id === id))) ?? activeClass?.rules.find(id => map.edges.some(edge => edge.rules.some(rule => rule.id === id)))
  const representative = representativeId ? map.edges.flatMap(edge => edge.rules).find(rule => rule.id === representativeId) : null
  return <main className="reaction-map-page">
@@ -81,33 +83,7 @@ export function ReactionMap() {
 function KnowledgeCard({ item, example }: { item: MechanismClass; example: { id: string; name: string } | null }) {
  return <article className="reaction-knowledge-card"><h3>{classNames[item.id] ?? item.title}</h3><p>{mechanismSummary[item.id] ?? item.summary}</p>
   {item.id==='sn2'?<Sn2Mechanism />:<MechanismAnimation id={item.id} />}
-  {example && <figure className="reaction-knowledge-example"><img src={`/api/reactions/${encodeURIComponent(example.id)}/image`} alt={`${example.name}의 반응물과 생성물`} loading="lazy" /><figcaption><a href={`/?mode=reaction&rule=${encodeURIComponent(example.id)}`}>{example.name} ↗</a></figcaption></figure>}
+  {!['sn1', 'sn2'].includes(item.id) && example && <figure className="reaction-knowledge-example"><img src={`/api/reactions/${encodeURIComponent(example.id)}/image`} alt={`${example.name}의 반응물과 생성물`} loading="lazy" /><figcaption><a href={`/?mode=reaction&rule=${encodeURIComponent(example.id)}`}>{example.name} ↗</a></figcaption></figure>}
   <MechanismTrends item={item} />
-  <small className="reaction-knowledge-source">출처: <a href="https://www.cengage.com/c/organic-chemistry-9e-brown-iverson-anslyn-foote/9780357451861/" target="_blank" rel="noopener noreferrer">{item.source.replace('Brown, Organic Chemistry 9e,', 'Brown 유기화학 9판,')} ↗</a></small></article>
-}
-
-function Sn2Mechanism() {
- const [stage, setStage] = useState(0)
- const [playing, setPlaying] = useState(false)
- useEffect(() => {
-  if (!playing) return
-  const middle = window.setTimeout(() => setStage(1), 700)
-  const finish = window.setTimeout(() => setStage(2), 1550)
-  const stop = window.setTimeout(() => setPlaying(false), 2100)
-  return () => { clearTimeout(middle); clearTimeout(finish); clearTimeout(stop) }
- }, [playing])
- const play = () => { setStage(0); setPlaying(true) }
- return <div className="sn2-mechanism"><div className="sn2-head"><strong>뒤쪽 공격 → 입체 반전</strong><button type="button" onClick={play} disabled={playing} aria-label="SN2 기전 재생">{playing ? '재생 중…' : '▶ 재생'}</button></div>
-  <svg className={`sn2-diagram sn2-stage-${stage}`} viewBox="0 0 360 150" role="img" aria-label="친핵체가 이탈기의 반대편에서 탄소에 접근하고, 이탈기가 떨어지며 입체 배열이 반전되는 SN2 도식">
-   <line className="sn2-forming" x1="93" y1="75" x2="175" y2="75" stroke="#087c86" strokeWidth="3" strokeDasharray="7 6" />
-   <line className="sn2-breaking" x1="185" y1="75" x2="264" y2="75" stroke="#b8762f" strokeWidth="3" />
-   <g className="sn2-nu"><circle cx="58" cy="75" r="23" fill="#e5f3f4" /><text x="58" y="81" textAnchor="middle">Nu⁻</text></g>
-   <circle cx="180" cy="75" r="22" fill="#f3f6f7" stroke="#9fbac0" /><text x="180" y="81" textAnchor="middle">C</text>
-   <g className="sn2-leaving"><circle cx="290" cy="75" r="23" fill="#fff1df" /><text x="290" y="81" textAnchor="middle">X</text></g>
-   <path className="sn2-bond-front" d="M168 57 L150 26 L157 25 Z" fill="#536a72" /><path className="sn2-bond-back" d="M170 93 L151 124" stroke="#536a72" strokeWidth="2" strokeDasharray="2 3" />
-   <text x="134" y="23" textAnchor="middle" className="sn2-r">R¹</text><text x="140" y="138" textAnchor="middle" className="sn2-r">R²</text>
-  </svg>
-  <div className="sn2-stages" role="group" aria-label="SN2 기전 단계">{['뒤쪽 접근','동시 결합 교체','입체 배열 반전'].map((label,index) => <button key={label} type="button" className={stage===index?'active':''} onClick={() => {setPlaying(false);setStage(index)}} aria-pressed={stage===index}>{label}</button>)}</div>
-  <small>일반 도식입니다. 입체중심이 있을 때 공간 배열이 반전되며 R/S 표기는 우선순위에 따라 달라질 수 있습니다.</small>
- </div>
+  <small className="reaction-knowledge-source">출처: <a href={item.id === 'photochemical' ? 'https://goldbook.iupac.org/terms/view/P04585' : 'https://www.cengage.com/c/organic-chemistry-9e-brown-iverson-anslyn-foote/9780357451861/'} target="_blank" rel="noopener noreferrer">{item.source.replace('Brown, Organic Chemistry 9e,', 'Brown 유기화학 9판,')} ↗</a></small></article>
 }

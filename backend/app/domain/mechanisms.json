@@ -1517,15 +1517,7 @@
       "mechanism": [
         {
           "element": "concerted",
-          "text": "On a primary carbon, hydroxide attacks from the back side as the halide leaves (SN2)."
-        },
-        {
-          "element": "break_bond",
-          "text": "On a tertiary carbon the halide leaves first, giving a carbocation (SN1)."
-        },
-        {
-          "element": "make_bond",
-          "text": "Water attacks the carbocation; loss of a proton gives the alcohol."
+          "text": "On a primary carbon, hydroxide attacks from the back side as the halide leaves in one SN2 step. Tertiary carbons with hydroxide favor E2 instead."
         }
       ],
       "mechanism_class": "sn2"
@@ -2008,7 +2000,7 @@
           "text": "Pyridine removes the proton. The C-O bond is untouched, so the configuration of the carbon is kept."
         }
       ],
-      "mechanism_class": "sn2"
+      "mechanism_class": "alcohol_activation"
     },
     "photo_fries": {
       "textbook": "",
@@ -3728,7 +3720,7 @@
       "id": "sn2",
       "title": "SN2 — bimolecular substitution",
       "family": "Substitution & elimination",
-      "source": "Brown, Organic Chemistry 9e, 9.2 and 9.3",
+      "source": "Brown, Organic Chemistry 9e, 9.2–9.3 and 9.8–9.9",
       "summary": "The nucleophile attacks the carbon while the leaving group is still leaving, so bond making and bond breaking happen in the same step.",
       "rate": "Rate = k[substrate][nucleophile]. Both appear, which is what \"bimolecular\" means.",
       "substrate": "Methyl > primary > secondary. Tertiary carbons are too crowded for the back-side approach and do not react this way.",
@@ -3789,6 +3781,38 @@
             "3°: E2 with a strong base, SN1/E1 without one"
           ],
           "note": "Substitution and elimination compete. The carbon type and the base strength decide which wins."
+        }
+      ]
+    },
+    {
+      "id": "alcohol_activation",
+      "title": "Alcohol activation — O-sulfonylation",
+      "family": "Substitution & elimination",
+      "source": "Brown, Organic Chemistry 9e, 10.5",
+      "summary": "An alcohol oxygen attacks sulfur in tosyl chloride, turning OH into a better leaving group without breaking the C–O bond.",
+      "rate": "Depends on the sulfonylating reagent, base and conditions; it is not a carbon-centred SN2 rate law.",
+      "substrate": "Alcohols with an oxygen lone pair can form sulfonate esters.",
+      "stereochemistry": "Configuration at the alcohol carbon is retained during tosylation; a later carbon-centred SN2 substitution inverts it.",
+      "recognise": "TsCl and pyridine convert R–OH to R–OTs before a later substitution or elimination.",
+      "steps": ["make_bond", "break_bond", "take_proton"],
+      "priorities": [
+        {
+          "label": "Stereochemistry",
+          "kind": "cases",
+          "order": ["R–OH → R–OTs: retention", "R–OTs → R–Nu by SN2: inversion"],
+          "note": "Tosylation occurs at oxygen/sulfur; the carbon–oxygen bond remains intact."
+        },
+        {
+          "label": "Leaving group activation",
+          "kind": "cases",
+          "order": ["OH: poor leaving group", "OTs: good leaving group"],
+          "note": "Sulfonate stabilises the negative charge after it departs."
+        },
+        {
+          "label": "Base role",
+          "kind": "sequence",
+          "order": ["oxygen attacks sulfur", "chloride departs", "pyridine removes H+"],
+          "note": "Pyridine traps acid formed during sulfonylation; it does not invert the alcohol carbon."
         }
       ]
     },
@@ -4317,7 +4341,7 @@
       "id": "enolate_chemistry",
       "title": "Reaction at the alpha carbon",
       "family": "Carbonyl chemistry",
-      "source": "Brown, Organic Chemistry 9e, 19.1 and 19.2",
+      "source": "Brown, Organic Chemistry 9e, 19.1–19.2 and 19.8",
       "summary": "A base removes the hydrogen next to a carbonyl and the carbon that is left becomes the nucleophile.",
       "rate": "Forming the enolate is usually the slow step under base; forming the enol is the slow step under acid.",
       "substrate": "Needs a hydrogen on the alpha carbon. Two flanking carbonyls make it acidic enough for a weak base.",
@@ -4649,7 +4673,7 @@
       "id": "photochemical",
       "title": "Photochemical reaction",
       "family": "Radicals and light",
-      "source": "Brown, Organic Chemistry 9e, 20.3",
+      "source": "IUPAC Gold Book, photochemical reaction",
       "summary": "The molecule absorbs a photon and reacts from an excited state, which is a different molecule chemically from the ground state.",
       "rate": "Depends on light intensity and wavelength, not on heating.",
       "substrate": "Needs a chromophore: a carbonyl n to pi* band, or a conjugated system.",

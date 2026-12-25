@@ -646,7 +646,7 @@
       "stress": "Reagent",
       "topic": "Haloalkanes",
       "transformation": "Alkyl halide -> alcohol",
-      "conditions": "Aqueous NaOH; SN2 on primary, SN1 on tertiary",
+      "conditions": "Aqueous NaOH: primary substrates usually undergo SN2; tertiary substrates favor E2. Tertiary solvolysis requires water or alcohol without strong base and can give SN1/E1.",
       "description": "The C-X bond breaks and a new C-O bond forms. On a primary carbon the nucleophile attacks from the back face.",
       "smirks": "[CX4:1][Cl,Br,I]>>[C:1][OH]",
       "example": "CCBr",
@@ -655,7 +655,7 @@
         "substitution_vs_elimination",
         "nucleophile_electrophile"
       ],
-      "caveat": "Offered for any sp3 C-X, including carbons carrying several halogens such as chloroform, which do not undergo plain SN2.",
+      "caveat": "The connectivity rule does not predict the major product. Tertiary alkyl halides with hydroxide usually eliminate, and carbons carrying several halogens such as chloroform do not undergo plain SN2.",
       "source_title": "SN2 reaction",
       "source_url": "https://en.wikipedia.org/wiki/SN2_reaction"
     },
@@ -2077,10 +2077,10 @@
       "stress": "Reagent",
       "topic": "Aromatics",
       "transformation": "Activated aryl halide -> substituted arene",
-      "conditions": "A nucleophile; the ring needs electron-withdrawing groups",
+      "conditions": "Methoxide or another strong nucleophile; an ortho or para electron-withdrawing group activates the ring",
       "description": "The opposite of normal ring chemistry: a nucleophile adds and the halide leaves. It needs strong electron withdrawal to stabilise the intermediate.",
-      "smirks": "[c:1][F,Cl,Br,I].[OX2H1:2][#6:3]>>[c:1][O:2][#6:3]",
-      "example": "Clc1ccc([N+](=O)[O-])cc1.CO",
+      "smirks": "[c:1][F,Cl,Br,I].[O-;X1:2][#6:3]>>[c:1][O+0:2][#6:3]",
+      "example": "Clc1ccc([N+](=O)[O-])cc1.C[O-]",
       "caveat": "The rule does not check that the ring carries the activating groups this needs.",
       "concepts": [
         "aromaticity_eas",
