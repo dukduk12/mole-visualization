@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KetcherInstance } from '../../features/molecule-editor/ui/MoleculeEditor'
+import { ReactionCandidates } from '../../features/reaction-candidates/ui/ReactionCandidates'
 import { chemistryApi, type ApplyOutcome, type MechanismClass, type ReactionCenter, type ReactionChanges, type ReactionPreview, type ReactionRule, type SimilarReaction } from '../../shared/api/chemistry'
 import './ReactionPanel.css'
 
@@ -76,7 +77,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
     const result = await chemistryApi.reactionPreview(value)
     let next: Example | null = null
     const rule = library.find(item => item.smirks === value)
-    for (const source of [rule?.example, moleculeSmiles]) {
+    for (const source of [moleculeSmiles, rule?.example]) {
      if (!source) continue
      try { const outcome = (await chemistryApi.applyReaction(source, value))[0]?.outcomes[0]; if (outcome) { next = { outcome }; break } } catch { /* try next source */ }
     }
@@ -126,6 +127,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
     {selected && <div className="similar-preview"><h4>{selected.name}</h4><img src={`/api/reactions/${selected.id}/image`} alt={`${selected.name} reaction structure`} /><div className="reaction-library-actions"><button onClick={() => select(selected.smirks)}>Load this reaction</button>{selectedRule && <References rule={selectedRule} />}</div></div>}
    </section>}
   </section>
+  <ReactionCandidates smiles={moleculeSmiles} onSelect={select} />
   <section className="card reaction-library"><h2>Reaction library</h2>
    <div className="library-filters"><input value={query} onChange={event => { setQuery(event.target.value); setPage(1) }} placeholder="Search reactions" aria-label="Search reactions" /><div className="library-filter-wrap" ref={filterRef}><button className={`library-filter-trigger${activeFilters ? ' has-filters' : ''}`} type="button" onClick={() => setFilterOpen(!filterOpen)} aria-expanded={filterOpen} aria-controls="reaction-library-filter-panel" aria-label={`Filter reactions${activeFilters ? `, ${activeFilters} active` : ''}`} title="Filter reactions"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"/><circle cx="8" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/></svg>{activeFilters > 0 && <span className="library-filter-badge" aria-hidden="true">{activeFilters}</span>}</button>{filterOpen && <div className="library-filter-popover" id="reaction-library-filter-panel"><div className="library-filter-head"><strong>Filter reactions</strong><button type="button" onClick={() => { setCategory('All'); setStress('All'); setPage(1) }} disabled={!activeFilters}>Clear all</button></div><div className="library-filter-options"><div className="library-filter-group" role="group" aria-label="Reaction type"><span>Reaction type</span><div>{['All', ...categories].map(name => <button type="button" key={name} className={category === name ? 'selected' : ''} aria-pressed={category === name} onClick={() => { setCategory(name); setPage(1) }}>{name === 'All' ? 'All types' : name}</button>)}</div></div><div className="library-filter-group" role="group" aria-label="Conditions"><span>Conditions</span><div>{['All', ...stresses].map(name => <button type="button" key={name} className={stress === name ? 'selected' : ''} aria-pressed={stress === name} onClick={() => { setStress(name); setPage(1) }}>{name === 'All' ? 'All conditions' : name}</button>)}</div></div></div></div>}</div></div>
    <p className="library-count" ref={listTop}>{rules.length} reactions</p>
