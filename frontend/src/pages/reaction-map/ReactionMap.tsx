@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { chemistryApi, type MapEdge, type MechanismClass, type ReactionMapData } from '../../entities/chemistry/api'
+import { MechanismAnimation } from './MechanismAnimation'
+import { MechanismTrends } from './MechanismTrends'
 import './ReactionMap.css'
 
 const names: Record<string, string> = {
@@ -18,7 +20,7 @@ const familyNames: Record<string, string> = { 'Substitution & elimination':'치�
 const classNames: Record<string, string> = { sn2:'SN2 · 이분자 친핵성 치환', sn1:'SN1 · 카보양이온 치환', e2:'E2 · 이분자 제거', e1:'E1 · 카보양이온 제거', electrophilic_addition:'친전자성 첨가', concerted_addition:'협동적 π 결합 첨가', eas:'EAS · 친전자성 방향족 치환', snar:'SNAr · 친핵성 방향족 치환', acyl_substitution:'친핵성 아실 치환', carbonyl_addition:'카보닐 친핵성 첨가', enolate_chemistry:'알파 탄소 반응', radical_chain:'라디칼 연쇄 반응', pericyclic:'고리형 전자 재배열', catalytic_cycle:'전이금속 촉매 순환', rearrangement:'1,2-이동 재배열', redox_transfer:'전자 전달 산화·환원', photochemical:'광화학 반응' }
 const mechanismSummary: Record<string, string> = {
  sn2:'친핵체가 이탈기의 반대편에서 접근합니다. 새 결합 생성과 이탈기 분리는 동시에 일어나며, 입체중심이 있으면 공간 배열이 반전됩니다.',
- sn1:'이탈기가 먼저 떠나 카보양이온이 생기고, 뒤이어 친핵체가 결합합니다.',
+ sn1:'이탈기가 먼저 떠나 양이온성 중간체가 생기고, 뒤이어 친핵체가 결합합니다.',
  e2:'염기가 수소를 떼는 동안 이탈기가 떠나고 이중 결합이 한 단계에서 형성됩니다.',
  e1:'이탈기가 먼저 떠나 카보양이온이 생긴 뒤, 염기가 이웃 탄소의 수소를 제거합니다.',
  electrophilic_addition:'π 결합이 친전자체와 결합한 뒤, 생긴 중간체에 친핵체가 더해집니다.',
@@ -36,25 +38,9 @@ const mechanismSummary: Record<string, string> = {
  photochemical:'분자가 빛을 흡수해 들뜬 상태가 된 뒤 바닥 상태와 다른 경로로 반응합니다.',
 }
 const exampleNames: Record<string, string> = {
- epoxide_hydrolysis:'에폭사이드 가수분해', acetal_hydrolysis:'아세탈 가수분해', dehydrohalogenation:'할로젠화수소 제거', alcohol_dehydration:'알코올 탈수', alkene_hydrohalogenation:'알켄에 할로젠화수소 첨가', epoxidation:'알켄 에폭시화', aromatic_nitration:'방향족 나이트로화', snar:'친핵성 방향족 치환', ester_hydrolysis:'에스터 가수분해', imine_hydrolysis:'이민 가수분해', michael_addition:'마이클 첨가', benzylic_oxidation:'벤질 위치 산화', diels_alder:'딜스–알더 고리첨가', alkene_hydrogenation:'알켄 수소화', hofmann_rearrangement:'호프만 재배열', primary_alcohol_oxidation:'1차 알코올의 알데하이드 산화', norrish_type_i:'노리시 I형 절단',
+ epoxide_hydrolysis:'에폭사이드 가수분해', halide_to_alcohol:'할로알케인의 알코올 치환', acetal_hydrolysis:'아세탈 가수분해', dehydrohalogenation:'할로젠화수소 제거', alcohol_dehydration:'알코올 탈수', alkene_hydrohalogenation:'알켄에 할로젠화수소 첨가', epoxidation:'알켄 에폭시화', aromatic_nitration:'방향족 나이트로화', snar:'친핵성 방향족 치환', ester_hydrolysis:'에스터 가수분해', imine_hydrolysis:'이민 가수분해', michael_addition:'마이클 첨가', benzylic_oxidation:'벤질 위치 산화', allylic_bromination:'알릴 위치 브로민화', diels_alder:'딜스–알더 고리첨가', alkene_hydrogenation:'알켄 수소화', suzuki_coupling:'스즈키 교차 커플링', hofmann_rearrangement:'호프만 재배열', primary_alcohol_oxidation:'1차 알코올의 알데하이드 산화', norrish_type_i:'노리시 I형 절단',
 }
 const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '-')
-const mechanismSteps: Record<string, { label: string; description: string }> = {
- concerted: { label: '동시 진행', description: '결합의 생성과 절단이 한 단계에서 함께 일어납니다.' },
- break_bond: { label: '결합 절단', description: '기존 결합이 끊어져 다음 중간체나 생성물로 이어집니다.' },
- make_bond: { label: '결합 생성', description: '새 원자 간 결합이 형성됩니다.' },
- add_proton: { label: '양성자 첨가', description: '반응 중심이 양성자를 받습니다.' },
- take_proton: { label: '양성자 제거', description: '염기 또는 반응 상대가 양성자를 가져갑니다.' },
- shift_1_2: { label: '1,2-이동', description: '인접한 결합 또는 치환기가 한 자리 이동합니다.' },
- radical_initiation: { label: '개시', description: '라디칼을 만드는 단계입니다.' },
- radical_propagation: { label: '전파', description: '라디칼이 다음 분자와 반응하며 연쇄가 이어집니다.' },
- radical_termination: { label: '종결', description: '라디칼끼리 반응해 연쇄가 끝납니다.' },
- oxidative_addition: { label: '산화적 첨가', description: '금속 중심에 기질의 결합 성분이 더해집니다.' },
- transmetalation: { label: '금속 간 이동', description: '유기기 등이 한 금속에서 다른 금속으로 옮겨갑니다.' },
- reductive_elimination: { label: '환원적 제거', description: '금속에 결합한 두 기가 새 결합을 만들며 떨어져 나갑니다.' },
- pericyclic: { label: '고리형 전자 이동', description: '여러 결합의 전자가 연결된 경로를 따라 재배치됩니다.' },
- photoexcitation: { label: '광여기', description: '빛을 흡수해 반응 가능한 들뜬 상태로 갑니다.' },
-}
 
 export function ReactionMap() {
  const [map, setMap] = useState<ReactionMapData | null>(null)
@@ -71,7 +57,8 @@ export function ReactionMap() {
  const relevant = (edge: MapEdge) => (!group || edge.from === group) && (!category || edge.rules.some(rule => rule.category === category))
  const related = picked ? picked.rules : group ? map.edges.filter(edge => edge.from === group).flatMap(edge => edge.rules) : []
  const activeClass = map.foundations.classes.find(item => item.id === knowledge)
- const representativeId = activeClass?.rules.find(id => map.edges.some(edge => edge.rules.some(rule => rule.id === id)))
+ const preferredExample: Record<string, string> = { sn2:'halide_to_alcohol', radical_chain:'allylic_bromination', catalytic_cycle:'suzuki_coupling' }
+ const representativeId = activeClass?.rules.find(id => id === preferredExample[activeClass.id] && map.edges.some(edge => edge.rules.some(rule => rule.id === id))) ?? activeClass?.rules.find(id => map.edges.some(edge => edge.rules.some(rule => rule.id === id)))
  const representative = representativeId ? map.edges.flatMap(edge => edge.rules).find(rule => rule.id === representativeId) : null
  return <main className="reaction-map-page">
   <header className="reaction-map-header"><a href="/?mode=reaction" aria-label="편집기로 돌아가기" title="편집기로 돌아가기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" /></svg></a><span>Mole Studio</span></header>
@@ -92,14 +79,11 @@ export function ReactionMap() {
 }
 
 function KnowledgeCard({ item, example }: { item: MechanismClass; example: { id: string; name: string } | null }) {
- const [stepIndex, setStepIndex] = useState(0)
- const step = item.steps[stepIndex]
- const stepInfo = mechanismSteps[step]
  return <article className="reaction-knowledge-card"><h3>{classNames[item.id] ?? item.title}</h3><p>{mechanismSummary[item.id] ?? item.summary}</p>
-  {item.id==='sn2'&&<Sn2Mechanism />}
+  {item.id==='sn2'?<Sn2Mechanism />:<MechanismAnimation id={item.id} />}
   {example && <figure className="reaction-knowledge-example"><img src={`/api/reactions/${encodeURIComponent(example.id)}/image`} alt={`${example.name}의 반응물과 생성물`} loading="lazy" /><figcaption><a href={`/?mode=reaction&rule=${encodeURIComponent(example.id)}`}>{example.name} ↗</a></figcaption></figure>}
-  {item.steps.length > 0 && <div className="reaction-steps"><strong>기전 흐름</strong><div role="group" aria-label="기전 단계">{item.steps.map((code,index) => <button key={`${code}-${index}`} type="button" className={stepIndex===index?'active':''} onClick={() => setStepIndex(index)} aria-pressed={stepIndex===index}><span>{index+1}</span>{mechanismSteps[code]?.label ?? code}</button>)}</div><p key={stepIndex}>{stepInfo?.description ?? '이 단계의 세부 경로는 기질과 조건에 따라 달라집니다.'}</p></div>}
-  <small className="reaction-knowledge-source">출처: {item.source.replace('Brown, Organic Chemistry 9e,', 'Brown 유기화학 9판,')}</small></article>
+  <MechanismTrends item={item} />
+  <small className="reaction-knowledge-source">출처: <a href="https://www.cengage.com/c/organic-chemistry-9e-brown-iverson-anslyn-foote/9780357451861/" target="_blank" rel="noopener noreferrer">{item.source.replace('Brown, Organic Chemistry 9e,', 'Brown 유기화학 9판,')} ↗</a></small></article>
 }
 
 function Sn2Mechanism() {
