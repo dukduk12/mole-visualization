@@ -47,6 +47,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  const [custom, setCustom] = useState<CustomRule[]>(loadCustom)
  const initialSmirks = useRef(smirks)
  const listTop = useRef<HTMLParagraphElement>(null)
+ const filterRef = useRef<HTMLDivElement>(null)
  useEffect(() => {
   chemistryApi.reactionLibrary().then(data => {
    setLibrary(data.reactions); setCategories(data.categories); setStresses(data.stresses); setClasses(data.classes)
@@ -57,6 +58,14 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
   }).catch(() => setLibraryError('Could not load the reaction library.'))
  }, [onSmirksChange])
  useEffect(() => { localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)) }, [custom])
+ useEffect(() => {
+  if (!filterOpen) return
+  const closeOutside = (event: PointerEvent) => { if (!filterRef.current?.contains(event.target as Node)) setFilterOpen(false) }
+  const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setFilterOpen(false) }
+  document.addEventListener('pointerdown', closeOutside)
+  document.addEventListener('keydown', closeOnEscape)
+  return () => { document.removeEventListener('pointerdown', closeOutside); document.removeEventListener('keydown', closeOnEscape) }
+ }, [filterOpen])
  useEffect(() => () => { editor?.editor.highlights.clear() }, [editor])
  useEffect(() => {
   const value = smirks.trim()
@@ -106,6 +115,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  const selectedRule = library.find(rule => rule.id === selectedSimilar)
  const select = (value: string) => onSmirksChange(value)
  const saveCustom = () => { const name = library.find(rule => rule.smirks === smirks.trim())?.name ?? `Custom rule ${custom.length + 1}`; setCustom(items => [...items, { id: crypto.randomUUID(), name, smirks: smirks.trim() }]) }
+ const activeFilters = Number(category !== 'All') + Number(stress !== 'All')
  return <>
   <section className="card reaction-card">
    <div className="reaction-heading"><h2>SMIRKS</h2><a href="/reaction-map">반응 지도 보기 ↗</a></div>
@@ -117,8 +127,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
    </section>}
   </section>
   <section className="card reaction-library"><h2>Reaction library</h2>
-   <div className="library-filters"><input value={query} onChange={event => { setQuery(event.target.value); setPage(1) }} placeholder="Search reactions" aria-label="Search reactions" /><button type="button" onClick={() => setFilterOpen(!filterOpen)} aria-expanded={filterOpen}>Filter{category !== 'All' || stress !== 'All' ? ' · active' : ''}</button></div>
-   {filterOpen && <div className="library-filter-options"><label>Reaction type<select value={category} onChange={event => { setCategory(event.target.value); setPage(1) }}><option value="All">All types</option>{categories.map(name => <option key={name} value={name}>{name}</option>)}</select></label><label>Conditions<select value={stress} onChange={event => { setStress(event.target.value); setPage(1) }}><option value="All">All conditions</option>{stresses.map(name => <option key={name} value={name}>{name}</option>)}</select></label></div>}
+   <div className="library-filters"><input value={query} onChange={event => { setQuery(event.target.value); setPage(1) }} placeholder="Search reactions" aria-label="Search reactions" /><div className="library-filter-wrap" ref={filterRef}><button className={`library-filter-trigger${activeFilters ? ' has-filters' : ''}`} type="button" onClick={() => setFilterOpen(!filterOpen)} aria-expanded={filterOpen} aria-controls="reaction-library-filter-panel" aria-label={`Filter reactions${activeFilters ? `, ${activeFilters} active` : ''}`} title="Filter reactions"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"/><circle cx="8" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/></svg>{activeFilters > 0 && <span className="library-filter-badge" aria-hidden="true">{activeFilters}</span>}</button>{filterOpen && <div className="library-filter-popover" id="reaction-library-filter-panel"><div className="library-filter-head"><strong>Filter reactions</strong><button type="button" onClick={() => { setCategory('All'); setStress('All'); setPage(1) }} disabled={!activeFilters}>Clear all</button></div><div className="library-filter-options"><div className="library-filter-group" role="group" aria-label="Reaction type"><span>Reaction type</span><div>{['All', ...categories].map(name => <button type="button" key={name} className={category === name ? 'selected' : ''} aria-pressed={category === name} onClick={() => { setCategory(name); setPage(1) }}>{name === 'All' ? 'All types' : name}</button>)}</div></div><div className="library-filter-group" role="group" aria-label="Conditions"><span>Conditions</span><div>{['All', ...stresses].map(name => <button type="button" key={name} className={stress === name ? 'selected' : ''} aria-pressed={stress === name} onClick={() => { setStress(name); setPage(1) }}>{name === 'All' ? 'All conditions' : name}</button>)}</div></div></div></div>}</div></div>
    <p className="library-count" ref={listTop}>{rules.length} reactions</p>
    {libraryError && <p role="alert">{libraryError}</p>}
    {custom.length > 0 && <div className="custom-rules"><h3>My rules</h3>{custom.map(rule => <div key={rule.id}><button onClick={() => select(rule.smirks)}>{rule.name}</button><button onClick={() => setCustom(items => items.filter(item => item.id !== rule.id))} aria-label={`Remove ${rule.name}`}>×</button></div>)}</div>}
