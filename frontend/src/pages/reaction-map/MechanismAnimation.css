@@ -1,3 +1,35 @@
-.mechanism-animation{margin:0 0 16px;padding:12px;border:1px solid #d8e8ea;border-radius:9px;background:#f7fbfb}.mechanism-animation-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}.mechanism-animation-head button{border:1px solid #a8d3d7;border-radius:7px;padding:5px 9px;background:#fff;color:#126b75;font-size:11px;font-weight:700;cursor:pointer}.mechanism-animation-head button:disabled{opacity:.55}.mechanism-animation-frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:11px 0}.mechanism-animation-frame{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:114px;padding:12px 7px;border:1px solid #d7e2e4;border-radius:9px;background:#fff;color:#5f7079;text-align:center;cursor:pointer;transition:border-color .4s,background .4s,transform .4s,box-shadow .4s}.mechanism-animation-frame.active{border-color:#67adb4;background:#e8f5f5;color:#126b75;box-shadow:0 4px 14px #126b751a;transform:translateY(-4px)}.mechanism-animation-frame.passed{border-color:#a8d3d7}.mechanism-animation-number{position:absolute;top:6px;left:8px;font-size:10px;font-weight:700}.mechanism-animation-structure{font-size:clamp(11px,1.25vw,16px);font-weight:750;overflow-wrap:anywhere}.mechanism-animation-caption{font-size:11px;line-height:1.35}.mechanism-animation>small{display:block;color:#667782;font-size:11px;line-height:1.4}@media(max-width:800px){.mechanism-animation-frames{grid-template-columns:1fr}.mechanism-animation-frame{min-height:70px}}@media(prefers-reduced-motion:reduce){.mechanism-animation-frame{transition:none}}
-.mechanism-animation-scene{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:130px;margin:11px 0 8px;border:1px solid #d2e6e8;border-radius:9px;background:radial-gradient(circle at center,#fff 45%,#edf8f8 100%);text-align:center;animation:mechanism-scene-enter .45s ease-out}.mechanism-animation-scene-number{position:absolute;top:9px;left:11px;color:#7d8f98;font-size:10px;font-weight:700}.mechanism-animation-scene strong{max-width:95%;color:#126b75;font-size:clamp(17px,2.3vw,24px);line-height:1.3;overflow-wrap:anywhere}.mechanism-animation-scene>span:last-child{color:#52636e;font-size:12px}.mechanism-animation-frames{margin:8px 0}.mechanism-animation-frame{min-height:52px;padding:10px 7px 9px 23px;transform:none!important}.mechanism-animation-frame.active{box-shadow:inset 0 -3px 0 #67adb4}.mechanism-animation-number{top:50%;left:8px;transform:translateY(-50%)}@keyframes mechanism-scene-enter{from{opacity:.25;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}@media(max-width:800px){.mechanism-animation-frames{grid-template-columns:repeat(3,minmax(0,1fr))}.mechanism-animation-frame{min-height:64px}}@media(prefers-reduced-motion:reduce){.mechanism-animation-scene{animation:none}}
-@media(max-width:600px){.mechanism-animation-frames{grid-template-columns:1fr}.mechanism-animation-frame{min-height:44px}}
+.mechanism-animation{margin:0 0 16px;padding:13px;border:1px solid #d8e8ea;border-radius:9px;background:#f7fbfb}
+.mechanism-animation-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}
+.mechanism-animation-head button{border:1px solid #a8d3d7;border-radius:7px;padding:5px 9px;background:#fff;color:#126b75;font-size:11px;font-weight:700;cursor:pointer}
+.mechanism-animation-head button:disabled{opacity:.55}
+.mechanism-animation-scene{position:relative;margin:10px 0 8px;border:1px solid #d2e6e8;border-radius:9px;background:#fff;animation:mechanism-scene-enter .35s ease-out}
+.mechanism-animation-scene-number{position:absolute;top:9px;left:11px;color:#7d8f98;font-size:10px;font-weight:700}
+.electron-diagram{display:block;width:min(100%,760px);height:auto;margin:0 auto}
+.electron-bond line{stroke:#546b73;stroke-width:2.6;stroke-linecap:round}
+.electron-bond.partial line{stroke:#70a5aa;stroke-dasharray:5 5}
+.electron-label{fill:#263b42;font-family:inherit;font-size:16px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:6;stroke-linejoin:round}
+.electron-label.donor{fill:#087c86}
+.electron-label.acceptor{fill:#a46f2b}
+.electron-label.product{fill:#126b75}
+.electron-flow path{fill:none;stroke:#087c86;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:electron-draw .65s ease-out both}
+.electron-flow.single path{stroke:#a46f2b}
+.electron-flow.light path{stroke:#7458a7;stroke-dasharray:5 4;animation:none}
+.electron-flow text{fill:#087c86;font-family:inherit;font-size:10px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4;stroke-linejoin:round}
+.electron-flow.single text{fill:#a46f2b}
+.electron-flow.light text{fill:#7458a7}
+.mechanism-animation-explain{padding:0 15px 13px;text-align:center}
+.mechanism-animation-explain strong{color:#126b75;font-size:13px}
+.mechanism-animation-explain p{margin:4px 0 0;color:#52636e;font-size:12px;line-height:1.45}
+.mechanism-animation-frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin:8px 0}
+.mechanism-animation-frame{display:flex;align-items:center;gap:7px;min-width:0;min-height:42px;padding:7px 9px;border:1px solid #d7e2e4;border-radius:7px;background:#fff;color:#5f7079;text-align:left;cursor:pointer}
+.mechanism-animation-frame.active{border-color:#67adb4;background:#e8f5f5;color:#126b75;font-weight:700}
+.mechanism-animation-frame.passed{border-color:#a8d3d7}
+.mechanism-animation-number{display:grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:#e9f0f1;font-size:10px;font-weight:700}
+.mechanism-animation-frame.active .mechanism-animation-number{background:#126b75;color:#fff}
+.mechanism-animation-caption{font-size:11px;line-height:1.3}
+.mechanism-animation-legend{display:flex;gap:12px;color:#667782;font-size:10px}
+.mechanism-animation>small{display:block;margin-top:6px;color:#788993;font-size:11px;line-height:1.4}
+@keyframes electron-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes mechanism-scene-enter{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.mechanism-animation-frames{grid-template-columns:1fr}.mechanism-animation-frame{min-height:36px}.electron-label{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.mechanism-animation-scene,.electron-flow path{animation:none}}
