@@ -46,6 +46,7 @@ class XyzInput(BaseModel):
 class InorganicStructureInput(BaseModel):
     content: str = Field(min_length=1, max_length=200_000)
     format: str
+    donor_overrides: dict[str, list[int]] | None = None
 
 
 class AtomMappingInput(MolfileInput):
@@ -84,7 +85,7 @@ def coordination_geometry(body: XyzInput):
 @router.post('/molecules/inorganic-structure')
 def inorganic_structure(body: InorganicStructureInput):
     try:
-        return analyze_structure(body.content, body.format.lower())
+        return analyze_structure(body.content, body.format.lower(), body.donor_overrides)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 

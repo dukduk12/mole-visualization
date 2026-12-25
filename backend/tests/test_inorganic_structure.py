@@ -11,6 +11,21 @@ from app.main import app
 EXAMPLES = Path(__file__).resolve().parents[2] / 'frontend' / 'public' / 'examples'
 
 
+def molblock(symbols, positions, bonds):
+    builder = Chem.RWMol()
+    for symbol in symbols:
+        builder.AddAtom(Chem.Atom(symbol))
+    for first, second in bonds:
+        builder.AddBond(first, second, Chem.BondType.SINGLE)
+    molecule = builder.GetMol()
+    conf = Chem.Conformer(len(symbols))
+    conf.Set3D(True)
+    for index, position in enumerate(positions):
+        conf.SetAtomPosition(index, position)
+    molecule.AddConformer(conf)
+    return Chem.MolToMolBlock(molecule)
+
+
 class InorganicStructureTests(unittest.TestCase):
     def test_xyz_octahedral_geometry_and_distances(self):
         xyz = '7\nideal CoN6\nCo 0 0 0\nN 2 0 0\nN -2 0 0\nN 0 2 0\nN 0 -2 0\nN 0 0 2\nN 0 0 -2'
@@ -26,7 +41,7 @@ class InorganicStructureTests(unittest.TestCase):
         content = (EXAMPLES / 'idealized-cisplatin.sdf').read_text(encoding='utf-8')
         cis = analyze_structure(content, 'sdf')
         self.assertEqual(cis['centers'][0]['isomer']['label'], 'cis')
-        self.assertEqual(cis['atoms'][1]['ligand'], 'H3N')
+        self.assertEqual(cis['atoms'][1]['ligand'], 'NH3')
         self.assertEqual(sum(bond['kind'] == 'covalent' for bond in cis['bonds']), 6)
         molecule = Chem.MolFromMolBlock(content, sanitize=False, removeHs=False)
         conf = molecule.GetConformer()
@@ -77,6 +92,33 @@ NO_CHARGES
                 self.assertEqual(result['centers'][0]['geometry'], 'Octahedral-like')
                 self.assertEqual(result['centers'][0]['isomer']['label'], expected)
 
+    def test_manual_donors_override_and_validation(self):
+        xyz = '7\nideal CoN6\nCo 0 0 0\nN 2 0 0\nN -2 0 0\nN 0 2 0\nN 0 -2 0\nN 0 0 2\nN 0 0 -2'
+        selected = analyze_structure(xyz, 'xyz', {'1': [2, 3, 4, 5]})
+        center = selected['centers'][0]
+        self.assertEqual(center['coordination_number'], 4)
+        self.assertEqual(center['geometry'], 'Square planar-like')
+        self.assertEqual(center['donor_source'], 'manual')
+        self.assertEqual(len(selected['bonds']), 4)
+        self.assertEqual(analyze_structure(xyz, 'xyz')['centers'][0]['coordination_number'], 6)
+        with self.assertRaisesRegex(ValueError, 'distinct'):
+            analyze_structure(xyz, 'xyz', {'1': [2, 2]})
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            analyze_structure(xyz, 'xyz', {'1': [99]})
+
+    def test_chelating_and_bridging_ligands(self):
+        chelate = molblock(['Ni', 'N', 'N', 'C', 'C'],
+                           [(0, 0, 0), (2, 0, 0), (0, 2, 0), (3, 1, 0), (1, 3, 0)],
+                           [(0, 1), (0, 2), (1, 3), (3, 4), (4, 2)])
+        result = analyze_structure(chelate, 'sdf')
+        self.assertEqual(len(result['ligands']), 1)
+        self.assertEqual(result['ligands'][0]['binding'], 'chelating')
+        self.assertEqual(result['ligands'][0]['sites'], [{'metal': 1, 'donors': [2, 3]}])
+        bridge = molblock(['Ni', 'Ni', 'O'], [(-2, 0, 0), (2, 0, 0), (0, 0, 0)], [(0, 2), (1, 2)])
+        result = analyze_structure(bridge, 'sdf')
+        self.assertEqual(result['ligands'][0]['binding'], 'bridging')
+        self.assertEqual({site['metal'] for site in result['ligands'][0]['sites']}, {1, 2})
+
     def test_cif_expands_symmetry_and_periodic_neighbors(self):
         content = (EXAMPLES / 'nacl-rocksalt.cif').read_text(encoding='utf-8')
         crystal = analyze_structure(content, 'cif')
@@ -93,6 +135,9 @@ NO_CHARGES
         good = client.post('/api/molecules/inorganic-structure', json={'format': 'sdf', 'content': (EXAMPLES / 'idealized-cisplatin.sdf').read_text(encoding='utf-8')})
         self.assertEqual(good.status_code, 200)
         self.assertEqual(good.json()['centers'][0]['isomer']['label'], 'cis')
+        edited = client.post('/api/molecules/inorganic-structure', json={'format': 'sdf', 'content': (EXAMPLES / 'idealized-cisplatin.sdf').read_text(encoding='utf-8'), 'donor_overrides': {'1': [2, 3, 4]}})
+        self.assertEqual(edited.status_code, 200)
+        self.assertEqual(edited.json()['centers'][0]['coordination_number'], 3)
 
 
 if __name__ == '__main__':

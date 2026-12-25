@@ -8,7 +8,7 @@ const exampleFiles = {
   cif: '/examples/nacl-rocksalt.cif',
 } as const
 
-export function CoordinationGeometryPanel({ onView, analysis }: { onView: (result: InorganicStructure) => void; analysis: InorganicStructure | null }) {
+export function CoordinationGeometryPanel({ onView, analysis }: { onView: (result: InorganicStructure, source: {content:string;format:InorganicFormat}) => void; analysis: InorganicStructure | null }) {
   const [content, setContent] = useState('')
   const [format, setFormat] = useState<InorganicFormat>('xyz')
   const [error, setError] = useState('')
@@ -18,7 +18,7 @@ export function CoordinationGeometryPanel({ onView, analysis }: { onView: (resul
     setBusy(true)
     setError('')
     try {
-      onView(await chemistryApi.inorganicStructure(content, format))
+      onView(await chemistryApi.inorganicStructure(content, format), {content, format})
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not analyze this structure.')
     } finally {

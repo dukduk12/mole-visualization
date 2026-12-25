@@ -3,7 +3,7 @@ import { MoleculeEditor, type KetcherInstance } from '../../features/molecule-ed
 import { AtomIdOverlay } from '../../features/molecule-editor/ui/AtomIdOverlay'
 import { SmilesInput } from '../../features/smiles-input/ui/SmilesInput'
 import { SmilesAtomMap } from '../../features/smiles-input/ui/SmilesAtomMap'
-import { chemistryApi, type FunctionalGroup, type InorganicStructure, type IupacName, type Properties, type StructureFeature } from '../../shared/api/chemistry'
+import { chemistryApi, type FunctionalGroup, type InorganicFormat, type InorganicStructure, type IupacName, type Properties, type StructureFeature } from '../../shared/api/chemistry'
 import { ErrorDialog } from '../../shared/ui/ErrorDialog'
 import { StructureFilters } from './StructureFilters'
 import { InorganicPanel } from './InorganicPanel'
@@ -60,6 +60,8 @@ export function MoleculePage(){
  const iupacCache=useRef(new Map<string,IupacName|null>())
  const [infoTab,setInfoTab]=useState<'basic'|'structure'|'inorganic'|'quantum'>('basic')
  const [inorganicView,setInorganicView]=useState<InorganicStructure|null>(null)
+ const [inorganicSource,setInorganicSource]=useState<{content:string;format:InorganicFormat}|null>(null)
+ const [donorOverrides,setDonorOverrides]=useState<Record<string,number[]>>({})
  const [showInorganicView,setShowInorganicView]=useState(false)
  useEffect(()=>{if(!showInorganicView){const frame=requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));return()=>cancelAnimationFrame(frame)}},[showInorganicView])
  const [selectedFeature,setSelectedFeature]=useState<StructureFeature|null>(null)
@@ -148,7 +150,7 @@ export function MoleculePage(){
     <section className="canvas-panel">
      <div className="panel-head"><div><span className="panel-eyebrow">WORKSPACE</span><h1>{mode === 'reaction' ? 'Reaction editor' : showInorganicView ? 'Inorganic 3D structure' : 'Molecule editor'}</h1></div>{mode === 'molecule' && showInorganicView ? <button className="return-to-editor" type="button" onClick={() => setShowInorganicView(false)}>← Back to 2D</button> : <span className="panel-context">2D structure</span>}</div>
      <div className="editor-visible" style={{display:mode === 'molecule' && showInorganicView ? 'none' : undefined}}><MoleculeEditor onInit={setEditor} />{editor&&atomIds&&<AtomIdOverlay editor={editor} ids={atomIds} />}</div>
-     {mode === 'molecule' && showInorganicView && inorganicView && <InorganicWorkspace structure={inorganicView} />}
+     {mode === 'molecule' && showInorganicView && inorganicView && <InorganicWorkspace structure={inorganicView} onDonorsChange={async(metal,donors)=>{if(!inorganicSource)throw new Error('Open a structure first.');const next={...donorOverrides};if(donors===null)delete next[metal];else next[metal]=donors;const result=await chemistryApi.inorganicStructure(inorganicSource.content,inorganicSource.format,next);setDonorOverrides(next);setInorganicView(result)}} />}
     </section>
     <aside className="inspector">
      {mode === 'molecule' && <>
@@ -167,7 +169,7 @@ export function MoleculePage(){
         <ExplainedProperty label="LogP" value={properties.logp.toFixed(2)} explanation="Estimated octanol/water partition coefficient. Higher values mean greater lipophilicity." />
         <ExplainedProperty label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} explanation="Topological polar surface area estimated from the molecule's polar atoms." />
         <Property label="H-bond donors / acceptors" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
-       </> : infoTab==='inorganic' ? <InorganicPanel profile={properties.inorganic_profile} analysis={inorganicView} onView={result=>{setInorganicView(result);setShowInorganicView(true)}} /> : infoTab==='quantum' ? null : <>
+       </> : infoTab==='inorganic' ? <InorganicPanel profile={properties.inorganic_profile} analysis={inorganicView} onView={(result,source)=>{setInorganicSource(source);setDonorOverrides({});setInorganicView(result);setShowInorganicView(true)}} /> : infoTab==='quantum' ? null : <>
         {visible('rings') && <section className="info-section"><h3>Ring types</h3>
         <FeatureRows items={[
          {label:'Aromatic rings',value:properties.aromatic_ring_count,feature:'aromatic_rings'},

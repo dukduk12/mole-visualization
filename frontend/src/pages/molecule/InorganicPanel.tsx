@@ -1,4 +1,4 @@
-import type { InorganicProfile, InorganicStructure } from '../../shared/api/chemistry'
+import type { InorganicFormat, InorganicProfile, InorganicStructure } from '../../shared/api/chemistry'
 import { CoordinationGeometryPanel } from './CoordinationGeometryPanel'
 import './InorganicPanel.css'
 
@@ -9,7 +9,7 @@ const titles: Record<InorganicProfile['category'], string> = {
   organic: 'Organic molecule',
 }
 
-export function InorganicPanel({ profile, onView, analysis }: { profile: InorganicProfile; onView: (result: InorganicStructure) => void; analysis: InorganicStructure | null }) {
+export function InorganicPanel({ profile, onView, analysis }: { profile: InorganicProfile; onView: (result: InorganicStructure, source: {content:string;format:InorganicFormat}) => void; analysis: InorganicStructure | null }) {
   const ionDetected = profile.ionic_component_count > 0
   const coordinationDetected = profile.coordination_bond_count > 0
   return <div className="inorganic-panel">

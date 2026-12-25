@@ -114,6 +114,10 @@ def _ligand_groups(atoms, bonds, molecular):
             queue.extend(graph[current] - members)
         counts = Counter(atoms[index - 1]['element'] for index in members)
         formula = ''.join(f'{symbol}{count if count > 1 else ""}' for symbol, count in sorted(counts.items()))
+        if counts == {'N': 1, 'H': 3}:
+            formula = 'NH3'
+        elif counts == {'O': 1, 'H': 2}:
+            formula = 'H2O'
         try:
             signature = Chem.MolFragmentToSmiles(molecular, atomsToUse=sorted(index - 1 for index in members), canonical=True)
         except (RuntimeError, ValueError):
@@ -147,7 +151,7 @@ def _isomer(center_index, donor_ids, atoms, groups):
     return {'label': name, 'ligand': entries[donor_ids.index(selected[0])][2]} if name else None
 
 
-def analyze_structure(content: str, fmt: str) -> dict:
+def analyze_structure(content: str, fmt: str, donor_overrides: dict[str, list[int]] | None = None) -> dict:
     if fmt == 'xyz':
         atoms, bonds, molecular = _xyz(content)
         cell = None
@@ -186,6 +190,26 @@ def analyze_structure(content: str, fmt: str) -> dict:
                                         atoms.append(_atom(other['element'], pos, other['label'] + ' · image'))
         if len(atoms) > 500:
             raise ValueError('Too many nearby periodic atoms to display (limit 500).')
+    overrides = {}
+    for key, selected in (donor_overrides or {}).items():
+        try:
+            metal_id = int(key)
+        except ValueError as exc:
+            raise ValueError('A donor selection needs a metal atom number.') from exc
+        if not 1 <= metal_id <= base_count or not is_metal(ELEMENT_NUMBERS[atoms[metal_id - 1]['element']]):
+            raise ValueError('Select a metal atom from this structure.')
+        if len(selected) > 12 or len(selected) != len(set(selected)):
+            raise ValueError('Choose at most 12 distinct donor atoms.')
+        for donor_id in selected:
+            if not 1 <= donor_id <= len(atoms):
+                raise ValueError('A donor atom number is outside this structure.')
+            donor = atoms[donor_id - 1]
+            if donor['element'] == 'H' or is_metal(ELEMENT_NUMBERS[donor['element']]):
+                raise ValueError('Choose non-hydrogen, non-metal donor atoms.')
+            distance = _distance(atoms[metal_id - 1]['position'], donor['position'])
+            if not 0.6 < distance <= 5.0:
+                raise ValueError('Selected donor atoms must be 0.6–5.0 Å from the metal.')
+        overrides[metal_id] = set(selected)
     periodic_table = Chem.GetPeriodicTable()
     for metal_index in range(base_count):
         metal = atoms[metal_index]
@@ -195,17 +219,21 @@ def analyze_structure(content: str, fmt: str) -> dict:
         donors = []
         explicit_donors = {bond['b'] if bond['a'] == metal_index + 1 else bond['a']
                            for bond in bonds if bond['kind'] == 'coordination' and metal_index + 1 in (bond['a'], bond['b'])}
+        manual_donors = overrides.get(metal_index + 1)
         for donor_index, donor in enumerate(atoms):
             donor_number = ELEMENT_NUMBERS[donor['element']]
             if donor_index == metal_index or donor_number == 1 or is_metal(donor_number):
                 continue
             distance = _distance(metal['position'], donor['position'])
             cutoff = min(3.5, 1.3 * (periodic_table.GetRcovalent(metal_number) + periodic_table.GetRcovalent(donor_number)))
-            if 0.6 < distance and (donor_index + 1 in explicit_donors if explicit_donors else distance <= cutoff):
+            selected = donor_index + 1 in manual_donors if manual_donors is not None else (donor_index + 1 in explicit_donors if explicit_donors else distance <= cutoff)
+            if 0.6 < distance and selected:
                 donors.append((donor_index + 1, distance))
         if len(donors) > 12:
             donors = sorted(donors, key=lambda pair: pair[1])[:12]
         donor_ids = [index for index, _ in donors]
+        if manual_donors is not None:
+            bonds = [bond for bond in bonds if not (bond['kind'] == 'coordination' and metal_index + 1 in (bond['a'], bond['b']))]
         for donor_id in donor_ids:
             pair = {metal_index + 1, donor_id}
             if not any({bond['a'], bond['b']} == pair for bond in bonds):
@@ -227,12 +255,33 @@ def analyze_structure(content: str, fmt: str) -> dict:
         centers.append({'atom': metal_index + 1, 'element': metal['element'], 'donor_atoms': donor_ids,
                         'coordination_number': count, 'geometry': geometry, 'angular_deviation_deg': deviation,
                         'runner_up': runner_up, 'distances': [{'atom': index, 'angstrom': round(distance, 3)} for index, distance in donors],
-                        'isomer': isomer})
+                        'isomer': isomer, 'donor_source': 'manual' if manual_donors is not None else 'explicit' if explicit_donors else 'proximity'})
+    ligand_records = {}
+    for center in centers:
+        for donor_id in center['donor_atoms']:
+            entry = groups.get(donor_id)
+            if entry is None:
+                continue
+            members, _, formula = entry
+            ligand_id = min(members)
+            record = ligand_records.setdefault(ligand_id, {'id': ligand_id, 'formula': formula,
+                                                            'atoms': sorted(members), 'sites': []})
+            site = next((site for site in record['sites'] if site['metal'] == center['atom']), None)
+            if site is None:
+                site = {'metal': center['atom'], 'donors': []}
+                record['sites'].append(site)
+            site['donors'].append(donor_id)
+    ligands = []
+    for record in ligand_records.values():
+        chelating = any(len(site['donors']) > 1 for site in record['sites'])
+        bridging = len(record['sites']) > 1
+        record['binding'] = 'chelating + bridging' if chelating and bridging else 'chelating' if chelating else 'bridging' if bridging else 'monodentate'
+        ligands.append(record)
     for index, atom in enumerate(atoms, 1):
         atom['index'] = index
     if periodic:
         cell.pop('fractions')
-    return {'format': fmt, 'atoms': atoms, 'bonds': bonds, 'centers': centers, 'cell': cell,
+    return {'format': fmt, 'atoms': atoms, 'bonds': bonds, 'centers': centers, 'ligands': ligands, 'cell': cell,
             'bond_source': 'explicit' if fmt in ('sdf', 'mol2') else 'proximity',
             'note': 'CIF neighbors include periodic images; coordination is distance-based.' if periodic else
                     'XYZ has no bond connectivity; coordination is distance-based.' if fmt == 'xyz' else
