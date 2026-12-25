@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { QuantumResult } from '../../shared/api/chemistry'
+import type { QuantumResult } from '../../entities/chemistry/api'
 import './OrbitalViewer.css'
 
 export function OrbitalViewer({ result, active }: { result: QuantumResult; active: boolean }) {

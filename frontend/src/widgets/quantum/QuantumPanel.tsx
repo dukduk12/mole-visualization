@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { chemistryApi, type InorganicProfile, type QuantumResult } from '../../shared/api/chemistry'
+import { chemistryApi, type InorganicProfile, type QuantumResult } from '../../entities/chemistry/api'
 import { OrbitalViewer } from './OrbitalViewer'
 import './QuantumPanel.css'
 

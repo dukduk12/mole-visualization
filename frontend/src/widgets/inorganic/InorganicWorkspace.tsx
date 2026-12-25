@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { InorganicStructure } from '../../shared/api/chemistry'
+import type { InorganicStructure } from '../../entities/chemistry/api'
 import './InorganicWorkspace.css'
 
 const point = (position: number[]) => ({ x: position[0], y: position[1], z: position[2] })

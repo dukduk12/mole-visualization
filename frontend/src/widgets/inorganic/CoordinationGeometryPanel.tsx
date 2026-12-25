@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { chemistryApi, type InorganicFormat, type InorganicStructure } from '../../shared/api/chemistry'
+import { chemistryApi, type InorganicFormat, type InorganicStructure } from '../../entities/chemistry/api'
 import './CoordinationGeometryPanel.css'
 
 const xyzExample = '7\nIdealized CoN6 donor positions (not a measured complex)\nCo 0 0 0\nN 2 0 0\nN -2 0 0\nN 0 2 0\nN 0 -2 0\nN 0 0 2\nN 0 0 -2'

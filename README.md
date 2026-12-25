@@ -4,24 +4,29 @@
 
 ## 실행
 
-Docker Desktop을 켠 뒤 저장소 루트에서 `docker compose up --build`를 실행하고 http://localhost:8081 으로 접속합니다. API 문서는 http://localhost:8000/docs 에서 볼 수 있습니다.
+Docker Desktop을 켠 뒤 저장소 루트에서 `docker compose up --build`를 실행하고 http://localhost:8081 으로 접속합니다. 일반 API 문서는 http://localhost:8000/docs, Quantum API 문서는 http://localhost:8001/docs 에서 볼 수 있습니다. 브라우저는 두 서비스를 모두 `8081/api`를 통해 사용합니다.
 
-로컬 개발은 프론트엔드에서 `npm ci && npm run dev`, 백엔드에서 `pip install -r requirements.txt && uvicorn app.main:app --reload`로 실행합니다. 개발 서버는 `/api`를 `localhost:8000`으로 프록시합니다. DB 저장 API는 `DATABASE_URL`이 설정되어 있어야 합니다.
+로컬 개발은 프론트엔드에서 `npm ci && npm run dev`, 백엔드에서 `pip install -r requirements-dev.txt` 후 일반 API `uvicorn app.main:app --port 8000 --reload`, Quantum API `uvicorn app.quantum.main:app --port 8001 --reload`를 실행합니다. Quantum 계산에는 별도 xTB 설치가 필요합니다. Vite는 Quantum 경로를 `8001`, 나머지 API를 `8000`으로 프록시합니다. DB 저장 API는 `DATABASE_URL`이 설정되어 있어야 합니다.
 
-백엔드 테스트는 `pip install -r backend/requirements-dev.txt` 후 `cd backend && python -m unittest discover -s tests`로 실행합니다. Quantum 탭의 GFN2-xTB 계산은 Docker 백엔드에 설치된 xTB를 사용합니다.
+백엔드 테스트는 `pip install -r backend/requirements-dev.txt` 후 `cd backend && python -m unittest discover -s tests`로 실행합니다. Docker에서는 Quantum 전용 서비스에만 xTB와 PySCF를 설치합니다.
 
 ## 구조
 
 - `frontend/src/pages`: 페이지 조립
-- `frontend/src/features`: Ketcher 편집기
-- `frontend/src/shared`: API 클라이언트
-- `backend/app/domain`: 모델과 포트
-- `backend/app/application`: 유스케이스
-- `backend/app/infrastructure`: RDKit 계산과 PostgreSQL 저장소
-- `backend/app/api`: HTTP 입출력
+- `frontend/src/widgets`: 반응·무기·Quantum 정보 패널
+- `frontend/src/features`: 편집·입력·필터·반응 후보 같은 사용자 동작
+- `frontend/src/entities/chemistry`: 화학 데이터 타입과 API 클라이언트
+- `frontend/src/shared`: 공통 UI
+- `backend/app/domain`: 모델·포트·검증 오류
+- `backend/app/application`: 분자·반응·무기 유스케이스
+- `backend/app/infrastructure`: RDKit 반응/물성, 무기 분석, PostgreSQL 저장소
+- `backend/app/api`: 기능별 HTTP 라우트
+- `backend/app/quantum`: 분리된 Quantum API와 유스케이스
 - `sql`: 독립 SQL 스키마 파일
 
 SQL 파일은 새 PostgreSQL 볼륨을 만들 때 실행됩니다. 기존 볼륨의 스키마 변경은 별도 마이그레이션 절차가 필요합니다.
+
+Quantum 요청은 별도 컨테이너에서 처리하지만 현재 HTTP 호출은 동기식입니다. 장시간 계산의 작업 큐와 결과 저장은 아직 구현하지 않았습니다.
 
 ## 범위
 
@@ -63,7 +68,7 @@ SMIRKS는 제외 조건 없이 기본 변환만 적습니다. 규칙이 짧고 �
 
 SMIRKS로 표현할 수 없는 부분은 각 규칙의 `caveat`에 적고 카드에 표시합니다. 입체화학(syn/anti 첨가, Lindlar의 cis), 방향족 배향 효과, Zaitsev 선택성은 모델에 들어 있지 않습니다.
 
-Reaction 모드를 열면 SMIRKS가 비어 있을 때 첫 라이브러리 규칙을 불러오고, 규칙마다 실제 분자로 만든 예시 반응을 그립니다. 라이브러리 규칙은 그 규칙의 예제 분자를, 직접 입력한 규칙은 Molecule 모드에서 그린 분자를 예시로 씁니다. 맞는 분자가 없으면 규칙 패턴 자체를 그립니다.
+Reaction 모드를 열면 SMIRKS가 비어 있을 때 첫 라이브러리 규칙을 불러옵니다. Molecule 모드에서 그린 분자에 규칙이 적용되면 그 분자의 반응을 먼저 보여 주고, 그렇지 않으면 라이브러리 예제를 사용합니다. 둘 다 맞지 않으면 규칙 패턴 자체를 그립니다. Matching rules는 현재 분자에 적용되는 템플릿 후보를 보여 주며 실험 결과를 예측하지 않습니다.
 
 SMIRKS 카드의 Highlight 옆 Save 버튼은 지금 규칙을 브라우저 localStorage에 저장합니다. 그 아래에는 **비슷한 반응** 5개를 반응명과 유사도 표로 보여 주며, 행을 누르면 현재 규칙을 바꾸지 않고 해당 반응 그림을 미리 봅니다. `POST /api/reactions/similar`는 결합 변화, 반응 중심 원자, RDKit 반응 지문을 비교합니다. 점수는 구조적 유사도이며 반응 속도나 수율을 뜻하지 않습니다.
 

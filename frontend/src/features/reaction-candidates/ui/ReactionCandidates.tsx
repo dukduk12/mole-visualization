@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { chemistryApi, type ApplyResult } from '../../../shared/api/chemistry'
+import { chemistryApi, type ApplyResult } from '../../../entities/chemistry/api'
 import './ReactionCandidates.css'
 
 export function ReactionCandidates({ smiles, onSelect }: { smiles: string; onSelect: (smirks: string) => void }) {

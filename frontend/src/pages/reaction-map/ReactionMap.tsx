@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { chemistryApi, type MapEdge, type MechanismClass, type ReactionMapData } from '../../shared/api/chemistry'
+import { chemistryApi, type MapEdge, type MechanismClass, type ReactionMapData } from '../../entities/chemistry/api'
 import './ReactionMap.css'
 
 const names: Record<string, string> = {

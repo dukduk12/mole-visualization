@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KetcherInstance } from '../../features/molecule-editor/ui/MoleculeEditor'
 import { ReactionCandidates } from '../../features/reaction-candidates/ui/ReactionCandidates'
-import { chemistryApi, type ApplyOutcome, type MechanismClass, type ReactionCenter, type ReactionChanges, type ReactionPreview, type ReactionRule, type SimilarReaction } from '../../shared/api/chemistry'
+import { chemistryApi, type ApplyOutcome, type MechanismClass, type ReactionCenter, type ReactionChanges, type ReactionPreview, type ReactionRule, type SimilarReaction } from '../../entities/chemistry/api'
 import './ReactionPanel.css'
 
 const COLORS = { broken: '#fda29b', formed: '#86e3a8', changed: '#fcd77a' }

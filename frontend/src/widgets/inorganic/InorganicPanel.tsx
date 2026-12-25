@@ -1,4 +1,4 @@
-import type { InorganicFormat, InorganicProfile, InorganicStructure } from '../../shared/api/chemistry'
+import type { InorganicFormat, InorganicProfile, InorganicStructure } from '../../entities/chemistry/api'
 import { CoordinationGeometryPanel } from './CoordinationGeometryPanel'
 import './InorganicPanel.css'
 
