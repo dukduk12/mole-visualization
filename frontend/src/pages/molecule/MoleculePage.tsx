@@ -132,20 +132,16 @@ export function MoleculePage(){
  return (
   <div className="page">
    <header className="topbar">
-    <div className="brand"><span>⬡</span> Mole Studio</div>
+    <div className="brand"><span className="brand-mark" aria-hidden="true">⬡</span><span className="brand-name">Mole Studio</span></div>
+    <nav className="segmented workspace-switch" aria-label="Workspace mode">
+     <button className={mode === 'molecule' ? 'active' : ''} onClick={() => { if(editor&&mode==='reaction'&&smiles)void editor.setMolecule(smiles).catch(()=>setError('Could not restore the molecule.')); modeRef.current='molecule'; setMode('molecule'); setSelectedFeature(null); setError('') }}>Molecule</button>
+     <button className={mode === 'reaction' ? 'active' : ''} onClick={() => { modeRef.current='reaction'; setMode('reaction'); setSelectedFeature(null); if(editor)void hideNumbers(editor); setError('') }}>Reaction</button>
+    </nav>
     <div className="top-actions"><button title={mode === 'molecule' ? 'Save atoms, bonds, and layout in a Ketcher file' : 'Save the reaction as an RXN file'} onClick={() => void download(mode === 'molecule' ? 'ket' : 'rxn')}>{mode === 'molecule' ? 'Save (.ket)' : 'Save reaction (.rxn)'}</button></div>
    </header>
    <main className="workspace">
     <section className="canvas-panel">
-     <div className="panel-head">
-      <h1>Editor</h1>
-      <div className="panel-controls">
-       <div className="segmented" aria-label="Editor mode">
-        <button className={mode === 'molecule' ? 'active' : ''} onClick={() => { if(editor&&mode==='reaction'&&smiles)void editor.setMolecule(smiles).catch(()=>setError('Could not restore the molecule.')); modeRef.current='molecule'; setMode('molecule'); setSelectedFeature(null); setError('') }}>Molecule</button>
-        <button className={mode === 'reaction' ? 'active' : ''} onClick={() => { modeRef.current='reaction'; setMode('reaction'); setSelectedFeature(null); if(editor)void hideNumbers(editor); setError('') }}>Reaction</button>
-       </div>
-      </div>
-     </div>
+     <div className="panel-head"><div><span className="panel-eyebrow">WORKSPACE</span><h1>{mode === 'molecule' ? 'Molecule editor' : 'Reaction editor'}</h1></div><span className="panel-context">2D structure</span></div>
      <div className="editor-visible"><MoleculeEditor onInit={setEditor} />{editor&&atomIds&&<AtomIdOverlay editor={editor} ids={atomIds} />}</div>
     </section>
     <aside className="inspector">
