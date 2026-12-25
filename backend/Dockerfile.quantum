@@ -3,6 +3,9 @@ WORKDIR /app
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends xtb=6.7.1-2 && rm -rf /var/lib/apt/lists/*
 COPY requirements-quantum.txt .
 RUN pip install --no-cache-dir -r requirements-quantum.txt
-COPY . .
+COPY app/__init__.py app/__init__.py
+COPY app/domain/__init__.py app/domain/errors.py app/domain/
+COPY app/infrastructure/__init__.py app/infrastructure/inorganic_profile.py app/infrastructure/xtb_quantum.py app/infrastructure/
+COPY app/quantum/ app/quantum/
 EXPOSE 8001
 CMD ["uvicorn", "app.quantum.main:app", "--host", "0.0.0.0", "--port", "8001"]

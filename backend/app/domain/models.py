@@ -1,13 +1,4 @@
-from dataclasses import dataclass
 from typing import Protocol
-
-
-@dataclass(frozen=True)
-class MoleculeRecord:
-    id: str
-    name: str
-    smiles: str
-    ket: str
 
 
 class ChemistryPort(Protocol):
@@ -26,8 +17,3 @@ class ReactionPort(Protocol):
 
 class NameLookupPort(Protocol):
     def iupac_name(self, smiles: str) -> dict | None: ...
-
-
-class MoleculeRepository(Protocol):
-    def save(self, name: str, smiles: str, ket: str) -> MoleculeRecord: ...
-    def list(self) -> list[MoleculeRecord]: ...

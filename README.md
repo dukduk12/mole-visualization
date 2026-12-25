@@ -6,7 +6,7 @@
 
 Docker Desktop을 켠 뒤 저장소 루트에서 `docker compose up --build`를 실행하고 http://localhost:8081 으로 접속합니다. 일반 API 문서는 http://localhost:8000/docs, Quantum API 문서는 http://localhost:8001/docs 에서 볼 수 있습니다. 브라우저는 두 서비스를 모두 `8081/api`를 통해 사용합니다.
 
-로컬 개발은 프론트엔드에서 `npm ci && npm run dev`, 백엔드에서 `pip install -r requirements-dev.txt` 후 일반 API `uvicorn app.main:app --port 8000 --reload`, Quantum API `uvicorn app.quantum.main:app --port 8001 --reload`를 실행합니다. Quantum 계산에는 별도 xTB 설치가 필요합니다. Vite는 Quantum 경로를 `8001`, 나머지 API를 `8000`으로 프록시합니다. DB 저장 API는 `DATABASE_URL`이 설정되어 있어야 합니다.
+로컬 개발은 프론트엔드에서 `npm ci && npm run dev`, 백엔드에서 `pip install -r requirements-dev.txt` 후 일반 API `uvicorn app.main:app --port 8000 --reload`, Quantum API `uvicorn app.quantum.main:app --port 8001 --reload`를 실행합니다. Quantum 계산에는 별도 xTB 설치가 필요합니다. Vite는 Quantum 경로를 `8001`, 나머지 API를 `8000`으로 프록시합니다.
 
 백엔드 테스트는 `pip install -r backend/requirements-dev.txt` 후 `cd backend && python -m unittest discover -s tests`로 실행합니다. Docker에서는 Quantum 전용 서비스에만 xTB와 PySCF를 설치합니다.
 
@@ -19,14 +19,12 @@ Docker Desktop을 켠 뒤 저장소 루트에서 `docker compose up --build`를 
 - `frontend/src/shared`: 공통 UI
 - `backend/app/domain`: 모델·포트·검증 오류
 - `backend/app/application`: 분자·반응·무기 유스케이스
-- `backend/app/infrastructure`: RDKit 반응/물성, 무기 분석, PostgreSQL 저장소
+- `backend/app/infrastructure`: RDKit 반응/물성 및 무기 분석
 - `backend/app/api`: 기능별 HTTP 라우트
 - `backend/app/quantum`: 분리된 Quantum API와 유스케이스
-- `sql`: 독립 SQL 스키마 파일
+편집기의 `Save (.ket)`은 파일을 내려받습니다. 사용자가 저장한 반응 규칙은 브라우저 localStorage에 있으며 서버 데이터베이스는 사용하지 않습니다.
 
-SQL 파일은 새 PostgreSQL 볼륨을 만들 때 실행됩니다. 기존 볼륨의 스키마 변경은 별도 마이그레이션 절차가 필요합니다.
-
-Quantum 요청은 별도 컨테이너에서 처리하지만 현재 HTTP 호출은 동기식입니다. 장시간 계산의 작업 큐와 결과 저장은 아직 구현하지 않았습니다.
+일반 화학 API와 Quantum 계산은 각각 독립 이미지·컨테이너로 실행합니다. Quantum 요청은 Nginx가 전용 서비스로 전달하며 현재 HTTP 호출은 동기식입니다. 이는 계산 부하를 분리한 2서비스 구성으로, 모든 화학 기능을 독립 서비스로 나눈 전체 MSA는 아닙니다. 장시간 계산의 작업 큐와 결과 저장은 아직 구현하지 않았습니다.
 
 ## 범위
 

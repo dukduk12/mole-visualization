@@ -10,29 +10,9 @@ services:
     build: ./backend
     ports:
       - "8000:8000"
-    environment:
-      DATABASE_URL: postgresql://mole:mole@db:5432/mole
-    depends_on:
-      db:
-        condition: service_healthy
   quantum:
     build:
       context: ./backend
       dockerfile: Dockerfile.quantum
     ports:
       - "8001:8001"
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: mole
-      POSTGRES_PASSWORD: mole
-      POSTGRES_DB: mole
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./sql:/docker-entrypoint-initdb.d:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U mole -d mole"]
-      interval: 5s
-      retries: 10
-volumes:
-  postgres_data:

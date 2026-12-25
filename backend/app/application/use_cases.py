@@ -1,11 +1,9 @@
-from app.domain.models import ChemistryPort, MoleculeRepository, MoleculeRecord, NameLookupPort
+from app.domain.models import ChemistryPort, NameLookupPort
 
 
 class MoleculeUseCases:
-    def __init__(self, chemistry: ChemistryPort, repository: MoleculeRepository | None = None,
-                 name_lookup: NameLookupPort | None = None):
+    def __init__(self, chemistry: ChemistryPort, name_lookup: NameLookupPort | None = None):
         self.chemistry = chemistry
-        self.repository = repository
         self.name_lookup = name_lookup
 
     def properties(self, smiles: str) -> dict:
@@ -22,14 +20,3 @@ class MoleculeUseCases:
 
     def atom_mapping(self, molfile: str, smiles: str) -> dict:
         return self.chemistry.atom_mapping(molfile, smiles)
-
-    def save(self, name: str, smiles: str, ket: str) -> MoleculeRecord:
-        canonical_smiles = self.chemistry.properties(smiles)['canonical_smiles']
-        if self.repository is None:
-            raise RuntimeError('Database is not configured')
-        return self.repository.save(name, canonical_smiles, ket)
-
-    def list(self) -> list[MoleculeRecord]:
-        if self.repository is None:
-            raise RuntimeError('Database is not configured')
-        return self.repository.list()
