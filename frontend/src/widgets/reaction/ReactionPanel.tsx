@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KetcherInstance } from '../../features/molecule-editor/ui/MoleculeEditor'
-import { ReactionCandidates } from '../../features/reaction-candidates/ui/ReactionCandidates'
 import { chemistryApi, type ApplyOutcome, type MechanismClass, type ReactionCenter, type ReactionChanges, type ReactionPreview, type ReactionRule, type SimilarReaction } from '../../entities/chemistry/api'
 import './ReactionPanel.css'
 
@@ -37,7 +36,6 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  const [stresses, setStresses] = useState<string[]>([])
  const [classes, setClasses] = useState<MechanismClass[]>([])
  const [similar, setSimilar] = useState<SimilarReaction[]>([])
- const [selectedSimilar, setSelectedSimilar] = useState<string | null>(null)
  const [category, setCategory] = useState('All')
  const [stress, setStress] = useState('All')
  const [filterOpen, setFilterOpen] = useState(false)
@@ -100,7 +98,6 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  }, [editor, preview, example, showCenter, onError])
  useEffect(() => {
   const value = smirks.trim()
-  setSelectedSimilar(null)
   if (!value) { setSimilar([]); return }
   let cancelled = false
   const debounce = setTimeout(() => { chemistryApi.similarReactions(value).then(items => { if (!cancelled) setSimilar(items) }).catch(() => { if (!cancelled) setSimilar([]) }) }, 650)
@@ -112,22 +109,18 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  const pageCount = Math.max(1, Math.ceil(rules.length / PAGE_SIZE))
  const current = Math.min(page, pageCount)
  const shown = rules.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
- const selected = similar.find(item => item.id === selectedSimilar)
- const selectedRule = library.find(rule => rule.id === selectedSimilar)
  const select = (value: string) => onSmirksChange(value)
  const saveCustom = () => { const name = library.find(rule => rule.smirks === smirks.trim())?.name ?? `Custom rule ${custom.length + 1}`; setCustom(items => [...items, { id: crypto.randomUUID(), name, smirks: smirks.trim() }]) }
  const activeFilters = Number(category !== 'All') + Number(stress !== 'All')
  return <>
   <section className="card reaction-card">
-   <div className="reaction-heading"><h2>SMIRKS</h2><a href="/reaction-map">반응 지도 보기 ↗</a></div>
+   <div className="reaction-heading"><h2>SMIRKS</h2><a className="reaction-map-link" href="/reaction-map">반응 지도 열기 <span aria-hidden="true">↗</span></a></div>
    <div className="reaction-input-wrap"><textarea value={smirks} onChange={event => select(event.target.value)} placeholder="[C:1]=[O:2]>>[C:1]-[O:2]" aria-label="SMIRKS input" spellCheck={false} autoCapitalize="off" autoCorrect="off" /><button className="reaction-copy" type="button" onClick={() => void navigator.clipboard.writeText(smirks)} disabled={!smirks.trim()} aria-label="Copy SMIRKS" title="Copy SMIRKS"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
    {preview?.warning && <p className="reaction-warning">{preview.warning}</p>}
    <div className="reaction-controls"><label className="center-toggle"><input type="checkbox" checked={showCenter} onChange={event => setShowCenter(event.target.checked)} disabled={!preview} /> Highlight</label><button type="button" onClick={saveCustom} disabled={!preview || custom.some(rule => rule.smirks === smirks.trim())}>{custom.some(rule => rule.smirks === smirks.trim()) ? 'Saved' : 'Save'}</button></div>
-   {similar.length > 0 && <section className="similar" aria-label="Similar reactions"><h3>Similar reactions</h3><table><thead><tr><th>Reaction</th><th>Similarity</th></tr></thead><tbody>{similar.map(item => <tr key={item.id}><td><button className={selectedSimilar === item.id ? 'active' : ''} onClick={() => setSelectedSimilar(selectedSimilar === item.id ? null : item.id)} aria-expanded={selectedSimilar === item.id}>{item.name}</button></td><td>{Math.round(item.score * 100)}%</td></tr>)}</tbody></table>
-    {selected && <div className="similar-preview"><h4>{selected.name}</h4><img src={`/api/reactions/${selected.id}/image`} alt={`${selected.name} reaction structure`} /><div className="reaction-library-actions"><button onClick={() => select(selected.smirks)}>Load this reaction</button>{selectedRule && <References rule={selectedRule} />}</div></div>}
+   {similar.length > 0 && <section className="similar" aria-label="Similar reactions"><h3>Similar reactions</h3><table><thead><tr><th>Reaction</th><th>Similarity</th></tr></thead><tbody>{similar.map(item => <tr key={item.id}><td><button type="button" onClick={() => select(item.smirks)} title={`Load ${item.name}`}>{item.name}</button></td><td>{Math.round(item.score * 100)}%</td></tr>)}</tbody></table>
    </section>}
   </section>
-  <ReactionCandidates smiles={moleculeSmiles} onSelect={select} />
   <section className="card reaction-library"><h2>Reaction library</h2>
    <div className="library-filters"><input value={query} onChange={event => { setQuery(event.target.value); setPage(1) }} placeholder="Search reactions" aria-label="Search reactions" /><div className="library-filter-wrap" ref={filterRef}><button className={`library-filter-trigger${activeFilters ? ' has-filters' : ''}`} type="button" onClick={() => setFilterOpen(!filterOpen)} aria-expanded={filterOpen} aria-controls="reaction-library-filter-panel" aria-label={`Filter reactions${activeFilters ? `, ${activeFilters} active` : ''}`} title="Filter reactions"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"/><circle cx="8" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/></svg>{activeFilters > 0 && <span className="library-filter-badge" aria-hidden="true">{activeFilters}</span>}</button>{filterOpen && <div className="library-filter-popover" id="reaction-library-filter-panel"><div className="library-filter-head"><strong>Filter reactions</strong><button type="button" onClick={() => { setCategory('All'); setStress('All'); setPage(1) }} disabled={!activeFilters}>Clear all</button></div><div className="library-filter-options"><div className="library-filter-group" role="group" aria-label="Reaction type"><span>Reaction type</span><div>{['All', ...categories].map(name => <button type="button" key={name} className={category === name ? 'selected' : ''} aria-pressed={category === name} onClick={() => { setCategory(name); setPage(1) }}>{name === 'All' ? 'All types' : name}</button>)}</div></div><div className="library-filter-group" role="group" aria-label="Conditions"><span>Conditions</span><div>{['All', ...stresses].map(name => <button type="button" key={name} className={stress === name ? 'selected' : ''} aria-pressed={stress === name} onClick={() => { setStress(name); setPage(1) }}>{name === 'All' ? 'All conditions' : name}</button>)}</div></div></div></div>}</div></div>
    <p className="library-count" ref={listTop}>{rules.length} reactions</p>
