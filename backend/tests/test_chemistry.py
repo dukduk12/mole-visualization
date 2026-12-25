@@ -10,21 +10,6 @@ class ChemistryApiTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
 
-    def test_organic_3d_eligibility_and_geometry(self):
-        for smiles, expected in [('CCO', True), ('O', False), ('[Na+].[Cl-]', False),
-                                 ('C' * 51, False), ('C.C', False)]:
-            with self.subTest(smiles=smiles):
-                response = self.client.post('/api/molecules/geometry-eligibility', json={'smiles': smiles})
-                self.assertEqual(response.status_code, 200)
-                self.assertEqual(response.json()['eligible'], expected)
-        response = self.client.post('/api/molecules/geometry-3d', json={'smiles': 'CCO'})
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('ETKDGv3', response.json()['method'])
-        molecule = Chem.MolFromXYZBlock(response.json()['xyz'])
-        self.assertIsNotNone(molecule)
-        self.assertEqual(molecule.GetNumAtoms(), 9)
-        self.assertEqual(self.client.post('/api/molecules/geometry-3d', json={'smiles': 'O'}).status_code, 422)
-
     def test_properties_and_invalid_smiles(self):
         valid = self.client.post('/api/molecules/properties', json={'smiles': 'CCO'})
         self.assertEqual(valid.status_code, 200)

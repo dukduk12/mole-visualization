@@ -5,25 +5,14 @@ from app.api.errors import run
 from app.application.use_cases import MoleculeUseCases
 from app.infrastructure.pubchem_names import PubChemNameLookup
 from app.infrastructure.rdkit_chemistry import RdkitChemistry
-from app.infrastructure.organic_geometry import OrganicGeometry
 
 
 router = APIRouter()
-service = MoleculeUseCases(RdkitChemistry(), PubChemNameLookup(), OrganicGeometry())
+service = MoleculeUseCases(RdkitChemistry(), PubChemNameLookup())
 
 
 class SmilesInput(BaseModel):
     smiles: str = Field(min_length=1, max_length=2000)
-
-
-@router.post('/molecules/geometry-eligibility')
-def geometry_eligibility(body: SmilesInput):
-    return run(lambda: service.geometry_eligibility(body.smiles))
-
-
-@router.post('/molecules/geometry-3d')
-def geometry_3d(body: SmilesInput):
-    return run(lambda: service.geometry_3d(body.smiles))
 
 
 class HighlightInput(BaseModel):

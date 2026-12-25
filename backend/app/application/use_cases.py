@@ -1,22 +1,10 @@
-from app.domain.models import ChemistryPort, GeometryPort, NameLookupPort
+from app.domain.models import ChemistryPort, NameLookupPort
 
 
 class MoleculeUseCases:
-    def __init__(self, chemistry: ChemistryPort, name_lookup: NameLookupPort | None = None,
-                 geometry: GeometryPort | None = None):
+    def __init__(self, chemistry: ChemistryPort, name_lookup: NameLookupPort | None = None):
         self.chemistry = chemistry
         self.name_lookup = name_lookup
-        self.geometry = geometry
-
-    def geometry_eligibility(self, smiles: str) -> dict:
-        if self.geometry is None:
-            raise RuntimeError('3D geometry is not configured')
-        return self.geometry.eligibility(smiles)
-
-    def geometry_3d(self, smiles: str) -> dict:
-        if self.geometry is None:
-            raise RuntimeError('3D geometry is not configured')
-        return self.geometry.generate(smiles)
 
     def properties(self, smiles: str) -> dict:
         return self.chemistry.properties(smiles)
