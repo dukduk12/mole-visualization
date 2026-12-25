@@ -19,8 +19,8 @@
 .page .canvas-panel{background:rgba(255,255,255,.96)}.page .card{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .page .panel-head{background:rgba(250,252,252,.88)}
 .page .panel-actions{display:flex;align-items:center;gap:12px}
-.page .drawing-save{border:1px solid #b9d5d8;border-radius:9px;background:#eaf5f4;color:var(--accent);padding:8px 12px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
-.page .drawing-save:hover{background:#d9eded}
+.page .drawing-save{min-width:68px;min-height:34px;border:1px solid #086c75;border-radius:8px;background:#086c75;color:#fff;padding:7px 15px;font-size:12px;font-weight:700;line-height:1;white-space:nowrap;box-shadow:0 2px 5px #086c751f;cursor:pointer}
+.page .drawing-save:hover{border-color:#055860;background:#055860;box-shadow:0 3px 8px #086c7529}
 @media(max-width:620px){.page .panel-actions{gap:7px}.page .panel-context{display:none}.page .drawing-save{padding:7px 9px;font-size:11px}}
 
 .page .workspace-switch{margin-left:auto;margin-right:0}
