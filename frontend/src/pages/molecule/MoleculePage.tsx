@@ -3,10 +3,11 @@ import { MoleculeEditor, type KetcherInstance } from '../../features/molecule-ed
 import { AtomIdOverlay } from '../../features/molecule-editor/ui/AtomIdOverlay'
 import { SmilesInput } from '../../features/smiles-input/ui/SmilesInput'
 import { SmilesAtomMap } from '../../features/smiles-input/ui/SmilesAtomMap'
-import { chemistryApi, type FunctionalGroup, type IupacName, type Properties, type StructureFeature } from '../../shared/api/chemistry'
+import { chemistryApi, type FunctionalGroup, type InorganicStructure, type IupacName, type Properties, type StructureFeature } from '../../shared/api/chemistry'
 import { ErrorDialog } from '../../shared/ui/ErrorDialog'
 import { StructureFilters } from './StructureFilters'
 import { InorganicPanel } from './InorganicPanel'
+import { InorganicWorkspace } from './InorganicWorkspace'
 import { QuantumPanel } from './QuantumPanel'
 import { ReactionPanel } from './ReactionPanel'
 import './MoleculePage.css'
@@ -58,6 +59,9 @@ export function MoleculePage(){
  const [iupacLookup,setIupacLookup]=useState<{smiles:string;status:'found'|'missing'|'error';result?:IupacName}|null>(null)
  const iupacCache=useRef(new Map<string,IupacName|null>())
  const [infoTab,setInfoTab]=useState<'basic'|'structure'|'inorganic'|'quantum'>('basic')
+ const [inorganicView,setInorganicView]=useState<InorganicStructure|null>(null)
+ const [showInorganicView,setShowInorganicView]=useState(false)
+ useEffect(()=>{if(!showInorganicView){const frame=requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));return()=>cancelAnimationFrame(frame)}},[showInorganicView])
  const [selectedFeature,setSelectedFeature]=useState<StructureFeature|null>(null)
  const [showAllGroups,setShowAllGroups]=useState(true)
  const [infoFilter,setInfoFilter]=useState('groups')
@@ -90,7 +94,7 @@ export function MoleculePage(){
   return()=>{active=false;clearTimeout(timeout)}
  },[canonicalSmiles])
  const currentIupac=iupacLookup?.smiles===canonicalSmiles?iupacLookup:null
- async function load(){if(!editor)return;if(!input.trim()){setLoadError('Enter a SMILES string before loading.');return}setBusy(true);try{await chemistryApi.properties(input.trim());suppressChange.current=true;await hideNumbers(editor);await editor.setMolecule(input.trim());if(timer.current)clearTimeout(timer.current);await refresh(editor);setLoadError('')}catch(cause){setLoadError(cause instanceof Error?cause.message:'Check the SMILES syntax and try again.')}finally{suppressChange.current=false;setBusy(false)}}
+ async function load(){if(!editor)return;if(!input.trim()){setLoadError('Enter a SMILES string before loading.');return}setBusy(true);try{await chemistryApi.properties(input.trim());suppressChange.current=true;await hideNumbers(editor);await editor.setMolecule(input.trim());if(timer.current)clearTimeout(timer.current);await refresh(editor);setShowInorganicView(false);setLoadError('')}catch(cause){setLoadError(cause instanceof Error?cause.message:'Check the SMILES syntax and try again.')}finally{suppressChange.current=false;setBusy(false)}}
  async function showFeature(feature:StructureFeature){
   if(!editor)return
   if(selectedFeature===feature){editor.editor.selection(null);setSelectedFeature(null);return}
@@ -110,6 +114,7 @@ export function MoleculePage(){
  }
  async function toggleNumbering(){
   if(!editor)return
+  setShowInorganicView(false)
   if(atomIds){await hideNumbers(editor);return}
   if(!input.trim()){setLoadError('Enter a SMILES string before showing atom IDs.');return}
   setNumberingBusy(true)
@@ -134,15 +139,16 @@ export function MoleculePage(){
    <header className="topbar">
     <div className="brand"><span className="brand-mark" aria-hidden="true">⬡</span><span className="brand-name">Mole Studio</span></div>
     <nav className="segmented workspace-switch" aria-label="Workspace mode">
-     <button className={mode === 'molecule' ? 'active' : ''} onClick={() => { if(editor&&mode==='reaction'&&smiles)void editor.setMolecule(smiles).catch(()=>setError('Could not restore the molecule.')); modeRef.current='molecule'; setMode('molecule'); setSelectedFeature(null); setError('') }}>Molecule</button>
-     <button className={mode === 'reaction' ? 'active' : ''} onClick={() => { modeRef.current='reaction'; setMode('reaction'); setSelectedFeature(null); if(editor)void hideNumbers(editor); setError('') }}>Reaction</button>
+     <button className={mode === 'molecule' ? 'active' : ''} onClick={() => { if(editor&&mode==='reaction'&&smiles)void editor.setMolecule(smiles).catch(()=>setError('Could not restore the molecule.')); modeRef.current='molecule'; setMode('molecule'); setShowInorganicView(false); setSelectedFeature(null); setError('') }}>Molecule</button>
+     <button className={mode === 'reaction' ? 'active' : ''} onClick={() => { modeRef.current='reaction'; setMode('reaction'); setShowInorganicView(false); setSelectedFeature(null); if(editor)void hideNumbers(editor); setError('') }}>Reaction</button>
     </nav>
     <div className="top-actions"><button title={mode === 'molecule' ? 'Save atoms, bonds, and layout in a Ketcher file' : 'Save the reaction as an RXN file'} onClick={() => void download(mode === 'molecule' ? 'ket' : 'rxn')}>{mode === 'molecule' ? 'Save (.ket)' : 'Save reaction (.rxn)'}</button></div>
    </header>
    <main className="workspace">
     <section className="canvas-panel">
-     <div className="panel-head"><div><span className="panel-eyebrow">WORKSPACE</span><h1>{mode === 'molecule' ? 'Molecule editor' : 'Reaction editor'}</h1></div><span className="panel-context">2D structure</span></div>
-     <div className="editor-visible"><MoleculeEditor onInit={setEditor} />{editor&&atomIds&&<AtomIdOverlay editor={editor} ids={atomIds} />}</div>
+     <div className="panel-head"><div><span className="panel-eyebrow">WORKSPACE</span><h1>{mode === 'reaction' ? 'Reaction editor' : showInorganicView ? 'Inorganic 3D structure' : 'Molecule editor'}</h1></div>{mode === 'molecule' && showInorganicView ? <button className="return-to-editor" type="button" onClick={() => setShowInorganicView(false)}>← Back to 2D</button> : <span className="panel-context">2D structure</span>}</div>
+     <div className="editor-visible" style={{display:mode === 'molecule' && showInorganicView ? 'none' : undefined}}><MoleculeEditor onInit={setEditor} />{editor&&atomIds&&<AtomIdOverlay editor={editor} ids={atomIds} />}</div>
+     {mode === 'molecule' && showInorganicView && inorganicView && <InorganicWorkspace structure={inorganicView} />}
     </section>
     <aside className="inspector">
      {mode === 'molecule' && <>
@@ -152,7 +158,7 @@ export function MoleculePage(){
        <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load</button><button onClick={()=>void toggleNumbering()} disabled={!editor||numberingBusy} aria-pressed={!!atomIds} aria-label={atomIds?'Hide atom IDs':'Show atom IDs'} title={atomIds?'Hide atom IDs':'Show atom IDs'}>#</button></div>
        {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">PubChem Search ↗</a>}
       </section>
-      <section className="card"><h2>Molecule information</h2><div className="info-tabs molecule-info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setInfoFilter('groups')}}>Structure</button><button className={infoTab==='inorganic'?'active':''} onClick={()=>{setInfoTab('inorganic');editor?.editor.selection(null);setSelectedFeature(null)}}>Inorganic</button><button className={infoTab==='quantum'?'active':''} onClick={()=>{setInfoTab('quantum');editor?.editor.selection(null);setSelectedFeature(null)}}>Quantum</button></div>{infoTab==='structure' && <StructureFilters selected={infoFilter} onSelect={key=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} />}{properties ? <div className={`property-list${infoTab==='basic'?' basic-info':''}`}>
+      <section className="card"><h2>Molecule information</h2><div className="info-tabs molecule-info-tabs" aria-label="Molecule information tabs"><button className={infoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');setShowInorganicView(false);editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={infoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setShowInorganicView(false);setInfoFilter('groups')}}>Structure</button><button className={infoTab==='inorganic'?'active':''} onClick={()=>{setInfoTab('inorganic');editor?.editor.selection(null);setSelectedFeature(null)}}>Inorganic</button><button className={infoTab==='quantum'?'active':''} onClick={()=>{setInfoTab('quantum');setShowInorganicView(false);editor?.editor.selection(null);setSelectedFeature(null)}}>Quantum</button></div>{infoTab==='structure' && <StructureFilters selected={infoFilter} onSelect={key=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} />}{properties ? <div className={`property-list${infoTab==='basic'?' basic-info':''}`}>
        {infoTab==='basic' ? <>
         <div className="property iupac-property"><span>IUPAC name</span><strong aria-live="polite">{currentIupac?.status==='found'&&currentIupac.result?<a href={currentIupac.result.url} target="_blank" rel="noopener noreferrer">{currentIupac.result.name} ↗</a>:currentIupac?.status==='missing'?'Not found':currentIupac?.status==='error'?'Unavailable':'Looking up…'}</strong></div>
         <Property label="Molecular formula" value={properties.formula} />
@@ -161,7 +167,7 @@ export function MoleculePage(){
         <ExplainedProperty label="LogP" value={properties.logp.toFixed(2)} explanation="Estimated octanol/water partition coefficient. Higher values mean greater lipophilicity." />
         <ExplainedProperty label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} explanation="Topological polar surface area estimated from the molecule's polar atoms." />
         <Property label="H-bond donors / acceptors" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
-       </> : infoTab==='inorganic' ? <InorganicPanel profile={properties.inorganic_profile} /> : infoTab==='quantum' ? null : <>
+       </> : infoTab==='inorganic' ? <InorganicPanel profile={properties.inorganic_profile} analysis={inorganicView} onView={result=>{setInorganicView(result);setShowInorganicView(true)}} /> : infoTab==='quantum' ? null : <>
         {visible('rings') && <section className="info-section"><h3>Ring types</h3>
         <FeatureRows items={[
          {label:'Aromatic rings',value:properties.aromatic_ring_count,feature:'aromatic_rings'},

@@ -6,6 +6,7 @@ from app.infrastructure.postgres_repository import PostgresMoleculeRepository
 from app.infrastructure.rdkit_chemistry import InvalidStructure, RdkitChemistry
 from app.infrastructure.pubchem_names import PubChemNameLookup
 from app.infrastructure.xtb_quantum import XtbQuantumCalculator
+from app.infrastructure.inorganic_structure import analyze_structure
 
 router = APIRouter(prefix='/api')
 service = MoleculeUseCases(RdkitChemistry(), PostgresMoleculeRepository() if os.getenv('DATABASE_URL') else None,
@@ -42,6 +43,11 @@ class XyzInput(BaseModel):
     xyz: str = Field(min_length=1, max_length=50_000)
 
 
+class InorganicStructureInput(BaseModel):
+    content: str = Field(min_length=1, max_length=200_000)
+    format: str
+
+
 class AtomMappingInput(MolfileInput):
     smiles: str = Field(min_length=1, max_length=2000)
 
@@ -73,6 +79,14 @@ def properties(body: SmilesInput):
 @router.post('/molecules/coordination-geometry')
 def coordination_geometry(body: XyzInput):
     return run(lambda: service.coordination_geometry(body.xyz))
+
+
+@router.post('/molecules/inorganic-structure')
+def inorganic_structure(body: InorganicStructureInput):
+    try:
+        return analyze_structure(body.content, body.format.lower())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.post('/molecules/iupac-name')

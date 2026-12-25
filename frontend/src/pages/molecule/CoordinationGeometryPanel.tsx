@@ -1,84 +1,62 @@
-import { useEffect, useRef, useState } from 'react'
-import { chemistryApi, type CoordinationGeometry } from '../../shared/api/chemistry'
+import { useState } from 'react'
+import { chemistryApi, type InorganicFormat, type InorganicStructure } from '../../shared/api/chemistry'
 import './CoordinationGeometryPanel.css'
 
-type Analysis = { xyz: string; data: CoordinationGeometry }
+const xyzExample = '7\nIdealized CoN6 donor positions (not a measured complex)\nCo 0 0 0\nN 2 0 0\nN -2 0 0\nN 0 2 0\nN 0 -2 0\nN 0 0 2\nN 0 0 -2'
+const exampleFiles = {
+  sdf: '/examples/idealized-cisplatin.sdf',
+  cif: '/examples/nacl-rocksalt.cif',
+} as const
 
-function GeometryViewer({ analysis }: { analysis: Analysis }) {
-  const container = useRef<HTMLDivElement>(null)
-  const [error, setError] = useState(false)
-
-  useEffect(() => {
-    const node = container.current
-    if (!node) return
-    let cancelled = false
-    let viewer: import('3dmol').GLViewer | null = null
-    void import('3dmol').then($3Dmol => {
-      if (cancelled) return
-      viewer = $3Dmol.createViewer(node, { backgroundColor: '#ffffff' })
-      viewer.addModel(analysis.xyz, 'xyz')
-      viewer.setStyle({}, { sphere: { scale: 0.28 } })
-      const rows = analysis.xyz.trim().split(/\r?\n/).slice(2).map(row => row.trim().split(/\s+/))
-      const point = (atom: number) => ({ x: Number(rows[atom - 1][1]), y: Number(rows[atom - 1][2]), z: Number(rows[atom - 1][3]) })
-      for (const center of analysis.data.centers) {
-        for (const donor of center.donor_atoms) {
-          viewer.addCylinder({ start: point(center.atom), end: point(donor), radius: 0.11, color: '#167782' })
-        }
-      }
-      viewer.zoomTo()
-      viewer.render()
-      setError(false)
-    }).catch(() => { if (!cancelled) setError(true) })
-    return () => { cancelled = true; viewer?.clear(); node.replaceChildren() }
-  }, [analysis])
-
-  return <>{error && <p role="alert">3D viewer unavailable on this device.</p>}
-    <div className="coordination-viewer" ref={container} aria-label="3D coordination structure" />
-  </>
-}
-
-export function CoordinationGeometryPanel() {
-  const [xyz, setXyz] = useState('')
-  const [analysis, setAnalysis] = useState<Analysis | null>(null)
+export function CoordinationGeometryPanel({ onView, analysis }: { onView: (result: InorganicStructure) => void; analysis: InorganicStructure | null }) {
+  const [content, setContent] = useState('')
+  const [format, setFormat] = useState<InorganicFormat>('xyz')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   async function analyze() {
     setBusy(true)
     setError('')
-    setAnalysis(null)
     try {
-      const data = await chemistryApi.coordinationGeometry(xyz)
-      setAnalysis({ xyz, data })
+      onView(await chemistryApi.inorganicStructure(content, format))
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not analyze XYZ coordinates.')
+      setError(cause instanceof Error ? cause.message : 'Could not analyze this structure.')
     } finally {
       setBusy(false)
     }
   }
 
+  async function loadExample(kind: 'xyz' | 'sdf' | 'cif') {
+    setError('')
+    setFormat(kind)
+    if (kind === 'xyz') { setContent(xyzExample); return }
+    setContent('')
+    try {
+      const response = await fetch(exampleFiles[kind])
+      if (!response.ok) throw new Error('Could not load the example.')
+      setContent(await response.text())
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not load the example.') }
+  }
+
   return <section className="coordination-geometry">
-    <h3>3D geometry</h3>
-    <textarea value={xyz} onChange={event => { setXyz(event.target.value); setAnalysis(null) }} rows={5} aria-label="XYZ coordinates" placeholder={'7\nFe–N6 example\nFe 0 0 0\nN 2 0 0\nN -2 0 0\nN 0 2 0\nN 0 -2 0\nN 0 0 2\nN 0 0 -2'} />
+    <h3>3D structure</h3>
+    <div className="inorganic-format" role="group" aria-label="Structure file format">{(['xyz', 'sdf', 'mol2', 'cif'] as const).map(value => <button type="button" key={value} className={format === value ? 'active' : ''} aria-pressed={format === value} onClick={() => setFormat(value)}>{value.toUpperCase()}</button>)}</div>
+    <textarea value={content} onChange={event => setContent(event.target.value)} rows={5} aria-label={`${format.toUpperCase()} structure`} placeholder={`Paste ${format.toUpperCase()} coordinates or open a file`} spellCheck={false} />
     <div className="coordination-actions">
-      <label>Open .xyz<input type="file" accept=".xyz,text/plain" onChange={event => {
+      <label>Open file<input type="file" accept=".xyz,.sdf,.mol,.mol2,.cif,text/plain" onChange={event => {
         const file = event.target.files?.[0]
         if (!file) return
-        if (file.size > 50_000) { setError('XYZ file must be 50 KB or smaller.'); return }
-        void file.text().then(text => { setXyz(text); setAnalysis(null); setError('') })
+        if (file.size > 200_000) { setError('Structure file must be 200 KB or smaller.'); return }
+        setContent('')
+        const extension = file.name.split('.').pop()?.toLowerCase()
+        if (extension && ['xyz', 'sdf', 'mol', 'mol2', 'cif'].includes(extension)) setFormat(extension === 'mol' ? 'sdf' : extension as InorganicFormat)
+        void file.text().then(text => { setContent(text); setError('') })
+        event.target.value = ''
       }} /></label>
-      <button type="button" onClick={() => void analyze()} disabled={!xyz.trim() || busy}>{busy ? 'Analyzing…' : 'Analyze'}</button>
+      <button type="button" onClick={() => void analyze()} disabled={!content.trim() || busy}>{busy ? 'Analyzing…' : 'View in editor'}</button>
     </div>
+    <div className="coordination-examples"><span>Examples · idealized</span><div><button type="button" onClick={() => void loadExample('sdf')}>Pt complex</button><button type="button" onClick={() => void loadExample('xyz')}>CoN₆</button><button type="button" onClick={() => void loadExample('cif')}>NaCl crystal</button></div></div>
     {error && <p className="coordination-error" role="alert">{error}</p>}
-    {analysis && <div className="coordination-results">
-      {analysis.data.centers.length ? <>
-        <GeometryViewer analysis={analysis} />
-        {analysis.data.centers.map(center => <div className="coordination-center" key={center.atom}>
-          <div><strong>{center.element}{center.atom}</strong><span>CN {center.coordination_number}</span></div>
-          <strong>{center.geometry}</strong>
-          {center.angular_deviation_deg !== null && <small>Angular deviation {center.angular_deviation_deg.toFixed(1)}°</small>}
-        </div>)}
-      </> : <p>No coordination metal found in these coordinates.</p>}
-    </div>}
+    {analysis && <div className="coordination-results"><strong>{analysis.centers.length ? `${analysis.centers.length} metal site${analysis.centers.length === 1 ? '' : 's'}` : 'No metal site found'}</strong><span>{analysis.format.toUpperCase()} · {analysis.atoms.length} atoms</span></div>}
   </section>
 }
