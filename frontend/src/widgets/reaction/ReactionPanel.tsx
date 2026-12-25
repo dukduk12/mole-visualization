@@ -114,7 +114,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  const activeFilters = Number(category !== 'All') + Number(stress !== 'All')
  return <>
   <section className="card reaction-card">
-   <div className="reaction-heading"><h2>SMIRKS</h2><a className="reaction-map-link" href="/reaction-map">반응 지도 열기 <span aria-hidden="true">↗</span></a></div>
+   <div className="reaction-heading"><h2>SMIRKS</h2><a className="reaction-map-link" href="/reaction-map">Rxn map</a></div>
    <div className="reaction-input-wrap"><textarea value={smirks} onChange={event => select(event.target.value)} placeholder="[C:1]=[O:2]>>[C:1]-[O:2]" aria-label="SMIRKS input" spellCheck={false} autoCapitalize="off" autoCorrect="off" /><button className="reaction-copy" type="button" onClick={() => void navigator.clipboard.writeText(smirks)} disabled={!smirks.trim()} aria-label="Copy SMIRKS" title="Copy SMIRKS"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
    {preview?.warning && <p className="reaction-warning">{preview.warning}</p>}
    <div className="reaction-controls"><label className="center-toggle"><input type="checkbox" checked={showCenter} onChange={event => setShowCenter(event.target.checked)} disabled={!preview} /> Highlight</label><button type="button" onClick={saveCustom} disabled={!preview || custom.some(rule => rule.smirks === smirks.trim())}>{custom.some(rule => rule.smirks === smirks.trim()) ? 'Saved' : 'Save'}</button></div>
