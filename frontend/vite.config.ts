@@ -5,5 +5,5 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   resolve: { alias: { events: 'events/' } },
-  server: { proxy: { '/api': 'http://localhost:8000' } },
+  server: { proxy: { '/api/molecules/quantum': 'http://localhost:8001', '/api': 'http://localhost:8000' } },
 })

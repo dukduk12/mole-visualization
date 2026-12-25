@@ -13,7 +13,7 @@ from pyscf.tools import cubegen, molden
 import numpy as np
 
 from app.infrastructure.inorganic_profile import is_metal
-from app.infrastructure.rdkit_chemistry import InvalidStructure
+from app.domain.errors import InvalidStructure
 
 
 class XtbQuantumCalculator:
@@ -23,6 +23,7 @@ class XtbQuantumCalculator:
         molecule = Chem.MolFromSmiles(smiles)
         if molecule is None or not molecule.GetNumAtoms():
             raise InvalidStructure('Invalid SMILES')
+        canonical_smiles = Chem.MolToSmiles(molecule, isomericSmiles=True)
         if len(Chem.GetMolFrags(molecule)) != 1:
             raise InvalidStructure('Quantum calculation needs one connected molecular species.')
         if any(is_metal(atom.GetAtomicNum()) for atom in molecule.GetAtoms()):
@@ -51,7 +52,7 @@ class XtbQuantumCalculator:
                 raise InvalidStructure('Could not generate a 3D geometry for this molecule.')
 
         output = self._run_xtb(Chem.MolToXYZBlock(molecule), charge, unpaired_electrons)
-        return self._parse_output(output, molecule, smiles, charge, unpaired_electrons)
+        return self._parse_output(output, molecule, canonical_smiles, charge, unpaired_electrons)
 
     def _run_xtb(self, xyz: str, charge: int, unpaired_electrons: int) -> dict:
         binary = shutil.which('xtb')

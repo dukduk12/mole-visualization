@@ -5,6 +5,7 @@ services:
       - "8081:80"
     depends_on:
       - backend
+      - quantum
   backend:
     build: ./backend
     ports:
@@ -14,6 +15,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  quantum:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.quantum
+    ports:
+      - "8001:8001"
   db:
     image: postgres:16-alpine
     environment:

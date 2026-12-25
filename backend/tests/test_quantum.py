@@ -5,9 +5,9 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from app.api.routes import service
+from app.quantum.api import service
 from app.infrastructure.xtb_quantum import XtbQuantumCalculator
-from app.main import app
+from app.quantum.main import app
 
 
 class FakeXtb(XtbQuantumCalculator):
@@ -39,7 +39,7 @@ class QuantumTests(unittest.TestCase):
         self.client = TestClient(app)
 
     def test_closed_shell_result_and_charge_are_returned(self):
-        with patch.object(service, 'quantum_calculator', FakeXtb()):
+        with patch.object(service, 'calculator', FakeXtb()):
             response = self.client.post('/api/molecules/quantum',
                                         json={'smiles': 'CCO', 'unpaired_electrons': 0})
         self.assertEqual(response.status_code, 200)
@@ -52,21 +52,21 @@ class QuantumTests(unittest.TestCase):
         self.assertEqual(len(result['fukui_indices']), 3)
         self.assertEqual(result['fukui_indices'][0]['f_plus'], 0.1)
         self.assertEqual(result['orbital_cubes']['homo'], 'HOMO cube')
-        with patch.object(service, 'quantum_calculator', FakeXtb()):
+        with patch.object(service, 'calculator', FakeXtb()):
             water = self.client.post('/api/molecules/quantum', json={'smiles': 'O'}).json()
             ammonium = self.client.post('/api/molecules/quantum', json={'smiles': '[NH4+]'}).json()
         self.assertEqual(water['charge'], 0)
         self.assertEqual(ammonium['charge'], 1)
 
     def test_open_shell_uses_selected_unpaired_electrons(self):
-        with patch.object(service, 'quantum_calculator', FakeXtb()):
+        with patch.object(service, 'calculator', FakeXtb()):
             result = self.client.post('/api/molecules/quantum',
                                       json={'smiles': 'O=O', 'unpaired_electrons': 2}).json()
         self.assertEqual(result['unpaired_electrons'], 2)
         self.assertEqual((result['homo_ev'], result['lumo_ev']), (-10.0, 1.0))
 
     def test_unsupported_structures_and_spin_are_rejected(self):
-        with patch.object(service, 'quantum_calculator', FakeXtb()):
+        with patch.object(service, 'calculator', FakeXtb()):
             cases = [
                 ('CCO.[Na+]', 0),
                 ('[Fe+2]', 0),

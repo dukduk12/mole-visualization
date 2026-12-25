@@ -3,5 +3,4 @@ uvicorn[standard]>=0.34,<1
 pydantic>=2.10,<3
 rdkit>=2025.9,<2027
 psycopg[binary]>=3.2,<4
-pyscf>=2.10,<3
 gemmi>=0.7,<0.9
