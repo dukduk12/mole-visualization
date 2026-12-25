@@ -35,6 +35,58 @@ class ChemistryApiTests(unittest.TestCase):
         highlighted = self.client.post('/api/molecules/highlight', json={'molfile': molfile, 'feature': 'spiro_atoms'})
         self.assertEqual(len(highlighted.json()['atom_indices']), 1)
 
+    def test_real_molecules_combine_descriptors_without_double_counting(self):
+        cases = {
+            'paracetamol': {
+                'smiles': 'CC(=O)Nc1ccc(O)cc1', 'formula': 'C8H9NO2', 'dbe': 5,
+                'rings': 1, 'category': 'organic',
+                'groups': {'fg_phenol': 1, 'fg_hydroxyl': 0, 'fg_amide': 1,
+                           'fg_amine': 0, 'fg_carbonyl': 1},
+            },
+            'acetophenone': {
+                'smiles': 'CC(=O)c1ccccc1', 'formula': 'C8H8O', 'dbe': 5,
+                'rings': 1, 'category': 'organic',
+                'groups': {'fg_ketone': 1, 'fg_aldehyde': 0, 'fg_carbonyl': 1},
+            },
+            'dimethyl sulfoxide': {
+                'smiles': 'CS(C)=O', 'formula': 'C2H6OS', 'dbe': None,
+                'rings': 0, 'category': 'organic',
+                'groups': {'fg_sulfoxide': 1, 'fg_sulfone': 0, 'fg_thioether': 0},
+            },
+            'glycine zwitterion': {
+                'smiles': '[NH3+]CC(=O)[O-]', 'formula': 'C2H5NO2', 'dbe': 1,
+                'rings': 0, 'category': 'organic',
+                'groups': {'fg_carboxylate': 1, 'fg_carboxylic_acid': 0,
+                           'fg_amine': 0, 'fg_carbonyl': 1},
+            },
+            'pyridine': {
+                'smiles': 'c1ccncc1', 'formula': 'C5H5N', 'dbe': 4,
+                'rings': 1, 'category': 'organic',
+                'groups': {'fg_amine': 0},
+            },
+        }
+        for name, case in cases.items():
+            with self.subTest(molecule=name):
+                response = self.client.post('/api/molecules/properties',
+                                            json={'smiles': case['smiles']})
+                self.assertEqual(response.status_code, 200)
+                result = response.json()
+                self.assertEqual(result['formula'], case['formula'])
+                self.assertEqual(result['dbe'], case['dbe'])
+                self.assertEqual(result['aromatic_ring_count'], case['rings'])
+                self.assertEqual(result['inorganic_profile']['category'], case['category'])
+                for group, count in case['groups'].items():
+                    self.assertEqual(result['functional_groups'][group], count, group)
+                for group, count in case['groups'].items():
+                    if count == 0:
+                        continue
+                    molfile = Chem.MolToMolBlock(Chem.MolFromSmiles(case['smiles']))
+                    highlight = self.client.post('/api/molecules/highlight',
+                                                 json={'molfile': molfile,
+                                                       'feature': group})
+                    self.assertEqual(highlight.status_code, 200)
+                    self.assertTrue(highlight.json()['atom_indices'], group)
+
     def test_dbe_and_double_bond_stereochemistry(self):
         for smiles, dbe in [('CCO', 0), ('c1ccccc1', 4), ('CC(=O)O', 1), ('C#N', 2)]:
             result = self.client.post('/api/molecules/properties', json={'smiles': smiles})
