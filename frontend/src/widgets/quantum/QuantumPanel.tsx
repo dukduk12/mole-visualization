@@ -1,24 +1,29 @@
-import { useState } from 'react'
-import { chemistryApi, type InorganicProfile, type QuantumResult } from '../../entities/chemistry/api'
+import { useEffect, useState } from 'react'
+import { chemistryApi, type QuantumEligibility, type QuantumResult } from '../../entities/chemistry/api'
 import { OrbitalViewer } from './OrbitalViewer'
 import './QuantumPanel.css'
 
-export function QuantumPanel({ smiles, charge, profile, active }: { smiles: string; charge: number; profile: InorganicProfile; active: boolean }) {
+export function QuantumPanel({ smiles, charge, active }: { smiles: string; charge: number; active: boolean }) {
   const [unpaired, setUnpaired] = useState(0)
   const [busyKey, setBusyKey] = useState<string | null>(null)
   const [calculation, setCalculation] = useState<{ key: string; result: QuantumResult } | null>(null)
   const [failure, setFailure] = useState<{ key: string; message: string } | null>(null)
+  const [checked, setChecked] = useState<{ key: string; value: QuantumEligibility } | null>(null)
   const key = `${smiles}|${unpaired}`
+  const eligibility = checked?.key === key ? checked.value : null
   const result = calculation?.key === key ? calculation.result : null
   const error = failure?.key === key ? failure.message : null
   const maxFukui = result ? Math.max(0, ...result.fukui_indices.flatMap(item => [item.f_plus, item.f_minus])) : 0
   const topGain = result?.fukui_indices.length ? result.fukui_indices.reduce((best, item) => item.f_plus > best.f_plus ? item : best) : null
   const topLoss = result?.fukui_indices.length ? result.fukui_indices.reduce((best, item) => item.f_minus > best.f_minus ? item : best) : null
-  const unsupported = profile.fragment_count !== 1
-    ? 'Load one connected molecular species to calculate its orbitals.'
-    : profile.metal_symbols.length > 0
-      ? 'Metal complexes need a validated 3D geometry and spin state; this calculation supports metal-free molecules.'
-      : null
+  useEffect(() => {
+    if (!active) return
+    let cancelled = false
+    chemistryApi.quantumEligibility(smiles, unpaired)
+      .then(value => { if (!cancelled) setChecked({ key, value }) })
+      .catch(() => { if (!cancelled) setChecked({ key, value: { eligible: false, reason: 'Quantum service unavailable.' } }) })
+    return () => { cancelled = true }
+  }, [active, smiles, unpaired, key])
 
   async function calculate() {
     const requestedKey = key
@@ -39,8 +44,8 @@ export function QuantumPanel({ smiles, charge, profile, active }: { smiles: stri
       <div><span>Net charge</span><strong>{charge > 0 ? `+${charge}` : charge}</strong></div>
       <label><span>Unpaired electrons</span><input type="number" min="0" max="4" step="1" value={unpaired} onChange={event => setUnpaired(Math.min(4, Math.max(0, Math.trunc(Number(event.target.value) || 0))))} aria-label="Unpaired electrons" title="0 = closed shell; this is not spin multiplicity" /></label>
     </div>
-    {unsupported && <p className="quantum-warning">{unsupported}</p>}
-    <button className="quantum-run" onClick={() => void calculate()} disabled={!!busyKey || !!unsupported}>{busyKey ? 'Calculating…' : 'Calculate orbitals'}</button>
+    {eligibility?.reason && <p className="quantum-warning">{eligibility.reason}</p>}
+    <button className="quantum-run" onClick={() => void calculate()} disabled={!!busyKey || !eligibility?.eligible}>{busyKey ? 'Calculating…' : 'Calculate 3D orbitals'}</button>
     {error && <p className="quantum-error" role="alert">{error}</p>}
     {result && <div className="quantum-result">
       <div className="quantum-result-head" title="Semiempirical gas-phase calculation on an optimized 3D structure"><strong>{result.method}</strong><span>xTB {result.xtb_version}</span></div>

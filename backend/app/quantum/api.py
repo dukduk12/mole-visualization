@@ -20,6 +20,11 @@ def health():
     return {'status': 'ok'}
 
 
+@router.post('/molecules/quantum/eligibility')
+def quantum_eligibility(body: QuantumInput):
+    return service.eligibility(body.smiles, body.unpaired_electrons)
+
+
 @router.post('/molecules/quantum')
 def quantum(body: QuantumInput):
     try:

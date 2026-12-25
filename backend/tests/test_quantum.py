@@ -38,6 +38,28 @@ class QuantumTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
 
+    def test_eligibility_matches_calculation_input_rules(self):
+        cases = [
+            ('CCO', 0, True, None),
+            ('O', 0, True, None),
+            ('O=O', 2, True, None),
+            ('CCO', 1, False, 'Unpaired electrons'),
+            ('CCO.[Na+]', 0, False, 'One connected molecule'),
+            ('[Fe+2]', 0, False, 'Metal atoms'),
+            ('C' * 51, 0, False, '50 heavy atoms'),
+            ('C' * 40, 0, False, '100 total atoms'),
+        ]
+        for smiles, spin, expected, reason in cases:
+            with self.subTest(smiles=smiles, spin=spin):
+                response = self.client.post('/api/molecules/quantum/eligibility',
+                                            json={'smiles': smiles, 'unpaired_electrons': spin})
+                self.assertEqual(response.status_code, 200)
+                self.assertIs(response.json()['eligible'], expected)
+                if reason:
+                    self.assertIn(reason, response.json()['reason'])
+                else:
+                    self.assertIsNone(response.json()['reason'])
+
     def test_closed_shell_result_and_charge_are_returned(self):
         with patch.object(service, 'calculator', FakeXtb()):
             response = self.client.post('/api/molecules/quantum',

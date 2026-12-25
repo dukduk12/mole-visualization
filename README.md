@@ -18,7 +18,7 @@ docker compose up --build
 
 | 영역 | 할 수 있는 일 | 해석할 때 주의할 점 |
 | --- | --- | --- |
-| Molecule / Editor | Ketcher로 2D 구조 편집, SMILES Load·복사, 원자 번호 대응, KET 파일 저장 | KET는 편집 상태를 저장합니다. SMILES는 3D 구조나 결정 격자를 담지 않습니다. |
+| Molecule / Editor | Ketcher로 2D 구조 편집, SMILES Load·복사, 원자 번호 대응, KET 파일 저장, 유기 분자 3D 보기 | 3D 보기는 RDKit이 예측한 컨포머 하나입니다. SMILES는 3D 구조나 결정 격자를 담지 않습니다. |
 | Basic | 분자식, 분자량, 정확 질량, DBE, LogP, TPSA, 수소결합 공여체·수용체, PubChem IUPAC 이름 자동 조회 | 이름은 네트워크 조회 결과이며 구조 식별자가 맞을 때만 표시합니다. LogP·TPSA는 계산 지표입니다. |
 | Structure | 고리·입체화학·작용기·Murcko 골격을 분류하고 해당 원자/결합을 강조. 유기 분자에는 QED 표시 | SMARTS 기반 작용기 분류는 선택한 정의에 따른 결과입니다. 상위 그룹과 하위 그룹은 별도 합산 대상이 아닙니다. QED는 약물성의 보증이 아닙니다. |
 | Reaction | Reaction SMARTS/SMIRKS 입력과 2D 표시, 반응 중심 강조, 168개 규칙 탐색·검색·필터, 비슷한 규칙 로드, RXN 저장 | 규칙 적용은 그래프 변환입니다. 시약, 수율, 주생성물, 선택성을 실험적으로 예측하지 않습니다. |
@@ -32,11 +32,14 @@ docker compose up --build
 
 QED 표시 여부는 유기 탄소와 금속·분리된 조각을 기준으로 한 UI 필터입니다. 용매나 쯔비터이온에도 값이 보일 수 있으므로 약물 후보 판정으로 해석하지 마세요.
 
+편집기 상단 `3D view`는 연결된 유기 분자에서만 활성화되며 RDKit ETKDGv3와 가능한 경우 MMFF94/UFF로 컨포머 하나를 생성합니다. 이는 실험 구조나 최저 에너지 구조의 보증이 아닙니다. **Quantum** 탭의 `Calculate 3D orbitals`는 별도 xTB 계산이며 단일 연결 종·비금속·원자 수·홀전자 수 조건을 먼저 확인합니다. 사전 확인은 계산 수렴을 보장하지 않습니다.
+
 ## 직접 확인할 입력
 
 | 이름 | SMILES / 입력 | 확인할 내용 |
 | --- | --- | --- |
 | 아세트아미노펜 | `CC(=O)Nc1ccc(O)cc1` | Phenol 1, Amide 1, Carbonyl 1, 방향족 고리 1. Phenol을 일반 Hydroxyl로, Amide를 Amine으로 중복 계산하지 않습니다. |
+| 에탄올 | `CCO` | 편집기의 `3D view`가 활성화되고 원자·결합을 회전해 볼 수 있습니다. |
 | 아세토페논 | `CC(=O)c1ccccc1` | Ketone 1, Carbonyl 1, 방향족 고리 1, DBE 5. |
 | DMSO | `CS(C)=O` | Sulfoxide 1, Sulfone/Thioether 0. DBE는 지원 원소 범위 밖이므로 표시하지 않습니다. |
 | 글리신 쯔비터이온 | `[NH3+]CC(=O)[O-]` | Carboxylate 1, Carboxylic acid 0. 전체 형식전하 0과 내부 전하의 존재는 구분합니다. |
@@ -45,7 +48,7 @@ QED 표시 여부는 유기 탄소와 금속·분리된 조각을 기준으로 �
 | 배위 구조 | Inorganic의 `CoN₆`, `Pt complex`, `NaCl crystal` 예시 | 각각 XYZ, SDF, CIF 입력의 3D 시각화와 형상·거리 정보를 확인합니다. 예시는 이상화된 구조입니다. |
 | 물 | `O` | Quantum에서 궤도 계산 흐름 확인. 결과값은 xTB 버전과 설정에 따라 달라질 수 있습니다. |
 
-위의 첫 다섯 분자는 API 단위 테스트로 분자식, DBE, 분류, 검출된 작용기의 강조를 검사합니다. 염화나트륨과 3D 파일 형식은 별도 무기 테스트에서 검사합니다.
+위 유기 분자 예시는 API 단위 테스트로 분자식, DBE, 분류, 작용기 강조와 3D 좌표 생성을 검사합니다. 염화나트륨과 3D 파일 형식은 별도 무기 테스트에서 검사합니다.
 
 ## 로컬 개발과 테스트
 

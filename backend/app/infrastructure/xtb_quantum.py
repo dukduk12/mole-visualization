@@ -19,30 +19,40 @@ from app.domain.errors import InvalidStructure
 class XtbQuantumCalculator:
     """Calculate molecular frontier orbitals with GFN2-xTB, not periodic solids."""
 
-    def calculate(self, smiles: str, unpaired_electrons: int = 0) -> dict:
+    def eligibility(self, smiles: str, unpaired_electrons: int = 0) -> dict:
+        try:
+            self._prepare_input(smiles, unpaired_electrons)
+        except InvalidStructure as exc:
+            return {'eligible': False, 'reason': str(exc)}
+        return {'eligible': True, 'reason': None}
+
+    def _prepare_input(self, smiles: str, unpaired_electrons: int) -> tuple[Chem.Mol, str, int]:
         molecule = Chem.MolFromSmiles(smiles)
         if molecule is None or not molecule.GetNumAtoms():
             raise InvalidStructure('Invalid SMILES')
         canonical_smiles = Chem.MolToSmiles(molecule, isomericSmiles=True)
         if len(Chem.GetMolFrags(molecule)) != 1:
-            raise InvalidStructure('Quantum calculation needs one connected molecular species.')
+            raise InvalidStructure('One connected molecule required.')
         if any(is_metal(atom.GetAtomicNum()) for atom in molecule.GetAtoms()):
-            raise InvalidStructure('Metal complexes need a validated 3D geometry and spin state; this calculation supports metal-free molecules.')
+            raise InvalidStructure('Metal atoms are not supported.')
         if molecule.GetNumHeavyAtoms() > 50:
-            raise InvalidStructure('Quantum calculation is limited to 50 heavy atoms.')
+            raise InvalidStructure('Limit: 50 heavy atoms.')
         if not 0 <= unpaired_electrons <= 4:
             raise InvalidStructure('Choose 0–4 unpaired electrons.')
 
         molecule = Chem.AddHs(molecule)
         if molecule.GetNumAtoms() < 2:
-            raise InvalidStructure('Quantum calculation needs at least two atoms, including hydrogens.')
+            raise InvalidStructure('At least two atoms required.')
         if molecule.GetNumAtoms() > 100:
-            raise InvalidStructure('Quantum calculation is limited to 100 total atoms.')
+            raise InvalidStructure('Limit: 100 total atoms.')
         charge = Chem.GetFormalCharge(molecule)
         electrons = sum(atom.GetAtomicNum() for atom in molecule.GetAtoms()) - charge
         if unpaired_electrons > electrons or (electrons - unpaired_electrons) % 2:
-            raise InvalidStructure('Unpaired electron count must match the electron count parity for this charge.')
+            raise InvalidStructure('Unpaired electrons do not match this molecule.')
+        return molecule, canonical_smiles, charge
 
+    def calculate(self, smiles: str, unpaired_electrons: int = 0) -> dict:
+        molecule, canonical_smiles, charge = self._prepare_input(smiles, unpaired_electrons)
         parameters = AllChem.ETKDGv3()
         parameters.randomSeed = 0xC0FFEE
         parameters.maxIterations = 200
