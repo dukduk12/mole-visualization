@@ -22,3 +22,6 @@
 .page .drawing-save{border:1px solid #b9d5d8;border-radius:9px;background:#eaf5f4;color:var(--accent);padding:8px 12px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
 .page .drawing-save:hover{background:#d9eded}
 @media(max-width:620px){.page .panel-actions{gap:7px}.page .panel-context{display:none}.page .drawing-save{padding:7px 9px;font-size:11px}}
+
+.page .workspace-switch{margin-left:auto;margin-right:0}
+@media(max-width:620px){.page .workspace-switch{margin:0 0 7px}}
