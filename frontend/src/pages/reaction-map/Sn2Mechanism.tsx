@@ -78,7 +78,7 @@ export function Sn2Mechanism() {
       </svg>
     </div>
     <div className="stereo-sn2-stages" role="group" aria-label="SN2 기전 단계">{stages.map((label, index) => <button key={label} type="button" className={stage === index ? 'active' : ''} onClick={() => { setPlaying(false); setStage(index) }} aria-pressed={stage === index}>{index + 1}. {label}</button>)}</div>
-    <p>예: 2-브로모뷰테인 + I⁻. I⁻가 Br 반대편에서 접근하는 동안 C–Br 결합이 끊어지고, H·Me·Et의 공간 배열이 뒤집힙니다.</p>
-    <small>입체중심이 있을 때 배열이 반전됩니다. R/S 기호의 변화는 반응 전후 CIP 우선순위에 따라 확인해야 합니다.</small>
+    <p>I⁻가 Br 반대편에서 접근합니다. C–I 결합이 생기는 동안 C–Br 결합이 끊어집니다.</p>
+    <small>입체중심의 공간 배열은 반전됩니다. R/S 표기는 CIP 우선순위에 따라 달라질 수 있습니다.</small>
   </section>
 }

@@ -3,7 +3,7 @@ import { mechanismScenes, type DiagramFrame, type ElectronArrow } from './mechan
 import { PlaybackSpeed, type PlaybackRate } from './PlaybackSpeed'
 import './MechanismAnimation.css'
 
-function ElectronDiagram({ frame }: { frame: DiagramFrame }) {
+function ElectronDiagram({ frame, focusedArrow }: { frame: DiagramFrame; focusedArrow: number | null }) {
   const arrowPath = (arrow: ElectronArrow) => `M ${arrow.from[0]} ${arrow.from[1]} Q ${arrow.control[0]} ${arrow.control[1]} ${arrow.to[0]} ${arrow.to[1]}`
   return <svg className="electron-diagram" viewBox="0 0 480 185" role="img" aria-label={`${frame.title}. ${frame.caption}`}>
     <defs>
@@ -25,7 +25,7 @@ function ElectronDiagram({ frame }: { frame: DiagramFrame }) {
         {bond.order === 3 && <><line x1={x1 + offsetX} y1={y1 + offsetY} x2={x2 + offsetX} y2={y2 + offsetY} /><line x1={x1 - offsetX} y1={y1 - offsetY} x2={x2 - offsetX} y2={y2 - offsetY} /></>}
       </g>
     })}
-    {frame.arrows.map((arrow, index) => <g key={index} className={`electron-flow ${arrow.kind ?? 'pair'}`}>
+    {frame.arrows.map((arrow, index) => <g key={index} className={`electron-flow ${arrow.kind ?? 'pair'}${focusedArrow !== null && focusedArrow !== index ? ' muted' : ''}`}>
       <path d={arrowPath(arrow)} markerEnd={`url(#electron-${arrow.kind === 'single' ? 'single' : arrow.kind === 'light' ? 'light' : 'pair'}-head)`} pathLength="1" />
       {arrow.label && <text x={arrow.control[0]} y={arrow.control[1] - 7} textAnchor="middle">{arrow.label}</text>}
     </g>)}
@@ -37,12 +37,13 @@ export function MechanismAnimation({ id }: { id: string }) {
   const [stage, setStage] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState<PlaybackRate>(1)
+  const [focusedArrow, setFocusedArrow] = useState<number | null>(null)
   const sequence = mechanismScenes[id]
 
   useEffect(() => {
     if (!playing || !sequence) return
     const timer = window.setTimeout(() => {
-      if (stage + 1 < sequence.length) setStage(stage + 1)
+      if (stage + 1 < sequence.length) { setFocusedArrow(null); setStage(stage + 1) }
       else setPlaying(false)
     }, 2500 / speed)
     return () => clearTimeout(timer)
@@ -51,16 +52,16 @@ export function MechanismAnimation({ id }: { id: string }) {
   if (!sequence) return null
   const frame = sequence[stage]
   return <section className="mechanism-animation" aria-label="기전의 전자 이동 도식">
-    <div className="mechanism-animation-head"><strong>기전 변화</strong><div className="mechanism-playback-controls"><PlaybackSpeed value={speed} onChange={setSpeed} /><button type="button" onClick={() => { if (playing) setPlaying(false); else { if (stage === sequence.length - 1) setStage(0); setPlaying(true) } }}>{playing ? 'Ⅱ 일시정지' : '▶ 재생'}</button></div></div>
+    <div className="mechanism-animation-head"><strong>전자 이동</strong><div className="mechanism-playback-controls"><PlaybackSpeed value={speed} onChange={setSpeed} /><button type="button" onClick={() => { if (playing) setPlaying(false); else { setFocusedArrow(null); if (stage === sequence.length - 1) setStage(0); setPlaying(true) } }}>{playing ? 'Ⅱ 일시정지' : '▶ 재생'}</button></div></div>
     <div className="mechanism-animation-scene" key={stage} style={{ '--rate': speed } as React.CSSProperties}>
       <span className="mechanism-animation-scene-number">{stage + 1} / {sequence.length}</span>
-      <ElectronDiagram frame={frame} />
+      <ElectronDiagram frame={frame} focusedArrow={focusedArrow} />
       <div className="mechanism-animation-explain" aria-live="polite"><strong>{frame.title}</strong><p>{frame.caption}</p></div>
+      {frame.arrows.length > 1 && <div className="mechanism-arrow-focus" role="group" aria-label="전자 이동 화살표 선택">{frame.arrows.map((arrow, index) => <button type="button" key={index} className={focusedArrow === index ? 'active' : ''} aria-pressed={focusedArrow === index} onClick={() => { setPlaying(false); setFocusedArrow(focusedArrow === index ? null : index) }}>{arrow.label ?? `${arrow.kind === 'single' ? '홀전자' : '전자쌍'} ${index + 1}`}</button>)}</div>}
     </div>
     <div className="mechanism-animation-frames" role="group" aria-label="기전 단계">
-      {sequence.map((item, index) => <button type="button" key={index} className={`mechanism-animation-frame${stage === index ? ' active' : ''}${stage > index ? ' passed' : ''}`} onClick={() => { setPlaying(false); setStage(index) }} aria-pressed={stage === index}><span className="mechanism-animation-number">{index + 1}</span><span className="mechanism-animation-caption">{item.title}</span></button>)}
+      {sequence.map((item, index) => <button type="button" key={index} className={`mechanism-animation-frame${stage === index ? ' active' : ''}${stage > index ? ' passed' : ''}`} onClick={() => { setPlaying(false); setFocusedArrow(null); setStage(index) }} aria-pressed={stage === index}><span className="mechanism-animation-number">{index + 1}</span><span className="mechanism-animation-caption">{item.title}</span></button>)}
     </div>
     <div className="mechanism-animation-legend">{sequence.some(item => item.arrows.some(arrow => !arrow.kind || arrow.kind === 'pair')) && <span>↷ 전자쌍</span>}{sequence.some(item => item.arrows.some(arrow => arrow.kind === 'single')) && <span>↣ 홀전자</span>}{sequence.some(item => item.arrows.some(arrow => arrow.kind === 'light')) && <span>↝ 빛</span>}</div>
-    {id === 'catalytic_cycle' && <small>스즈키 반응의 결합 변화 개념도입니다.</small>}
   </section>
 }

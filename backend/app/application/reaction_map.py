@@ -94,7 +94,7 @@ def render_reaction_map(families, groups, rules, elements, source: str,
     height = steps_bottom + 30 + foundations_height + 60
 
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-           f'viewBox="0 0 {width} {height}" font-family="Inter, Segoe UI, Arial, sans-serif" class="map">',
+           f'viewBox="0 0 {width} {height}" font-family="Pretendard, Malgun Gothic, Segoe UI, Arial, sans-serif" class="map">',
            '<style>'
            '.edge{fill:none;stroke-opacity:.32;transition:stroke-opacity .15s}'
            '.map:hover .edge{stroke-opacity:.07}'

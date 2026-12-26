@@ -13,3 +13,30 @@
 .reaction-knowledge-example figcaption,.reaction-knowledge-source,.reaction-map-source a{font-size:12px}
 .reaction-map-node text{font-size:12px}
 @media(max-width:800px){.reaction-knowledge nav,.reaction-knowledge-card{padding:15px}}
+.reaction-map-title{align-items:center}
+.reaction-map-zoom{align-items:center}
+.reaction-map-zoom span{margin-right:6px;color:#63757c;font-size:13px;font-variant-numeric:tabular-nums}
+.reaction-map-stage{position:relative}
+.reaction-map-scroll{scrollbar-color:#adc6cb #f3f7f8;scrollbar-width:thin}
+.reaction-map-svg{max-width:none}
+.reaction-map-column{font-size:15px;font-weight:750}
+.reaction-map-node text{font-size:14px;font-weight:700}
+.reaction-map-node .reaction-map-node-count{font-size:12px}
+.reaction-map-node rect{stroke:#a9c0c5;stroke-width:1.2}
+.reaction-map-node.selected rect{stroke:#087985;stroke-width:2.3}
+.reaction-map-edge-group{opacity:.38;transition:opacity .15s}
+.reaction-map-edge-group.selected{opacity:1}
+.reaction-map-edge-group.dim{opacity:.08;pointer-events:none}
+.reaction-map-edge-hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.reaction-map-edge-hit:focus-visible{outline:none;stroke:#08798544}
+.reaction-knowledge nav h3{text-transform:none}
+.reaction-map-content{max-width:1800px}
+.reaction-map-header{padding-inline:max(24px,calc((100vw - 1800px)/2))}
+.reaction-knowledge h2{font-size:22px}
+.reaction-knowledge-card h3{font-size:21px}
+.reaction-knowledge nav button{font-size:15px}
+.reaction-map-picked a{font-size:15px}
+.reaction-map-picked a small{font-size:13px}
+.reaction-knowledge-example figcaption,.reaction-knowledge-source,.reaction-map-source a{font-size:13px}
+@media(max-width:700px){.reaction-map-zoom span{font-size:12px}.reaction-map-title h1{font-size:24px}}
+@media(max-width:480px){.reaction-map-zoom span{display:none}.reaction-map-zoom button{width:30px;height:30px;font-size:18px}}

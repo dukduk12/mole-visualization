@@ -30,6 +30,6 @@ export function ReactionCoordinate({ id }: { id: string }) {
       <text x="39" y="108">{profile.reactant ?? '반응물'}</text><text x="288" y="118">생성물</text>
     </svg>
     <span>{profile.note}</span>
-    <small>대표 경로의 개념도 · 봉우리 높이와 생성물 안정성은 계산값이 아닙니다.</small>
+    <small>정성적 경로이며 에너지 값은 계산하지 않았습니다.</small>
   </section>
 }

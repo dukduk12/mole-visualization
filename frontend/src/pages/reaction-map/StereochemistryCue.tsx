@@ -27,5 +27,5 @@ function StereoSketch({ id }: { id: string }) {
 export function StereochemistryCue({ id }: { id: string }) {
   const cue = cues[id]
   if (!cue) return null
-  return <section className="stereochemistry-cue" aria-label="입체화학 도식"><strong>{cue.title}</strong><StereoSketch id={id} /><p>{cue.detail}</p><small>개념도 · 현재 입력의 입체화학 예측값은 아닙니다.</small></section>
+  return <section className="stereochemistry-cue" aria-label="입체화학 도식"><strong>{cue.title}</strong><StereoSketch id={id} /><p>{cue.detail}</p><small>입력 분자의 입체 예측은 아닙니다.</small></section>
 }
