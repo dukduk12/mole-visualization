@@ -1,17 +1,18 @@
 import type { MechanismClass, ReactionChanges, ReactionRule } from '../../entities/chemistry/api'
+import './ReactionLibraryDetail.css'
 
 type Props = { rule: ReactionRule; mechanism?: MechanismClass; onLoad: () => void }
 
 export function ReactionLibraryDetail({ rule, mechanism, onLoad }: Props) {
   return <div className="reaction-library-detail">
     <img src={`/api/reactions/${encodeURIComponent(rule.id)}/image`} alt={`${rule.name}: ${rule.example} gives ${rule.example_products}`} loading="lazy" />
-    <div className="reaction-library-meta" aria-label="Reaction classification"><span>{rule.category}</span><span>{rule.stress}</span></div>
+    <div className="reaction-library-meta" aria-label="Reaction classification"><span>{rule.category}</span><span aria-hidden="true">·</span><span>{rule.stress}</span></div>
     <p className="reaction-library-description">{rule.description}</p>
     <div className="reaction-library-conditions"><strong>Conditions</strong><span>{rule.conditions}</span></div>
     <ChangeList changes={rule.changes} />
     {rule.caveat && <p className="reaction-caveat"><strong>Limit</strong> {rule.caveat}</p>}
-    {mechanism && <div className="reaction-library-mechanism"><details className="reaction-knowledge"><summary>Mechanism steps</summary><ol>{rule.mechanism.map((step, index) => <li key={index}>{step.text}</li>)}</ol></details><a href={`/reaction-map?mechanism=${encodeURIComponent(mechanism.id)}`} aria-label={`Open ${mechanism.title} guide`}>Guide ↗</a></div>}
-    <div className="reaction-library-actions"><button type="button" onClick={onLoad}>Load reaction</button><References rule={rule} /></div>
+    {mechanism && <div className="reaction-library-mechanism"><details className="reaction-knowledge"><summary>Mechanism steps</summary><ol>{rule.mechanism.map((step, index) => <li key={index}>{step.text}</li>)}</ol></details><a href={`/reaction-map?mechanism=${encodeURIComponent(mechanism.id)}`} aria-label={`Open ${mechanism.title} guide`}>Guide <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" /></svg></a></div>}
+    <div className="reaction-library-actions"><References rule={rule} /><button type="button" onClick={onLoad}>Load reaction</button></div>
   </div>
 }
 
@@ -22,5 +23,5 @@ function ChangeList({ changes }: { changes: ReactionChanges }) {
 
 function References({ rule }: { rule: ReactionRule }) {
   const external = rule.source_url && !rule.source_url.includes('wikipedia.org')
-  return <span className="reaction-references">{rule.textbook && <a href="https://www.cengage.com/c/organic-chemistry-9e-brown-iverson-anslyn-foote/9780357451861/" target="_blank" rel="noopener noreferrer" title="Publisher page; section citation is from the textbook">Brown 9e, §{rule.textbook} ↗</a>}{external && <a href={rule.source_url} target="_blank" rel="noopener noreferrer">{rule.source_title} ↗</a>}</span>
+  return <div className="reaction-references"><span>References</span><div>{rule.textbook && <a href="https://www.cengage.com/c/organic-chemistry-9e-brown-iverson-anslyn-foote/9780357451861/" target="_blank" rel="noopener noreferrer" title="Publisher page; section citation is from the textbook">Brown 9e, §{rule.textbook} ↗</a>}{external && <a href={rule.source_url} target="_blank" rel="noopener noreferrer">{rule.source_title} ↗</a>}</div></div>
 }

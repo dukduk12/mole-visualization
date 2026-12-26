@@ -129,7 +129,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
    {libraryError && <p role="alert">{libraryError}</p>}
    {custom.length > 0 && <div className="custom-rules"><h3>My rules</h3>{custom.map(rule => <div key={rule.id}><button onClick={() => select(rule.smirks)}>{rule.name}</button><button onClick={() => setCustom(items => items.filter(item => item.id !== rule.id))} aria-label={`Remove ${rule.name}`}>×</button></div>)}</div>}
    <div className="reaction-library-list">{shown.map(rule => <article key={rule.id} className={smirks.trim() === rule.smirks ? 'active' : ''}>
-    <button className="reaction-library-row" onClick={() => setExpanded(expanded === rule.id ? null : rule.id)} aria-expanded={expanded === rule.id}><span><strong>{rule.name}</strong><small>{rule.transformation}</small></span><span className="reaction-library-chevron">{expanded === rule.id ? '−' : '+'}</span></button>
+    <button className="reaction-library-row" onClick={() => setExpanded(expanded === rule.id ? null : rule.id)} aria-expanded={expanded === rule.id}><span><strong>{rule.name}</strong><small>{rule.transformation}</small></span><span className="reaction-library-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></button>
     {expanded === rule.id && <ReactionLibraryDetail rule={rule} mechanism={classes.find(item => item.id === rule.mechanism_class)} onLoad={() => select(rule.smirks)} />}
    </article>)}</div>
    {!rules.length && !libraryError && <p className="muted">No reactions match.</p>}
