@@ -34,6 +34,6 @@ export function ReactionCoordinate({ id }: { id: string }) {
       <text x="39" y="108">{profile.reactant ?? t('Reactants','반응물')}</text><text x="288" y="118">{t('Products','생성물')}</text>
     </svg>
     <span>{translate(profile.note)}</span>
-    <small>{translate('정성적 경로이며 에너지 값은 계산하지 않았습니다.')}</small>
+    <small>{t('Qualitative path; energy values were not calculated.','정성적 경로이며 에너지 값은 계산하지 않았습니다.')}</small>
   </section>
 }
