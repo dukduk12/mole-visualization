@@ -99,3 +99,15 @@
 .reaction-map-page .reaction-knowledge-source,.reaction-map-page .reaction-knowledge-example figcaption{font-size:14px}
 @media(max-width:1080px){.page .workspace{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.page .canvas-panel{height:clamp(480px,64vh,680px)}.page .inspector{overflow:visible}}
 @media(max-width:620px){.page .molecule-info-tabs button{font-size:15px}.page .inspector .property{font-size:15px}.page .inspector .card h2{font-size:19px}}
+
+/* Keep the reaction input readable and reveal the full similarity list on demand. */
+.page .reaction-card .center-toggle{font-size:15px!important;line-height:1.4}
+.page .reaction-card .reaction-controls>button{min-height:38px;font-size:15px}
+.page .reaction-card .similar{margin-top:15px;padding-top:13px}
+.page .reaction-card .similar h3{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:16px}
+.page .reaction-card .similar h3 span{display:inline-grid;place-items:center;min-width:23px;height:23px;padding-inline:5px;border-radius:99px;background:#eaf5f4;color:#086c75;font-size:13px;font-weight:700}
+.page .reaction-card .similar th{padding:7px 5px;font-size:14px}
+.page .reaction-card .similar td{padding:7px 5px;font-size:15px;font-variant-numeric:tabular-nums}
+.page .reaction-card .similar td button{font-size:15px;line-height:1.4}
+.page .reaction-card .similar-expand{margin-top:7px;padding:5px 0;border:0;background:none;color:#086c75;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.page .reaction-library-row small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
