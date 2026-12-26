@@ -40,3 +40,13 @@
 .reaction-knowledge-example figcaption,.reaction-knowledge-source,.reaction-map-source a{font-size:13px}
 @media(max-width:700px){.reaction-map-zoom span{font-size:12px}.reaction-map-title h1{font-size:24px}}
 @media(max-width:480px){.reaction-map-zoom span{display:none}.reaction-map-zoom button{width:30px;height:30px;font-size:18px}}
+.reaction-category-learn{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 12px;color:#435760;font-size:14px;line-height:1.5}
+.reaction-category-learn a,.reaction-learning-note a{color:#086c75;font-weight:700;text-decoration:none;white-space:nowrap}
+.reaction-category-learn a:hover,.reaction-learning-note a:hover{text-decoration:underline}
+.reaction-learning-note{display:grid;gap:5px;margin:3px 0 17px;padding:14px 16px;border:1px solid #d9e8e8;border-radius:10px;background:#f7fbfa;font-size:15px;line-height:1.55;color:#243740}
+.reaction-learning-note p{margin:0}
+.reaction-learning-note p:first-child{font-weight:700}
+.reaction-learning-note small{font-size:13px;line-height:1.45;color:#52656d}
+.reaction-learning-note a{width:max-content;margin-top:3px;font-size:13px}
+.reaction-map-legend button.active .reaction-category-tip{display:none}
+.reaction-map-legend button:nth-child(2) .reaction-category-tip{left:0;transform:none}

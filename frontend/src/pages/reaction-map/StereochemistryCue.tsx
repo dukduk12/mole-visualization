@@ -1,10 +1,10 @@
 import './StereochemistryCue.css'
 
 const cues: Record<string, { title: string; detail: string }> = {
-  sn1: { title: '평면 양이온 · 양면 공격', detail: '두 면에서 공격할 수 있습니다. 아세탈에서는 산소가 안정화한 옥소카르베늄 이온이며, 이온쌍 때문에 정확한 1:1 생성비는 보장되지 않습니다.' },
-  e2: { title: 'H–C–C–X 반평면 배열', detail: 'H와 X의 180° 반평면 배열이 선호됩니다. 고정된 계에서는 다른 배열도 가능하며, 고리에서는 접근 가능한 배열이 생성물을 제한합니다.' },
-  concerted_addition: { title: '에폭시화 · 같은 면 전달', detail: '두 C–O 결합이 같은 면에서 생겨 출발 알켄의 상대 입체배치가 보존됩니다.' },
-  pericyclic: { title: '딜스–알더 · 상대 배치 보존', detail: '친다이엔체의 cis/trans 관계가 생성물에 이어집니다. endo/exo 선택은 조건과 기질에 따라 달라집니다.' },
+  sn1: { title: 'Planar cation · attack from both faces', detail: '두 면에서 공격할 수 있습니다. 아세탈에서는 산소가 안정화한 옥소카베늄 이온을 거치며, 이온쌍 때문에 정확한 1:1 생성비는 보장되지 않습니다.' },
+  e2: { title: 'Anti-periplanar H–C–C–X', detail: 'H와 X의 180° 반평면 배열이 선호됩니다. 고정된 계에서는 다른 배열도 가능하며, 고리에서는 접근 가능한 배열이 생성물을 제한합니다.' },
+  concerted_addition: { title: 'Epoxidation · syn transfer', detail: '두 C–O 결합이 같은 면에서 생겨 출발 알켄의 상대 입체배치가 보존됩니다.' },
+  pericyclic: { title: 'Diels–Alder · stereospecificity', detail: '친다이엔체의 cis/trans 관계가 생성물에 이어집니다. endo/exo 선택은 조건과 기질에 따라 달라집니다.' },
 }
 
 function StereoSketch({ id }: { id: string }) {

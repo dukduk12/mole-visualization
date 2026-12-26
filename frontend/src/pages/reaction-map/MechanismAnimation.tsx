@@ -52,7 +52,7 @@ export function MechanismAnimation({ id }: { id: string }) {
   if (!sequence) return null
   const frame = sequence[stage]
   return <section className="mechanism-animation" aria-label="기전의 전자 이동 도식">
-    <div className="mechanism-animation-head"><strong>전자 이동</strong><div className="mechanism-playback-controls"><PlaybackSpeed value={speed} onChange={setSpeed} /><button type="button" onClick={() => { if (playing) setPlaying(false); else { setFocusedArrow(null); if (stage === sequence.length - 1) setStage(0); setPlaying(true) } }}>{playing ? 'Ⅱ 일시정지' : '▶ 재생'}</button></div></div>
+    <div className="mechanism-animation-head"><strong>Electron flow</strong><div className="mechanism-playback-controls"><PlaybackSpeed value={speed} onChange={setSpeed} /><button type="button" onClick={() => { if (playing) setPlaying(false); else { setFocusedArrow(null); if (stage === sequence.length - 1) setStage(0); setPlaying(true) } }}>{playing ? 'Ⅱ Pause' : '▶ Play'}</button></div></div>
     <div className="mechanism-animation-scene" key={stage} style={{ '--rate': speed } as React.CSSProperties}>
       <span className="mechanism-animation-scene-number">{stage + 1} / {sequence.length}</span>
       <ElectronDiagram frame={frame} focusedArrow={focusedArrow} />
@@ -62,6 +62,6 @@ export function MechanismAnimation({ id }: { id: string }) {
     <div className="mechanism-animation-frames" role="group" aria-label="기전 단계">
       {sequence.map((item, index) => <button type="button" key={index} className={`mechanism-animation-frame${stage === index ? ' active' : ''}${stage > index ? ' passed' : ''}`} onClick={() => { setPlaying(false); setFocusedArrow(null); setStage(index) }} aria-pressed={stage === index}><span className="mechanism-animation-number">{index + 1}</span><span className="mechanism-animation-caption">{item.title}</span></button>)}
     </div>
-    <div className="mechanism-animation-legend">{sequence.some(item => item.arrows.some(arrow => !arrow.kind || arrow.kind === 'pair')) && <span>↷ 전자쌍</span>}{sequence.some(item => item.arrows.some(arrow => arrow.kind === 'single')) && <span>↣ 홀전자</span>}{sequence.some(item => item.arrows.some(arrow => arrow.kind === 'light')) && <span>↝ 빛</span>}</div>
+    <div className="mechanism-animation-legend">{sequence.some(item => item.arrows.some(arrow => !arrow.kind || arrow.kind === 'pair')) && <span>↷ Electron pair</span>}{sequence.some(item => item.arrows.some(arrow => arrow.kind === 'single')) && <span>↣ Single electron</span>}{sequence.some(item => item.arrows.some(arrow => arrow.kind === 'light')) && <span>↝ Light</span>}</div>
   </section>
 }

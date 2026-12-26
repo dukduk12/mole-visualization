@@ -542,7 +542,7 @@
           "text": "Ammonia (or ammonium) leaves and the carboxylic acid remains."
         }
       ],
-      "mechanism_class": "acyl_substitution"
+      "mechanism_class": "nitrile_addition"
     },
     "imine_hydrolysis": {
       "textbook": "16.8, Mechanism 16.9 run backwards",
@@ -1250,7 +1250,7 @@
           "text": "Workup protonates the nitrogen, giving the primary amine."
         }
       ],
-      "mechanism_class": "carbonyl_addition"
+      "mechanism_class": "nitrile_addition"
     },
     "imine_reduction": {
       "textbook": "16.8",
@@ -4505,7 +4505,7 @@
     {
       "id": "pericyclic",
       "title": "Pericyclic reaction",
-      "family": "Concerted reorganisation",
+      "family": "Rearrangements & pericyclic",
       "source": "Brown, Organic Chemistry 9e, 20.4 to 20.6",
       "summary": "The representative Diels-Alder bond-forming step follows a cyclic electron path; some rules in this family contain more than one elementary stage.",
       "rate": "One step, with a highly ordered transition state.",
@@ -4610,7 +4610,7 @@
     {
       "id": "rearrangement",
       "title": "Rearrangement by 1,2-shift",
-      "family": "Concerted reorganisation",
+      "family": "Rearrangements & pericyclic",
       "source": "Brown, Organic Chemistry 9e, 6.4 and 10.7",
       "summary": "A group moves with its bonding electrons onto the neighbouring electron-poor atom, which changes the skeleton.",
       "rate": "The shift is fast once the electron-poor centre exists; making that centre is usually the slow step.",
@@ -4655,10 +4655,10 @@
     },
     {
       "id": "redox_transfer",
-      "title": "Oxidation and reduction by transfer",
+      "title": "Oxidation and reduction",
       "family": "Redox",
       "source": "Brown, Organic Chemistry 9e, 10.8 and 16.11",
-      "summary": "The change in oxidation state happens by handing over a hydride, an electron, or an oxygen, rather than by one of the patterns above.",
+      "summary": "Organic oxidation and reduction describe changes in carbon oxidation level. Hydride transfer, electron transfer, and oxygen transfer are distinct possible mechanisms.",
       "rate": "Depends on the reagent; a metal surface or a dissolving metal works heterogeneously.",
       "substrate": "Set by what can be oxidised or reduced: an alcohol C-H, a pi bond, a heteroatom lone pair.",
       "stereochemistry": "Hydride delivery to a flat carbonyl gives both faces; surface reactions add both atoms to one face.",
@@ -4906,7 +4906,7 @@
     "Aromatic chemistry",
     "Carbonyl chemistry",
     "Radicals and light",
-    "Concerted reorganisation",
+    "Rearrangements & pericyclic",
     "Catalysis",
     "Redox"
   ]

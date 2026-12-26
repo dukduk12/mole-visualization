@@ -17,7 +17,7 @@ const matrix: Record<string, Outcome[]> = {
     { reagent: '약한 친핵체·약염기', path: '느림', why: '1차 카보양이온 형성이 불리합니다.' },
   ],
   '2차': [
-    { reagent: '강한 친핵체·약염기', path: 'SN2 가능', why: '극성 비양성자성 용매에서 치환을 돕지만 입체 장애가 있습니다.' },
+    { reagent: '강한 친핵체·약염기', path: 'SN2 가능', why: '극성 비양성자성 용매가 치환을 돕지만 입체 장애가 있습니다.' },
     { reagent: '작은 강염기', path: 'E2 우세', why: 'β-수소 제거가 배면 치환과 경쟁합니다.' },
     { reagent: '부피 큰 강염기', path: 'E2', why: '탄소 공격이 더 막혀 제거로 기웁니다.' },
     { reagent: '약한 친핵체·약염기', path: 'SN1 + E1', why: '이온화 가능한 용매에서 느리게 진행하며 가열 시 E1 비율이 늘 수 있습니다.' },
@@ -32,10 +32,11 @@ const matrix: Record<string, Outcome[]> = {
 
 export function SubstitutionCompetition() {
   const [substrate, setSubstrate] = useState('2차')
+  const substrateLabels: Record<string, string> = { '메틸': 'Methyl', '1차': 'Primary', '2차': 'Secondary', '3차': 'Tertiary' }
   return <section className="substitution-competition" aria-label="치환과 제거 반응의 경쟁">
-    <h5>치환 vs 제거</h5>
+    <h5>Substitution vs elimination</h5>
     <div className="substitution-competition-pick" role="group" aria-label="이탈기가 붙은 탄소 종류">
-      {Object.keys(matrix).map(name => <button key={name} type="button" className={substrate === name ? 'active' : ''} aria-pressed={substrate === name} onClick={() => setSubstrate(name)}>{name}</button>)}
+      {Object.keys(matrix).map(name => <button key={name} type="button" className={substrate === name ? 'active' : ''} aria-pressed={substrate === name} onClick={() => setSubstrate(name)}>{substrateLabels[name]}</button>)}
     </div>
     <div className="substitution-competition-grid">
       {matrix[substrate].map(outcome => <div key={outcome.reagent}>

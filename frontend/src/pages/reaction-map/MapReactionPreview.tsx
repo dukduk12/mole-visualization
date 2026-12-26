@@ -7,7 +7,7 @@ export function MapReactionPreview({ edge, from, to, category }: { edge: MapEdge
   const rule = edge.rules.find(item => item.category === category) ?? edge.rules[0]
 
   return <aside className="map-reaction-preview" aria-label="대표 반응 구조식">
-    <span className="map-reaction-preview-kicker">대표 변환</span>
+    <span className="map-reaction-preview-kicker">Example transformation</span>
     <strong>{from} → {to}</strong>
     <span>{rule.name}{edge.rules.length > 1 ? ` 외 ${edge.rules.length - 1}개 규칙` : ''}</span>
     {imageFailed
