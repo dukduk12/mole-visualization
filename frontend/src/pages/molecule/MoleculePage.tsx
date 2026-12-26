@@ -143,8 +143,8 @@ export function MoleculePage(){
    <header className="topbar">
     <div className="brand"><span className="brand-mark" aria-hidden="true">⬡</span><span className="brand-name">Mole Studio</span></div>
     <nav className="segmented workspace-switch" aria-label="Workspace mode">
-     <button className={mode === 'molecule' ? 'active' : ''} onClick={() => { if(editor&&mode==='reaction'&&smiles)void editor.setMolecule(smiles).catch(()=>setError('Could not restore the molecule.')); modeRef.current='molecule'; setMode('molecule'); setShowInorganicView(false); setSelectedFeature(null); setError('') }}>Molecule</button>
-     <button className={mode === 'reaction' ? 'active' : ''} onClick={() => { modeRef.current='reaction'; setMode('reaction'); setShowInorganicView(false); setSelectedFeature(null); if(editor)void hideNumbers(editor); setError('') }}>Reaction</button>
+     <button className={mode === 'molecule' ? 'active' : ''} aria-label="Molecule workspace" title="Molecule" onClick={() => { if(editor&&mode==='reaction'&&smiles)void editor.setMolecule(smiles).catch(()=>setError('Could not restore the molecule.')); modeRef.current='molecule'; setMode('molecule'); setShowInorganicView(false); setSelectedFeature(null); setError('') }}>Mol</button>
+     <button className={mode === 'reaction' ? 'active' : ''} aria-label="Reaction workspace" title="Reaction" onClick={() => { modeRef.current='reaction'; setMode('reaction'); setShowInorganicView(false); setSelectedFeature(null); if(editor)void hideNumbers(editor); setError('') }}>Rxn</button>
     </nav>
    </header>
    <main className="workspace">

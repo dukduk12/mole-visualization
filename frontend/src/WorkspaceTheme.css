@@ -26,10 +26,11 @@
 .page .workspace-switch{margin-left:auto;margin-right:0}
 @media(max-width:620px){.page .workspace-switch{margin:0 0 7px}}
 
-/* Keep the editor, input, and results in reading order at every viewport width. */
-.page .workspace{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,1200px);height:auto;min-height:0;gap:16px;padding:20px 24px 48px}
-.page .canvas-panel{height:clamp(500px,64vh,760px);min-height:0}
-.page .inspector{display:flex;flex-direction:column;overflow:visible;min-width:0;gap:16px;padding:0;scrollbar-gutter:auto}
+/* The editor stays on the left; the inspector cards form one column on the right. */
+.page .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,460px);width:100%;max-width:1920px;height:calc(100dvh - 76px);min-height:620px;gap:16px;padding:16px}
+.page .canvas-panel{height:auto;min-height:0}
+.page .inspector{display:flex;flex-direction:column;overflow-y:auto;min-width:0;gap:12px;padding-right:3px;scrollbar-gutter:stable}
 .page .inspector>.card{min-width:0;width:100%}
-@media(max-width:900px){.page .workspace{padding:12px;gap:12px}.page .canvas-panel{height:clamp(480px,64vh,680px)}}
-@media(max-width:620px){.page .workspace{padding:8px;gap:10px}.page .canvas-panel{height:62vh;min-height:440px}.page .inspector{gap:10px}}
+.page .workspace-switch button{min-width:92px;padding:9px 18px;font-size:17px;font-weight:750}
+@media(max-width:1080px){.page .workspace{grid-template-columns:minmax(0,1fr);height:auto;min-height:0;padding:12px}.page .canvas-panel{height:clamp(480px,64vh,680px)}.page .inspector{overflow:visible;padding:0;scrollbar-gutter:auto}}
+@media(max-width:620px){.page .workspace{padding:8px;gap:10px}.page .canvas-panel{height:62vh;min-height:440px}.page .workspace-switch button{min-width:0;font-size:16px;padding:8px 12px}}
