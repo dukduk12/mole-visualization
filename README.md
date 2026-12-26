@@ -53,6 +53,8 @@ QED 표시 여부는 유기 탄소와 금속·분리된 조각을 기준으로 �
 
 ## 로컬 개발과 테스트
 
+작업은 `develop`에서 `feature/*` 브랜치를 만들어 진행하고, CI가 통과한 PR을 `develop`에 병합합니다. `main`은 배포용 브랜치로 두며, 배포할 때 `develop`에서 `main`으로 PR을 보냅니다. 병합된 작업 브랜치는 삭제합니다.
+
 ```bash
 # frontend/
 npm ci

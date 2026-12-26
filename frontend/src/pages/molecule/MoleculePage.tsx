@@ -172,9 +172,9 @@ export function MoleculePage(){
         <Property label={t("Molecular weight","분자량")} value={`${properties.molecular_weight.toFixed(2)} g/mol`} />
         <Property label={t("Exact mass","정확 질량")} value={`${properties.exact_mass.toFixed(4)} Da`} />
         <ExplainedProperty label="DBE" value={properties.dbe===null?'—':String(properties.dbe)} explanation={t('Degrees of unsaturation: rings and π bonds. Shown for neutral CHNO/halogen molecules.','불포화도: 고리와 π 결합의 합입니다. 중성 CHNO/할로젠 분자에 표시합니다.')} />
-        <ExplainedProperty label="LogP" value={properties.logp.toFixed(2)} explanation={t("Estimated octanol/water partition coefficient. Higher values mean greater lipophilicity.","???/? ???? ??????. ??? ???? ????.")} />
-        <ExplainedProperty label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} explanation={t("Topological polar surface area estimated from the molecule's polar atoms.","?? ??? ???? ??? ?? ?? ??????.")} />
-        <Property label={t("H-bond donors / acceptors","?? ?? ?? / ??")} value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
+        <ExplainedProperty label="LogP" value={properties.logp.toFixed(2)} explanation={t("Estimated octanol/water partition coefficient. Higher values mean greater lipophilicity.")} />
+        <ExplainedProperty label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} explanation={t("Topological polar surface area estimated from the molecule's polar atoms.")} />
+        <Property label={t("H-bond donors / acceptors")} value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
        </> : activeInfoTab==='inorganic' ? <InorganicPanel profile={properties.inorganic_profile} analysis={inorganicView} onView={(result,source)=>{setInorganicSource(source);setDonorOverrides({});setInorganicView(result);setShowInorganicView(true)}} /> : activeInfoTab==='quantum' ? null : <>
         {visible('rings') && <section className="info-section"><h3>{t("Ring types","고리 유형")}</h3>
         <FeatureRows items={[
@@ -213,7 +213,7 @@ export function MoleculePage(){
         </section>}
        </>}
        <QuantumPanel smiles={properties.canonical_smiles} charge={properties.formal_charge} active={activeInfoTab==='quantum'} />
-      </div> : <p className="muted">{t("Molecule properties are unavailable.","?? ??? ??? ? ????.")}</p>}</section>
+      </div> : <p className="muted">{t("Molecule properties are unavailable.")}</p>}</section>
      </>}
      {mode === 'reaction' && <ReactionPanel editor={editor} smirks={smirks} moleculeSmiles={smiles} onSmirksChange={setSmirks} onError={setError} />}
      {error && <div className="error" role="alert">{error}</div>}
@@ -250,7 +250,8 @@ function FunctionalGroupsPanel({properties,showAll,onToggle,selected,onClick}:{p
    ['halogens','Halogens',['fg_halide']],
   ] as [string,string,FunctionalGroup[]][]).map(([key,title,features])=>({key,active:features.some(feature=>groups[feature]>0),content:<GroupRows title={title} features={features} properties={properties} showAll={showAll} selected={selected} onClick={onClick} />})),
  ]
- return <section className="info-section"><div className="property-group-head"><h3>{t('Functional groups','작용기')}</h3><button className="group-toggle" onClick={onToggle}>{showAll?t('Show detected','감지된 항목만') : t(`Show all ${functionalGroups.length}`,`전체 ${functionalGroups.length}개 보기`)}</button></div>
+ const toggleLabel=showAll?t('Show detected only','감지된 항목만 보기'):t('Show all groups','전체 작용기 보기')
+ return <section className="info-section"><div className="property-group-head"><h3>{t('Functional groups','작용기')}</h3><button type="button" className={`group-toggle${showAll?'':' active'}`} onClick={onToggle} aria-label={toggleLabel} aria-pressed={!showAll} title={toggleLabel}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16l-6.5 7.5v5l-3 2v-7L4 5Z" /></svg></button></div>
   <div className="group-sections">{sections.filter(section=>showAll||section.active).toSorted((a,b)=>Number(b.active)-Number(a.active)).map(section=><Fragment key={section.key}>{section.content}</Fragment>)}</div>
   {!showAll && sections.every(section=>!section.active) && <p className="muted">{t('None detected','감지된 항목 없음')}</p>}
  </section>
