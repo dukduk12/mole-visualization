@@ -100,14 +100,32 @@
 @media(max-width:1080px){.page .workspace{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.page .canvas-panel{height:clamp(480px,64vh,680px)}.page .inspector{overflow:visible}}
 @media(max-width:620px){.page .molecule-info-tabs button{font-size:15px}.page .inspector .property{font-size:15px}.page .inspector .card h2{font-size:19px}}
 
-/* Keep the reaction input readable and reveal the full similarity list on demand. */
+/* Keep the reaction input and similarity table readable. */
 .page .reaction-card .center-toggle{font-size:15px!important;line-height:1.4}
 .page .reaction-card .reaction-controls>button{min-height:38px;font-size:15px}
 .page .reaction-card .similar{margin-top:15px;padding-top:13px}
 .page .reaction-card .similar h3{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:16px}
-.page .reaction-card .similar h3 span{display:inline-grid;place-items:center;min-width:23px;height:23px;padding-inline:5px;border-radius:99px;background:#eaf5f4;color:#086c75;font-size:13px;font-weight:700}
 .page .reaction-card .similar th{padding:7px 5px;font-size:14px}
 .page .reaction-card .similar td{padding:7px 5px;font-size:15px;font-variant-numeric:tabular-nums}
 .page .reaction-card .similar td button{font-size:15px;line-height:1.4}
-.page .reaction-card .similar-expand{margin-top:7px;padding:5px 0;border:0;background:none;color:#086c75;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .page .reaction-library-row small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* The expanded library entry leads with the chemistry and keeps metadata brief. */
+.page .reaction-library-detail{padding:4px 12px 16px}
+.page .reaction-library-detail img{max-height:220px;object-fit:contain}
+.page .reaction-library-meta{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px}
+.page .reaction-library-meta span{padding:4px 8px;border:1px solid #d5e5e6;border-radius:99px;background:#f3f9f8;color:#3f5e64;font-size:13px;font-weight:650;line-height:1.3}
+.page .reaction-library-detail .reaction-library-description{margin:0 0 12px!important;color:#344a52!important;font-size:15px!important;line-height:1.55}
+.page .reaction-library-conditions{display:grid;grid-template-columns:90px minmax(0,1fr);gap:9px;padding:10px 12px;border-radius:8px;background:#f7f9fa;color:#344a52;font-size:14px;line-height:1.45}
+.page .reaction-library-conditions strong{color:#52666e;font-weight:700}
+.page .reaction-library-detail .change-list{margin:12px 0}
+.page .reaction-library-detail .reaction-caveat{margin:10px 0!important;padding:9px 11px;border-left:3px solid #d39a60;border-radius:0 7px 7px 0;background:#fff8f1;color:#80512f!important;font-size:14px!important;line-height:1.45}
+.page .reaction-library-mechanism{display:flex;align-items:start;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #e6eded}
+.page .reaction-library-mechanism .reaction-knowledge{flex:1;min-width:0;margin:0;padding:0;border:0}
+.page .reaction-library-mechanism .reaction-knowledge summary{font-size:15px!important}
+.page .reaction-library-mechanism .reaction-knowledge ol{margin:10px 0 0;color:#40545c;font-size:14px;line-height:1.5}
+.page .reaction-library-mechanism>a{flex:none;color:#086c75;font-size:14px;font-weight:700;text-decoration:none}
+.page .reaction-library-mechanism>a:hover{text-decoration:underline}
+.page .reaction-library-actions{gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #e6eded}
+.page .reaction-library-actions button{min-height:36px;font-size:14px}
+.page .reaction-references a{font-size:13px}

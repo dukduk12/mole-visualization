@@ -13,6 +13,7 @@ import './ReactionMap.css'
 
 const classNames: Record<string, string> = { sn2:'SN2 · Nucleophilic substitution', alcohol_activation:'Alcohol activation', sn1:'SN1 · Cationic substitution', e2:'E2 · Bimolecular elimination', e1:'E1 · Cationic elimination', electrophilic_addition:'Electrophilic addition', concerted_addition:'Concerted addition', eas:'EAS · Electrophilic aromatic substitution', snar:'SNAr · Nucleophilic aromatic substitution', acyl_substitution:'Nucleophilic acyl substitution', carbonyl_addition:'Nucleophilic carbonyl addition', nitrile_addition:'Nucleophilic nitrile addition', amide_dehydration:'Primary amide dehydration', organocuprate_coupling:'Organocuprate coupling', enolate_chemistry:'Enolate chemistry', radical_chain:'Radical chain', pericyclic:'Pericyclic reaction', catalytic_cycle:'Transition metal catalysis', rearrangement:'1,2-Shift rearrangement', redox_transfer:'Oxidation & reduction', photochemical:'Photochemistry' }
 const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '-')
+const requestedMechanism = new URLSearchParams(window.location.search).get('mechanism')
 
 export function ReactionMap() {
  const [map, setMap] = useState<ReactionMapData | null>(null)
@@ -23,9 +24,10 @@ export function ReactionMap() {
  const [category, setCategory] = useState<string | null>(null)
  const [picked, setPicked] = useState<MapEdge | null>(null)
  const [hover, setHover] = useState<{ edge: MapEdge; nodeId?: string } | null>(null)
- const [knowledge, setKnowledge] = useState<string | null>('snar')
+ const [knowledge, setKnowledge] = useState<string | null>(requestedMechanism && classNames[requestedMechanism] ? requestedMechanism : 'snar')
  const mapScrollRef = useRef<HTMLDivElement>(null)
  useEffect(() => { let active = true; chemistryApi.reactionMap().then(result => { if (active) setMap(result) }).catch(() => { if (active) setError('반응 지도 데이터를 가져오지 못했습니다.') }); return () => { active = false } }, [retry])
+ useEffect(() => { if (!map || !requestedMechanism || !map.foundations.classes.some(item => item.id === requestedMechanism)) return; const frame = requestAnimationFrame(() => document.querySelector('.reaction-knowledge')?.scrollIntoView({ block: 'start' })); return () => cancelAnimationFrame(frame) }, [map])
  if (error) return <StatusScreen kind="error" title="Reaction map unavailable" message={error} onRetry={() => { setError(''); setMap(null); setRetry(value => value + 1) }} />
  if (!map) return <StatusScreen kind="loading" title="Loading reaction map" message="반응과 기전 데이터를 불러오고 있습니다…" />
  const label = (id: string) => map.nodes.find(node => node.id === id)?.label ?? id

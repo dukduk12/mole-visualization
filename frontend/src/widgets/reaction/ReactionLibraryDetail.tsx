@@ -1,0 +1,26 @@
+import type { MechanismClass, ReactionChanges, ReactionRule } from '../../entities/chemistry/api'
+
+type Props = { rule: ReactionRule; mechanism?: MechanismClass; onLoad: () => void }
+
+export function ReactionLibraryDetail({ rule, mechanism, onLoad }: Props) {
+  return <div className="reaction-library-detail">
+    <img src={`/api/reactions/${encodeURIComponent(rule.id)}/image`} alt={`${rule.name}: ${rule.example} gives ${rule.example_products}`} loading="lazy" />
+    <div className="reaction-library-meta" aria-label="Reaction classification"><span>{rule.category}</span><span>{rule.stress}</span></div>
+    <p className="reaction-library-description">{rule.description}</p>
+    <div className="reaction-library-conditions"><strong>Conditions</strong><span>{rule.conditions}</span></div>
+    <ChangeList changes={rule.changes} />
+    {rule.caveat && <p className="reaction-caveat"><strong>Limit</strong> {rule.caveat}</p>}
+    {mechanism && <div className="reaction-library-mechanism"><details className="reaction-knowledge"><summary>Mechanism steps</summary><ol>{rule.mechanism.map((step, index) => <li key={index}>{step.text}</li>)}</ol></details><a href={`/reaction-map?mechanism=${encodeURIComponent(mechanism.id)}`} aria-label={`Open ${mechanism.title} guide`}>Guide ↗</a></div>}
+    <div className="reaction-library-actions"><button type="button" onClick={onLoad}>Load reaction</button><References rule={rule} /></div>
+  </div>
+}
+
+function ChangeList({ changes }: { changes: ReactionChanges }) {
+  const items = [...changes.broken.map(label => ['broken', 'Broken', label]), ...changes.formed.map(label => ['formed', 'Formed', label]), ...changes.changed.map(label => ['changed', 'Changed', label])]
+  return items.length ? <div className="change-list">{items.map(([kind, title, label], index) => <span key={index} className={`change change-${kind}`}>{title} {label}</span>)}</div> : null
+}
+
+function References({ rule }: { rule: ReactionRule }) {
+  const external = rule.source_url && !rule.source_url.includes('wikipedia.org')
+  return <span className="reaction-references">{rule.textbook && <a href="https://www.cengage.com/c/organic-chemistry-9e-brown-iverson-anslyn-foote/9780357451861/" target="_blank" rel="noopener noreferrer" title="Publisher page; section citation is from the textbook">Brown 9e, §{rule.textbook} ↗</a>}{external && <a href={rule.source_url} target="_blank" rel="noopener noreferrer">{rule.source_title} ↗</a>}</span>
+}

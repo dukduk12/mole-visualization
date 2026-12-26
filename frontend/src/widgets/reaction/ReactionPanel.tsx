@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KetcherInstance } from '../../features/molecule-editor/ui/MoleculeEditor'
-import { chemistryApi, type ApplyOutcome, type MechanismClass, type ReactionCenter, type ReactionChanges, type ReactionPreview, type ReactionRule, type SimilarReaction } from '../../entities/chemistry/api'
+import { chemistryApi, type ApplyOutcome, type MechanismClass, type ReactionCenter, type ReactionPreview, type ReactionRule, type SimilarReaction } from '../../entities/chemistry/api'
+import { ReactionLibraryDetail } from './ReactionLibraryDetail'
 import './ReactionPanel.css'
 
 const COLORS = { broken: '#fda29b', formed: '#86e3a8', changed: '#fcd77a' }
@@ -36,7 +37,6 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  const [stresses, setStresses] = useState<string[]>([])
  const [classes, setClasses] = useState<MechanismClass[]>([])
  const [similar, setSimilar] = useState<SimilarReaction[]>([])
- const [showAllSimilar, setShowAllSimilar] = useState(false)
  const [category, setCategory] = useState('All')
  const [stress, setStress] = useState('All')
  const [filterOpen, setFilterOpen] = useState(false)
@@ -110,9 +110,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  const pageCount = Math.max(1, Math.ceil(rules.length / PAGE_SIZE))
  const current = Math.min(page, pageCount)
  const shown = rules.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
- const similarChoices = similar.filter(item => item.smirks !== smirks.trim())
- const visibleSimilar = showAllSimilar ? similarChoices : similarChoices.slice(0, 2)
- const select = (value: string) => { setShowAllSimilar(false); onSmirksChange(value) }
+ const select = (value: string) => onSmirksChange(value)
  const saveCustom = () => { const name = library.find(rule => rule.smirks === smirks.trim())?.name ?? `Custom rule ${custom.length + 1}`; setCustom(items => [...items, { id: crypto.randomUUID(), name, smirks: smirks.trim() }]) }
  const activeFilters = Number(category !== 'All') + Number(stress !== 'All')
  return <>
@@ -121,7 +119,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
    <div className="reaction-input-wrap"><textarea value={smirks} onChange={event => select(event.target.value)} placeholder="[C:1]=[O:2]>>[C:1]-[O:2]" aria-label="SMIRKS input" spellCheck={false} autoCapitalize="off" autoCorrect="off" /><button className="reaction-copy" type="button" onClick={() => void navigator.clipboard.writeText(smirks)} disabled={!smirks.trim()} aria-label="Copy SMIRKS" title="Copy SMIRKS"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
    {preview?.warning && <p className="reaction-warning">{preview.warning}</p>}
    <div className="reaction-controls"><label className="center-toggle"><input type="checkbox" checked={showCenter} onChange={event => setShowCenter(event.target.checked)} disabled={!preview} /> Highlight</label><button type="button" onClick={saveCustom} disabled={!preview || custom.some(rule => rule.smirks === smirks.trim())}>{custom.some(rule => rule.smirks === smirks.trim()) ? 'Saved' : 'Save'}</button></div>
-   {similarChoices.length > 0 && <section className="similar" aria-label="Similar reactions"><h3>Similar reactions <span>{similarChoices.length}</span></h3><table><thead><tr><th>Reaction</th><th>Similarity</th></tr></thead><tbody>{visibleSimilar.map(item => <tr key={item.id}><td><button type="button" onClick={() => select(item.smirks)} title={`Load ${item.name}`}>{item.name}</button></td><td>{Math.round(item.score * 100)}%</td></tr>)}</tbody></table>{similarChoices.length > 2 && <button className="similar-expand" type="button" aria-expanded={showAllSimilar} onClick={() => setShowAllSimilar(value => !value)}>{showAllSimilar ? 'Show less' : `Show all ${similarChoices.length}`}</button>}
+   {similar.length > 0 && <section className="similar" aria-label="Similar reactions"><h3>Similar reactions</h3><table><thead><tr><th>Reaction</th><th>Similarity</th></tr></thead><tbody>{similar.map(item => <tr key={item.id}><td><button type="button" onClick={() => select(item.smirks)} title={`Load ${item.name}`}>{item.name}</button></td><td>{Math.round(item.score * 100)}%</td></tr>)}</tbody></table>
    </section>}
   </section>
   <section className="card reaction-library" ref={filterRef}><h2>Reaction library</h2>
@@ -132,24 +130,10 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
    {custom.length > 0 && <div className="custom-rules"><h3>My rules</h3>{custom.map(rule => <div key={rule.id}><button onClick={() => select(rule.smirks)}>{rule.name}</button><button onClick={() => setCustom(items => items.filter(item => item.id !== rule.id))} aria-label={`Remove ${rule.name}`}>×</button></div>)}</div>}
    <div className="reaction-library-list">{shown.map(rule => <article key={rule.id} className={smirks.trim() === rule.smirks ? 'active' : ''}>
     <button className="reaction-library-row" onClick={() => setExpanded(expanded === rule.id ? null : rule.id)} aria-expanded={expanded === rule.id}><span><strong>{rule.name}</strong><small>{rule.transformation}</small></span><span className="reaction-library-chevron">{expanded === rule.id ? '−' : '+'}</span></button>
-    {expanded === rule.id && <div className="reaction-library-detail"><img src={`/api/reactions/${rule.id}/image`} alt={`${rule.name}: ${rule.example} gives ${rule.example_products}`} loading="lazy" /><dl><div><dt>Category</dt><dd>{rule.category} · {rule.topic}</dd></div><div><dt>Setting</dt><dd>{rule.stress}</dd></div><div><dt>Conditions</dt><dd>{rule.conditions}</dd></div><div><dt>Change</dt><dd>{rule.transformation}</dd></div></dl><p>{rule.description}</p><ChangeList changes={rule.changes} />{classes.find(item => item.id === rule.mechanism_class) && <details className="reaction-knowledge"><summary>{classes.find(item => item.id === rule.mechanism_class)?.title} · mechanism and trends</summary><strong>Steps for this rule and its stated reagents</strong><ol>{rule.mechanism.map((step,index) => <li key={index}>{step.text}</li>)}</ol><MechanismDetails item={classes.find(item => item.id === rule.mechanism_class)!} /></details>}{rule.caveat && <p className="reaction-caveat">Limit: {rule.caveat}</p>}<div className="reaction-library-actions"><button onClick={() => select(rule.smirks)}>Load reaction</button><References rule={rule} /></div></div>}
+    {expanded === rule.id && <ReactionLibraryDetail rule={rule} mechanism={classes.find(item => item.id === rule.mechanism_class)} onLoad={() => select(rule.smirks)} />}
    </article>)}</div>
    {!rules.length && !libraryError && <p className="muted">No reactions match.</p>}
    {pageCount > 1 && <nav className="reaction-library-pages" aria-label="Reaction library pages"><button onClick={() => { setPage(current - 1); listTop.current?.scrollIntoView({ block:'start' }) }} disabled={current === 1}>Previous</button><span>{current} / {pageCount}</span><button onClick={() => { setPage(current + 1); listTop.current?.scrollIntoView({ block:'start' }) }} disabled={current === pageCount}>Next</button></nav>}
   </section>
  </>
-}
-
-function ChangeList({ changes }: { changes: ReactionChanges }) {
- const items = [...changes.broken.map(label => ['broken', 'Broken', label]), ...changes.formed.map(label => ['formed', 'Formed', label]), ...changes.changed.map(label => ['changed', 'Changed', label])]
- return items.length ? <div className="change-list">{items.map(([kind,title,label],index) => <span key={index} className={`change change-${kind}`}>{title} {label}</span>)}</div> : null
-}
-
-function MechanismDetails({ item }: { item: MechanismClass }) {
- return <div className="mechanism-details"><p>{item.summary}</p><dl><div><dt>When</dt><dd>{item.substrate}</dd></div><div><dt>Rate</dt><dd>{item.rate}</dd></div><div><dt>Recognise</dt><dd>{item.recognise}</dd></div><div><dt>Stereochemistry</dt><dd>{item.stereochemistry}</dd></div></dl>{item.priorities.map(ladder => <div className="mechanism-priority" key={ladder.label}><strong>{ladder.label}</strong><span>{ladder.order.join(ladder.kind === 'order' ? ' > ' : ' → ')}</span><small>{ladder.note}</small></div>)}</div>
-}
-
-function References({ rule }: { rule: ReactionRule }) {
- const external = rule.source_url && !rule.source_url.includes('wikipedia.org')
- return <span className="reaction-references">{rule.textbook && <a href="https://www.cengage.com/c/organic-chemistry-9e-brown-iverson-anslyn-foote/9780357451861/" target="_blank" rel="noopener noreferrer" title="Publisher page; section citation is from the textbook">Brown 9e, §{rule.textbook} ↗</a>}{external && <a href={rule.source_url} target="_blank" rel="noopener noreferrer">{rule.source_title} ↗</a>}</span>
 }
