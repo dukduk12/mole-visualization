@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { chemistryApi, type MapEdge, type MechanismClass, type ReactionMapData } from '../../entities/chemistry/api'
 import { MechanismAnimation } from './MechanismAnimation'
+import { ReactionCoordinate } from './ReactionCoordinate'
+import { StereochemistryCue } from './StereochemistryCue'
+import './ReactionMechanismContext.css'
 import { MechanismTrends } from './MechanismTrends'
 import { Sn2Mechanism } from './Sn2Mechanism'
 import './ReactionMap.css'
@@ -18,27 +21,7 @@ const categoryDescriptions: Record<string, string> = {
  'Condensation & rearrangement':'작은 분자가 빠지며 결합하거나 원자단이 이동해 골격이 바뀝니다.',
 }
 const familyNames: Record<string, string> = { 'Substitution & elimination':'치환·제거', 'Addition to pi bonds':'π 결합 첨가', 'Aromatic chemistry':'방향족 화학', 'Carbonyl chemistry':'카보닐 화학', 'Radicals and light':'라디칼·광반응', 'Concerted reorganisation':'협동 재배열', Catalysis:'촉매 반응', Redox:'산화·환원', Hydrocarbons:'탄화수소', 'Halogen & metal':'할로젠·금속', 'Alcohols & ethers':'알코올·에터', Carbonyls:'카보닐', 'Acids & derivatives':'산·유도체', Nitrogen:'질소', Sulfur:'황', Aromatics:'방향족' }
-const classNames: Record<string, string> = { sn2:'SN2 · 이분자 친핵성 치환', alcohol_activation:'알코올 활성화 · 토실화', sn1:'SN1 · 카보양이온 치환', e2:'E2 · 이분자 제거', e1:'E1 · 카보양이온 제거', electrophilic_addition:'친전자성 첨가', concerted_addition:'협동적 π 결합 첨가', eas:'EAS · 친전자성 방향족 치환', snar:'SNAr · 친핵성 방향족 치환', acyl_substitution:'친핵성 아실 치환', carbonyl_addition:'카보닐 친핵성 첨가', enolate_chemistry:'알파 탄소 반응', radical_chain:'라디칼 연쇄 반응', pericyclic:'고리형 전자 재배열', catalytic_cycle:'전이금속 촉매 순환', rearrangement:'1,2-이동 재배열', redox_transfer:'전자 전달 산화·환원', photochemical:'광화학 반응' }
-const mechanismSummary: Record<string, string> = {
- sn2:'친핵체가 이탈기의 반대편에서 접근합니다. 새 결합 생성과 이탈기 분리는 동시에 일어나며, 입체중심이 있으면 공간 배열이 반전됩니다.',
- alcohol_activation:'알코올의 산소가 TsCl의 황을 공격해 OH를 좋은 이탈기인 OTs로 바꿉니다. 이 단계에서 탄소의 입체 배열은 보존됩니다.',
- sn1:'이탈기가 먼저 떠나 평면형 양이온성 중간체가 생긴 뒤 친핵체가 결합합니다.',
- e2:'염기가 수소를 떼는 동안 이탈기가 떠나고 이중 결합이 한 단계에서 형성됩니다.',
- e1:'이탈기가 먼저 떠나 카보양이온이 생긴 뒤, 염기가 이웃 탄소의 수소를 제거합니다.',
- electrophilic_addition:'π 결합이 친전자체와 결합한 뒤, 생긴 중간체에 친핵체가 더해집니다.',
- concerted_addition:'시약이 다중 결합의 두 원자에 한 단계로 더해지며 별도의 이온 중간체를 거치지 않습니다.',
- eas:'방향족 고리가 친전자체와 결합한 뒤 양성자를 잃어 방향족성을 회복합니다.',
- snar:'친핵체가 이탈기를 가진 고리 탄소에 더해지고, 이탈기가 떠나며 방향족성이 회복됩니다.',
- acyl_substitution:'친핵체가 카보닐 탄소에 더해져 사면체 중간체를 만든 뒤, 이탈기가 빠지며 C=O가 다시 형성됩니다.',
- carbonyl_addition:'친핵체가 카보닐 탄소를 공격하면 π 전자가 산소로 이동하고, 이후 양성자 이동이 일어납니다.',
- enolate_chemistry:'염기가 카보닐 옆 탄소의 수소를 제거해 친핵성 엔올레이트를 만듭니다.',
- radical_chain:'개시로 생긴 라디칼이 생성물과 새 라디칼을 만들며 연쇄 반응을 이어 갑니다.',
- pericyclic:'연결된 전자 경로를 따라 여러 결합이 한 단계에서 재배치됩니다.',
- catalytic_cycle:'금속 촉매가 반응 상대를 결합시키고 생성물을 내보낸 뒤 다시 반응에 참여합니다.',
- rearrangement:'원자단이 결합 전자쌍과 함께 이웃한 전자 부족 원자로 이동해 골격이 바뀝니다.',
- redox_transfer:'전자·수소화물·산소의 이동으로 원자의 산화 상태가 바뀝니다.',
- photochemical:'분자가 빛을 흡수해 들뜬 상태가 된 뒤 바닥 상태와 다른 경로로 반응합니다.',
-}
+const classNames: Record<string, string> = { sn2:'SN2 · 이분자 친핵성 치환', alcohol_activation:'알코올 활성화 · 토실화', sn1:'SN1 · 양이온성 치환', e2:'E2 · 이분자 제거', e1:'E1 · 카보양이온 제거', electrophilic_addition:'친전자성 첨가', concerted_addition:'협동적 π 결합 첨가', eas:'EAS · 친전자성 방향족 치환', snar:'SNAr · 친핵성 방향족 치환', acyl_substitution:'친핵성 아실 치환', carbonyl_addition:'카보닐 친핵성 첨가', nitrile_addition:'나이트릴 친핵성 첨가', amide_dehydration:'1차 아마이드 탈수', organocuprate_coupling:'유기구리 시약 커플링', enolate_chemistry:'알파 탄소 반응', radical_chain:'라디칼 연쇄 반응', pericyclic:'고리형 전자 재배열', catalytic_cycle:'전이금속 촉매 순환', rearrangement:'1,2-이동 재배열', redox_transfer:'전자 전달 산화·환원', photochemical:'광화학 반응' }
 const exampleNames: Record<string, string> = {
  epoxide_hydrolysis:'에폭사이드 가수분해', halide_to_alcohol:'할로알케인의 알코올 치환', tosylation:'알코올의 토실화', acetal_hydrolysis:'아세탈 가수분해', dehydrohalogenation:'할로젠화수소 제거', alcohol_dehydration:'알코올 탈수', alkene_hydrohalogenation:'알켄에 할로젠화수소 첨가', epoxidation:'알켄 에폭시화', aromatic_nitration:'방향족 나이트로화', snar:'친핵성 방향족 치환', ester_hydrolysis:'에스터 가수분해', imine_hydrolysis:'이민 가수분해', michael_addition:'마이클 첨가', benzylic_oxidation:'벤질 위치 산화', allylic_bromination:'알릴 위치 브로민화', diels_alder:'딜스–알더 고리첨가', alkene_hydrogenation:'알켄 수소화', suzuki_coupling:'스즈키 교차 커플링', hofmann_rearrangement:'호프만 재배열', primary_alcohol_oxidation:'1차 알코올의 알데하이드 산화', norrish_type_i:'노리시 I형 절단',
 }
@@ -59,7 +42,7 @@ export function ReactionMap() {
  const relevant = (edge: MapEdge) => (!group || edge.from === group) && (!category || edge.rules.some(rule => rule.category === category))
  const related = picked ? picked.rules : group ? map.edges.filter(edge => edge.from === group).flatMap(edge => edge.rules) : []
  const activeClass = map.foundations.classes.find(item => item.id === knowledge)
- const preferredExample: Record<string, string> = { acyl_substitution:'saponification', radical_chain:'allylic_bromination', catalytic_cycle:'suzuki_coupling', carbonyl_addition:'grignard_addition', enolate_chemistry:'michael_addition', rearrangement:'pinacol_rearrangement', photochemical:'norrish_type_i' }
+ const preferredExample: Record<string, string> = { sn1:'acetal_hydrolysis', sn2:'halide_to_alcohol', e1:'alcohol_dehydration', e2:'dehydrohalogenation', eas:'aromatic_nitration', snar:'snar', concerted_addition:'epoxidation', pericyclic:'diels_alder', acyl_substitution:'saponification', radical_chain:'allylic_bromination', catalytic_cycle:'suzuki_coupling', carbonyl_addition:'grignard_addition', enolate_chemistry:'michael_addition', rearrangement:'pinacol_rearrangement', photochemical:'norrish_type_i' }
  const representativeId = activeClass?.rules.find(id => id === preferredExample[activeClass.id] && map.edges.some(edge => edge.rules.some(rule => rule.id === id))) ?? activeClass?.rules.find(id => map.edges.some(edge => edge.rules.some(rule => rule.id === id)))
  const representative = representativeId ? map.edges.flatMap(edge => edge.rules).find(rule => rule.id === representativeId) : null
  return <main className="reaction-map-page">
@@ -81,8 +64,9 @@ export function ReactionMap() {
 }
 
 function KnowledgeCard({ item, example }: { item: MechanismClass; example: { id: string; name: string } | null }) {
- return <article className="reaction-knowledge-card"><h3>{classNames[item.id] ?? item.title}</h3><p>{mechanismSummary[item.id] ?? item.summary}</p>
+ return <article className="reaction-knowledge-card"><h3>{classNames[item.id] ?? item.title}</h3>
   {item.id==='sn2'?<Sn2Mechanism />:<MechanismAnimation id={item.id} />}
+  <div className="reaction-mechanism-context"><ReactionCoordinate id={item.id} /><StereochemistryCue id={item.id} /></div>
   {!['sn1', 'sn2'].includes(item.id) && example && <figure className="reaction-knowledge-example"><img src={`/api/reactions/${encodeURIComponent(example.id)}/image`} alt={`${example.name}의 반응물과 생성물`} loading="lazy" /><figcaption><a href={`/?mode=reaction&rule=${encodeURIComponent(example.id)}`}>{example.name} ↗</a></figcaption></figure>}
   <MechanismTrends item={item} />
   <small className="reaction-knowledge-source">출처: <a href={item.id === 'photochemical' ? 'https://goldbook.iupac.org/terms/view/P04585' : 'https://www.cengage.com/c/organic-chemistry-9e-brown-iverson-anslyn-foote/9780357451861/'} target="_blank" rel="noopener noreferrer">{item.source.replace('Brown, Organic Chemistry 9e,', 'Brown 유기화학 9판,')} ↗</a></small></article>

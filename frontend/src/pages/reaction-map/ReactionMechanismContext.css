@@ -1,0 +1,3 @@
+.reaction-mechanism-context{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px}
+.reaction-mechanism-context:empty{display:none}
+.reaction-mechanism-context>*{min-width:0;margin:0}

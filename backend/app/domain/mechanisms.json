@@ -126,6 +126,20 @@
       "source": "Brown, Organic Chemistry 9e, 20.3",
       "summary": "The molecule absorbs a photon and an electron is promoted (n to pi* or pi to pi*), giving a short-lived, reactive excited state.",
       "use_when": "The reaction needs UV or visible light and the molecule has a suitable chromophore."
+    },
+    {
+      "id": "homolysis",
+      "title": "Homolytic bond cleavage",
+      "source": "IUPAC Gold Book, homolysis",
+      "summary": "A bond breaks with one electron going to each fragment, giving radicals.",
+      "use_when": "Light or radical chemistry splits a bond evenly rather than heterolytically."
+    },
+    {
+      "id": "hydrogen_atom_transfer",
+      "title": "Hydrogen atom transfer",
+      "source": "IUPAC Gold Book, hydrogen atom transfer",
+      "summary": "A hydrogen atom moves with one electron, producing or moving a radical without implying chain propagation.",
+      "use_when": "A photochemical or radical intermediate abstracts H from another site."
     }
   ],
   "families": [
@@ -508,7 +522,7 @@
           "text": "The imidic acid tautomerises to the more stable amide."
         }
       ],
-      "mechanism_class": "acyl_substitution"
+      "mechanism_class": "nitrile_addition"
     },
     "nitrile_to_acid": {
       "textbook": "18.5",
@@ -652,16 +666,16 @@
       "to_group": "amine",
       "mechanism": [
         {
+          "element": "take_proton",
+          "text": "For an N-H carbamate, base removes the N-H proton."
+        },
+        {
+          "element": "break_bond",
+          "text": "Alkoxide leaves as an isocyanate forms; other substituted carbamates may instead undergo carbonyl addition."
+        },
+        {
           "element": "make_bond",
-          "text": "Water or hydroxide attacks the carbamate carbonyl."
-        },
-        {
-          "element": "break_bond",
-          "text": "The alkoxide leaves, giving a carbamic acid."
-        },
-        {
-          "element": "break_bond",
-          "text": "The carbamic acid loses CO2 and releases the amine."
+          "text": "Water adds to the isocyanate; the carbamic acid then releases CO2 and amine."
         }
       ],
       "mechanism_class": "acyl_substitution"
@@ -672,16 +686,16 @@
       "to_group": "amine",
       "mechanism": [
         {
+          "element": "take_proton",
+          "text": "Proton transfer in an N-H urea prepares elimination of an amine."
+        },
+        {
+          "element": "break_bond",
+          "text": "Elimination yields an isocyanate and an amine rather than direct substitution at the urea carbonyl."
+        },
+        {
           "element": "make_bond",
-          "text": "Water or hydroxide attacks the urea carbonyl, which is less electrophilic than an amide because two nitrogens donate into it."
-        },
-        {
-          "element": "break_bond",
-          "text": "One amine leaves, giving a carbamic acid."
-        },
-        {
-          "element": "break_bond",
-          "text": "The carbamic acid loses CO2 and releases the second amine."
+          "text": "Water adds to the isocyanate; carbamic acid decarboxylates to the second amine."
         }
       ],
       "mechanism_class": "acyl_substitution"
@@ -732,7 +746,7 @@
           "text": "The hemiacetal falls apart into the carbonyl and the alcohol."
         }
       ],
-      "mechanism_class": "sn1"
+      "mechanism_class": "electrophilic_addition"
     },
     "primary_alcohol_oxidation": {
       "textbook": "10.8, Mechanisms 10.8 to 10.10",
@@ -745,7 +759,7 @@
         },
         {
           "element": "take_proton",
-          "text": "A base removes the hydrogen on the alcohol carbon."
+          "text": "The activated alcohol loses its alpha hydrogen; chromate esters eliminate directly, whereas Swern oxidation first forms a sulfur ylide."
         },
         {
           "element": "break_bond",
@@ -812,7 +826,7 @@
           "text": "The aldehyde hydrogen is lost as the reduced oxidant leaves, giving the carboxylic acid."
         }
       ],
-      "mechanism_class": "carbonyl_addition"
+      "mechanism_class": "redox_transfer"
     },
     "benzylic_oxidation": {
       "textbook": "21.5",
@@ -820,15 +834,15 @@
       "to_group": "carboxylic_acid",
       "mechanism": [
         {
-          "element": "radical_propagation",
-          "text": "The oxidant abstracts a benzylic hydrogen; the ring stabilises the benzylic radical."
+          "element": "electron_transfer",
+          "text": "Hot permanganate oxidises the benzylic C–H position in successive oxygen-transfer steps; this is not a radical chain."
         },
         {
           "element": "make_bond",
-          "text": "Repeated oxidation at that carbon cuts the chain back to a single carboxylic acid carbon."
+          "text": "Further oxidation of the benzylic carbon gives the carboxylic acid."
         }
       ],
-      "mechanism_class": "radical_chain"
+      "mechanism_class": "redox_transfer"
     },
     "sulfide_oxidation": {
       "textbook": "11.12",
@@ -885,18 +899,18 @@
       "mechanism": [
         {
           "element": "take_proton",
-          "text": "Thiols are fairly acidic, so some are present as thiolate."
+          "text": "Base can generate some thiolate from the thiol."
         },
         {
           "element": "electron_transfer",
-          "text": "The oxidant (often air with a trace metal) removes one electron, giving a thiyl radical."
+          "text": "An oxidant such as iodine or peroxide oxidises sulfur to a reactive sulfur intermediate."
         },
         {
-          "element": "radical_termination",
-          "text": "Two thiyl radicals pair up into the S-S bond."
+          "element": "make_bond",
+          "text": "A second sulfur nucleophile forms the S–S bond. Air and metal catalysis may follow a different path."
         }
       ],
-      "mechanism_class": "radical_chain"
+      "mechanism_class": "redox_transfer"
     },
     "epoxidation": {
       "textbook": "11.8, Mechanism 11.4",
@@ -936,7 +950,7 @@
           "text": "Ozone adds across the alkene, giving a molozonide."
         },
         {
-          "element": "break_bond",
+          "element": "pericyclic",
           "text": "The molozonide splits into a carbonyl and a carbonyl oxide."
         },
         {
@@ -1000,15 +1014,15 @@
       "to_group": "carboxylic_acid",
       "mechanism": [
         {
-          "element": "make_bond",
-          "text": "The open-chain aldehyde form adds the oxidant (Br2 in water, or Ag+ in Tollens)."
+          "element": "electron_transfer",
+          "text": "In bromine water, the cyclic hemiacetal is oxidised to a lactone; Tollens and Fehling use different basic pathways."
         },
         {
           "element": "break_bond",
-          "text": "Loss of the aldehyde hydrogen gives the aldonic acid."
+          "text": "The lactone hydrolyses to the aldonic acid."
         }
       ],
-      "mechanism_class": "carbonyl_addition"
+      "mechanism_class": "redox_transfer"
     },
     "phenol_oxidation": {
       "textbook": "21.4",
@@ -1053,7 +1067,7 @@
       "mechanism": [
         {
           "element": "photoexcitation",
-          "text": "A dye absorbs light and passes its energy to O2, giving singlet oxygen."
+          "text": "Singlet oxygen reacts along a strongly asynchronous ene pathway without a stable isolated intermediate."
         },
         {
           "element": "pericyclic",
@@ -1281,7 +1295,7 @@
       "mechanism": [
         {
           "element": "make_bond",
-          "text": "PPh3 (or hydrogen on the catalyst) attacks the terminal azide nitrogen."
+          "text": "In the Staudinger route, PPh3 attacks terminal azide nitrogen. Catalytic H2 reduction proceeds on a surface instead."
         },
         {
           "element": "break_bond",
@@ -1300,16 +1314,16 @@
       "to_group": "alkane",
       "mechanism": [
         {
-          "element": "oxidative_addition",
-          "text": "H2 adds to the metal surface, splitting into metal-bound hydrogen atoms."
+          "element": "make_bond",
+          "text": "H2 dissociatively adsorbs on the Pd surface as metal-bound hydrogen atoms."
         },
         {
-          "element": "insertion",
-          "text": "The alkene binds and one hydrogen moves to a carbon."
+          "element": "make_bond",
+          "text": "The alkene adsorbs and receives one surface hydrogen, giving a reversible half-hydrogenated surface species."
         },
         {
-          "element": "reductive_elimination",
-          "text": "The second hydrogen moves over and the alkane leaves; both H atoms arrive on the same face."
+          "element": "make_bond",
+          "text": "Transfer of a second hydrogen and desorption give the alkane; syn delivery is common but isomerisation can occur."
         }
       ],
       "mechanism_class": "catalytic_cycle"
@@ -1421,7 +1435,7 @@
       "mechanism": [
         {
           "element": "electron_transfer",
-          "text": "The zinc surface supplies electrons to the protonated carbonyl."
+          "text": "A proposed surface electron-transfer pathway begins at zinc; the detailed Clemmensen mechanism is not established."
         },
         {
           "element": "add_proton",
@@ -1456,8 +1470,8 @@
           "text": "The ketone absorbs light and reaches its n-pi* triplet state."
         },
         {
-          "element": "radical_propagation",
-          "text": "The excited oxygen abstracts a hydrogen from the donor, giving a ketyl radical."
+          "element": "hydrogen_atom_transfer",
+          "text": "Excited benzophenone abstracts hydrogen from isopropanol, giving a ketyl radical without a propagation chain."
         },
         {
           "element": "radical_termination",
@@ -1585,11 +1599,11 @@
       "mechanism": [
         {
           "element": "make_bond",
-          "text": "The alcohol oxygen attacks SOCl2 (or is protonated by HCl), turning OH into a good leaving group."
+          "text": "The alcohol oxygen attacks SOCl2 to form a chlorosulfite leaving group under pyridine."
         },
         {
           "element": "concerted",
-          "text": "Chloride displaces that group from the carbon; tertiary alcohols ionise first instead."
+          "text": "Chloride attacks the carbon from the back as the activated oxygen group departs, giving inversion at a stereogenic carbon."
         }
       ],
       "mechanism_class": "sn2"
@@ -1665,7 +1679,7 @@
         },
         {
           "element": "break_bond",
-          "text": "The C-Cl bond breaks, giving a carbocation, which can rearrange first."
+          "text": "The Lewis acid activates the C-Cl bond; a secondary or tertiary electrophile may form an ion pair before aromatic attack."
         },
         {
           "element": "make_bond",
@@ -1713,7 +1727,7 @@
         },
         {
           "element": "transmetalation",
-          "text": "Base activates the boronic acid and its aryl group moves to palladium."
+          "text": "Base can generate Pd-OH and/or an activated boronate before transmetalation; the dominant path depends on conditions."
         },
         {
           "element": "reductive_elimination",
@@ -1836,8 +1850,12 @@
       "to_group": "diazonium",
       "mechanism": [
         {
-          "element": "make_bond",
-          "text": "Nitrous acid, formed from NaNO2 and HCl, gives the nitrosyl cation NO+."
+          "element": "add_proton",
+          "text": "Acid protonates nitrous acid, converting OH into a water leaving group."
+        },
+        {
+          "element": "break_bond",
+          "text": "Water leaves to form the nitrosonium electrophile NO+."
         },
         {
           "element": "make_bond",
@@ -1857,18 +1875,14 @@
       "mechanism": [
         {
           "element": "electron_transfer",
-          "text": "Cu(I) gives one electron to the diazonium ion."
+          "text": "Cu(I) transfers an electron to the diazonium ion; N2 loss gives an aryl radical."
         },
         {
-          "element": "break_bond",
-          "text": "N2 leaves, giving an aryl radical."
-        },
-        {
-          "element": "radical_propagation",
-          "text": "The aryl radical takes the halide from copper, regenerating Cu(I)."
+          "element": "make_bond",
+          "text": "The aryl radical receives halogen from Cu(II)X, forming Ar–X and regenerating Cu(I)."
         }
       ],
-      "mechanism_class": "radical_chain"
+      "mechanism_class": "catalytic_cycle"
     },
     "azo_coupling": {
       "textbook": "23.8",
@@ -1909,14 +1923,14 @@
       "mechanism": [
         {
           "element": "oxidative_addition",
-          "text": "The cuprate copper inserts into the C-X bond."
+          "text": "A primary alkyl halide undergoes SN2-like oxidative addition to the cuprate copper; the copper-bound methyl in the template stands for one group of R2CuLi."
         },
         {
           "element": "reductive_elimination",
           "text": "The two carbon groups on copper join and leave."
         }
       ],
-      "mechanism_class": "sn2"
+      "mechanism_class": "organocuprate_coupling"
     },
     "sonogashira": {
       "textbook": "24.5",
@@ -2012,7 +2026,7 @@
           "text": "The aryl ester absorbs UV light."
         },
         {
-          "element": "break_bond",
+          "element": "homolysis",
           "text": "The O-acyl bond splits evenly into a phenoxy radical and an acyl radical held together in the solvent cage."
         },
         {
@@ -2032,7 +2046,7 @@
       "to_group": "haloalkane",
       "mechanism": [
         {
-          "element": "photoexcitation",
+          "element": "radical_initiation",
           "text": "UV light splits Cl2 into two chlorine atoms."
         },
         {
@@ -2042,6 +2056,10 @@
         {
           "element": "radical_propagation",
           "text": "The alkyl radical takes a chlorine atom from Cl2."
+        },
+        {
+          "element": "radical_termination",
+          "text": "Radicals eventually combine and terminate the chain."
         }
       ],
       "mechanism_class": "radical_chain"
@@ -2264,8 +2282,8 @@
           "text": "Loss of a proton gives the organomercury alcohol."
         },
         {
-          "element": "break_bond",
-          "text": "NaBH4 replaces mercury with hydrogen."
+          "element": "electron_transfer",
+          "text": "NaBH4 replaces mercury with hydrogen through a radical demercuration path; this stage is not stereospecific."
         }
       ],
       "mechanism_class": "electrophilic_addition"
@@ -2560,7 +2578,7 @@
           "text": "The activated oxygen leaves as a second N-H proton is removed, giving the triple bond."
         }
       ],
-      "mechanism_class": "acyl_substitution"
+      "mechanism_class": "amide_dehydration"
     },
     "hemiacetal_formation": {
       "textbook": "16.7, Mechanisms 16.6 and 16.7",
@@ -2684,11 +2702,11 @@
           "text": "The ketone absorbs light (n to pi*)."
         },
         {
-          "element": "break_bond",
+          "element": "homolysis",
           "text": "A bond next to the carbonyl splits evenly, giving an acyl and an alkyl radical."
         },
         {
-          "element": "break_bond",
+          "element": "homolysis",
           "text": "The acyl radical loses CO."
         },
         {
@@ -2708,11 +2726,11 @@
           "text": "The ketone absorbs light (n to pi*)."
         },
         {
-          "element": "radical_propagation",
-          "text": "The excited oxygen abstracts a hydrogen from the gamma carbon through a six-membered ring, giving a 1,4-biradical."
+          "element": "hydrogen_atom_transfer",
+          "text": "Excited oxygen abstracts a gamma hydrogen intramolecularly, generating a 1,4-biradical without a radical chain."
         },
         {
-          "element": "break_bond",
+          "element": "homolysis",
           "text": "The bond between the alpha and beta carbons splits, giving an alkene and an enol."
         },
         {
@@ -2732,7 +2750,7 @@
           "text": "The carbonyl absorbs light and reaches an excited state."
         },
         {
-          "element": "radical_propagation",
+          "element": "make_bond",
           "text": "The excited oxygen bonds to one alkene carbon, giving a biradical."
         },
         {
@@ -2749,14 +2767,18 @@
       "mechanism": [
         {
           "element": "photoexcitation",
-          "text": "One alkene (usually an enone) absorbs light."
+          "text": "An enone absorbs light and can reach an excited triplet state."
         },
         {
-          "element": "pericyclic",
-          "text": "The excited alkene adds to a second alkene across both ends. This [2+2] is allowed by light but not by heat."
+          "element": "make_bond",
+          "text": "The excited enone forms one C–C bond with an alkene, giving a 1,4-biradical."
+        },
+        {
+          "element": "make_bond",
+          "text": "Biradical closure forms the cyclobutane ring; alkene stereochemistry need not be retained."
         }
       ],
-      "mechanism_class": "pericyclic"
+      "mechanism_class": "photochemical"
     },
     "photo_electrocyclization": {
       "textbook": "20.4",
@@ -2788,8 +2810,8 @@
           "text": "The carbanion attacks the carbonyl carbon."
         },
         {
-          "element": "pericyclic",
-          "text": "An oxaphosphetane forms and splits into the alkene and a water-soluble phosphate."
+          "element": "make_bond",
+          "text": "Intramolecular O-to-P attack closes an oxaphosphetane, which then fragments to alkene and phosphate."
         }
       ],
       "mechanism_class": "carbonyl_addition"
@@ -2805,7 +2827,7 @@
         },
         {
           "element": "break_bond",
-          "text": "The oxygen and the silicon group are eliminated together, giving the alkene."
+          "text": "The beta-hydroxysilane eliminates by anti stereochemistry under acid or syn under base, giving the alkene."
         }
       ],
       "mechanism_class": "carbonyl_addition"
@@ -2946,6 +2968,10 @@
         {
           "element": "break_bond",
           "text": "Water leaves and the C=O re-forms; every step is reversible, so water is removed to push it forward."
+        },
+        {
+          "element": "take_proton",
+          "text": "The protonated ester loses H+ to regenerate the acid catalyst."
         }
       ],
       "mechanism_class": "acyl_substitution"
@@ -3337,7 +3363,7 @@
       "mechanism": [
         {
           "element": "take_proton",
-          "text": "Base removes an N-H proton and the nitrogen is brominated, twice over."
+          "text": "Base removes one N–H proton; bromination gives an N-bromoamide. A second deprotonation precedes migration."
         },
         {
           "element": "shift_1_2",
@@ -3616,8 +3642,12 @@
           "text": "Hydrazoic acid adds to the carbonyl carbon."
         },
         {
+          "element": "break_bond",
+          "text": "The azidohydrin dehydrates to an iminodiazonium intermediate."
+        },
+        {
           "element": "shift_1_2",
-          "text": "A carbon group moves to nitrogen as N2 leaves."
+          "text": "The group anti to the diazonium leaving group migrates as N2 leaves, yielding a nitrilium ion."
         },
         {
           "element": "tautomerism",
@@ -3794,24 +3824,38 @@
       "substrate": "Alcohols with an oxygen lone pair can form sulfonate esters.",
       "stereochemistry": "Configuration at the alcohol carbon is retained during tosylation; a later carbon-centred SN2 substitution inverts it.",
       "recognise": "TsCl and pyridine convert R–OH to R–OTs before a later substitution or elimination.",
-      "steps": ["make_bond", "break_bond", "take_proton"],
+      "steps": [
+        "make_bond",
+        "break_bond",
+        "take_proton"
+      ],
       "priorities": [
         {
           "label": "Stereochemistry",
           "kind": "cases",
-          "order": ["R–OH → R–OTs: retention", "R–OTs → R–Nu by SN2: inversion"],
+          "order": [
+            "R–OH → R–OTs: retention",
+            "R–OTs → R–Nu by SN2: inversion"
+          ],
           "note": "Tosylation occurs at oxygen/sulfur; the carbon–oxygen bond remains intact."
         },
         {
           "label": "Leaving group activation",
           "kind": "cases",
-          "order": ["OH: poor leaving group", "OTs: good leaving group"],
+          "order": [
+            "OH: poor leaving group",
+            "OTs: good leaving group"
+          ],
           "note": "Sulfonate stabilises the negative charge after it departs."
         },
         {
           "label": "Base role",
           "kind": "sequence",
-          "order": ["oxygen attacks sulfur", "chloride departs", "pyridine removes H+"],
+          "order": [
+            "oxygen attacks sulfur",
+            "chloride departs",
+            "pyridine removes H+"
+          ],
           "note": "Pyridine traps acid formed during sulfonylation; it does not invert the alcohol carbon."
         }
       ]
@@ -3821,7 +3865,7 @@
       "title": "SN1 — substitution through a cation",
       "family": "Substitution & elimination",
       "source": "Brown, Organic Chemistry 9e, 9.2 and 9.3",
-      "summary": "The leaving group goes first and leaves a carbocation, which the nucleophile then captures.",
+      "summary": "Ionisation gives a planar cationic intermediate, then a nucleophile can attack. Acetals and glycosides form oxygen-stabilised oxocarbenium ions rather than simple alkyl carbocations.",
       "rate": "Rate = k[substrate]. Only the ionisation matters, because it is the slow step.",
       "substrate": "Tertiary > secondary > primary, the same order as carbocation stability. An oxygen or a ring next door helps a lot.",
       "stereochemistry": "The cation is flat, so the nucleophile arrives from either face and a single enantiomer becomes a mixture.",
@@ -4049,7 +4093,7 @@
       "title": "One-step addition across a pi bond",
       "family": "Addition to pi bonds",
       "source": "Brown, Organic Chemistry 9e, 6.5 and 6.6",
-      "summary": "The reagent adds to both carbons at once, with no ion or radical in between.",
+      "summary": "The representative epoxidation bond-forming step is concerted; some rules in this family have later oxidation or hydrolysis stages.",
       "rate": "One step, so there is nothing to trap or rearrange.",
       "substrate": "Electron-rich alkenes react faster with electrophilic oxidants such as a peroxyacid.",
       "stereochemistry": "Both new bonds form on the same face, which is why these give syn products.",
@@ -4463,7 +4507,7 @@
       "title": "Pericyclic reaction",
       "family": "Concerted reorganisation",
       "source": "Brown, Organic Chemistry 9e, 20.4 to 20.6",
-      "summary": "Bonds form and break together around a closed loop of atoms, in one step with no intermediate.",
+      "summary": "The representative Diels-Alder bond-forming step follows a cyclic electron path; some rules in this family contain more than one elementary stage.",
       "rate": "One step, with a highly ordered transition state.",
       "substrate": "The pieces must be able to reach the ring shape; a diene, for instance, has to be able to sit s-cis.",
       "stereochemistry": "Tightly controlled, and it changes between heat and light: a [2+2] needs light, a [4+2] runs on heat.",
@@ -4517,7 +4561,7 @@
       "title": "Transition metal catalytic cycle",
       "family": "Catalysis",
       "source": "Brown, Organic Chemistry 9e, 24.2 and 24.5",
-      "summary": "The metal picks up both partners, joins them, and is released unchanged to start again.",
+      "summary": "A catalyst or mediator is regenerated after several elementary stages. The order and chemistry of those stages depend on the individual rule; Sandmeyer uses a Cu(I)/Cu(II) electron-transfer cycle.",
       "rate": "Turnover is set by the slowest step of the cycle, so the catalyst is used in small amounts.",
       "substrate": "Aryl and vinyl halides work well; alkyl halides with beta hydrogens tend to fall apart on the metal.",
       "stereochemistry": "Alkene geometry is usually kept, and chiral ligands can choose a face.",
@@ -4674,7 +4718,7 @@
       "title": "Photochemical reaction",
       "family": "Radicals and light",
       "source": "IUPAC Gold Book, photochemical reaction",
-      "summary": "The molecule absorbs a photon and reacts from an excited state, which is a different molecule chemically from the ground state.",
+      "summary": "Light absorption can access an excited-state pathway; subsequent radical, concerted or stepwise chemistry depends on the substrate.",
       "rate": "Depends on light intensity and wavelength, not on heating.",
       "substrate": "Needs a chromophore: a carbonyl n to pi* band, or a conjugated system.",
       "stereochemistry": "Excited states and biradicals are usually free to rotate, so selectivity is low.",
@@ -4715,6 +4759,143 @@
             "singlet: concerted"
           ],
           "note": "Intersystem crossing lets a long-lived triplet react one bond at a time."
+        }
+      ]
+    },
+    {
+      "id": "nitrile_addition",
+      "title": "Nucleophilic addition to nitriles",
+      "family": "Addition to pi bonds",
+      "source": "OpenStax Organic Chemistry, 20.7",
+      "summary": "A nucleophile adds to C≡N; proton transfer and tautomerism give the amide without expelling a leaving group.",
+      "rate": "The reagent and substrate control the rate; the net SMIRKS does not determine a rate law.",
+      "substrate": "Nitriles under aqueous acid or base.",
+      "stereochemistry": "No stereochemical outcome is specified by this net transformation.",
+      "recognise": "Water adds across a nitrile to give an amide.",
+      "steps": [
+        "make_bond",
+        "add_proton",
+        "tautomerism"
+      ],
+      "priorities": [
+        {
+          "label": "Substrate",
+          "kind": "cases",
+          "order": [
+            "nitrile C-N triple bond",
+            "amide after addition and tautomerism"
+          ],
+          "note": "Hydration adds across C-N before any amide hydrolysis."
+        },
+        {
+          "label": "Conditions",
+          "kind": "cases",
+          "order": [
+            "acid-catalysed hydration",
+            "base-catalysed hydration"
+          ],
+          "note": "Acid and base have different proton-transfer sequences."
+        },
+        {
+          "label": "Net result",
+          "kind": "cases",
+          "order": [
+            "nitrile to amide",
+            "further hydrolysis to acid is a separate stage"
+          ],
+          "note": "The template stops at amide."
+        }
+      ]
+    },
+    {
+      "id": "amide_dehydration",
+      "title": "Dehydration of primary amides",
+      "family": "Substitution & elimination",
+      "source": "OpenStax Organic Chemistry, 20.7",
+      "summary": "O-activation and proton removal eliminate water equivalents to form a nitrile. This is not acyl substitution.",
+      "rate": "The reagent and substrate control the rate; the net SMIRKS does not determine a rate law.",
+      "substrate": "Primary carboxamides.",
+      "stereochemistry": "No stereochemical outcome is specified by this net transformation.",
+      "recognise": "Primary amide plus a dehydrating agent.",
+      "steps": [
+        "make_bond",
+        "take_proton",
+        "break_bond"
+      ],
+      "priorities": [
+        {
+          "label": "Substrate",
+          "kind": "cases",
+          "order": [
+            "primary carboxamide",
+            "urea or carbamate: excluded"
+          ],
+          "note": "Only the primary carboxamide motif matches this pathway."
+        },
+        {
+          "label": "Activation",
+          "kind": "cases",
+          "order": [
+            "P2O5",
+            "POCl3",
+            "SOCl2"
+          ],
+          "note": "An electrophilic dehydrating reagent activates oxygen."
+        },
+        {
+          "label": "Elimination",
+          "kind": "cases",
+          "order": [
+            "O activation",
+            "N proton removal",
+            "C-N triple bond formation"
+          ],
+          "note": "The net product is a nitrile, not an acyl substitution product."
+        }
+      ]
+    },
+    {
+      "id": "organocuprate_coupling",
+      "title": "Organocuprate coupling",
+      "family": "Substitution & elimination",
+      "source": "Bertz et al., JACS 2007, 129, 7208",
+      "summary": "A cuprate transfers an organic group to a primary alkyl halide through copper-mediated substitution.",
+      "rate": "A single universal rate law is not implied by the template.",
+      "substrate": "Primary alkyl halides; tertiary substrates usually eliminate.",
+      "stereochemistry": "Secondary centres can invert in an SN2-like oxidative addition; this template limits the substrate to primary sites.",
+      "recognise": "Lithium dialkylcuprate and a primary alkyl halide.",
+      "steps": [
+        "oxidative_addition",
+        "reductive_elimination"
+      ],
+      "priorities": [
+        {
+          "label": "Substrate",
+          "kind": "cases",
+          "order": [
+            "primary alkyl halide",
+            "secondary: sensitive to conditions",
+            "tertiary: elimination favoured"
+          ],
+          "note": "Steric hindrance limits carbon substitution."
+        },
+        {
+          "label": "Reagent",
+          "kind": "cases",
+          "order": [
+            "R2CuLi",
+            "R-Cu in template is shorthand"
+          ],
+          "note": "The copper-bound organic group in SMIRKS does not depict the whole reagent."
+        },
+        {
+          "label": "Bond changes",
+          "kind": "cases",
+          "order": [
+            "C-X activation",
+            "C-C formation"
+          ],
+          "note": "The copper-mediated sequence differs from a free-nucleophile one-step SN2."
         }
       ]
     }

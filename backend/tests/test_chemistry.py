@@ -167,7 +167,7 @@ class ChemistryApiTests(unittest.TestCase):
         by_id = {rule['id']: rule for rule in library}
         self.assertEqual(by_id['ester_hydrolysis']['example_products'], 'CC(=O)O.O=C(O)c1ccccc1O')
         self.assertEqual(by_id['nitro_reduction']['example_products'], 'Nc1ccccc1')
-        self.assertEqual(by_id['diels_alder']['example_products'], 'C1=CCCCC1')
+        self.assertEqual(by_id['diels_alder']['example_products'], 'O=C1OC(=O)C2CC=CCC12')
         # Markovnikov and anti-Markovnikov additions must differ on the same alkene.
         self.assertEqual(by_id['alkene_hydration']['example_products'], 'CC(C)O')
         self.assertEqual(by_id['hydroboration_oxidation']['example_products'], 'CCCO')
@@ -192,6 +192,50 @@ class ChemistryApiTests(unittest.TestCase):
                 caveat = library[rule_id]['caveat']
                 self.assertTrue(caveat.strip(), 'rule over-matches but declares nothing')
                 self.assertIn(wrong_group.split()[-1], caveat.lower())
+
+    def test_mechanism_audit_excludes_counterexample_substrates(self):
+        """Net templates must not suggest these documented wrong reaction families."""
+        rules = {rule['id']: rule for rule in self.client.get('/api/reactions/library').json()['reactions']}
+        counterexamples = (
+            ('aldose_reduction', 'CN(C)C=O', 0),  # formamide, not an aldose
+            ('aldose_oxidation', 'COC=O', 0),  # formate ester
+            ('hofmann_elimination', 'CC[N+](=O)[O-]', 0),  # nitro, not ammonium
+            ('alcohol_dehydration', 'CCO', 0),  # primary alcohol, not E1
+            ('amide_dehydration', 'NC(N)=O', 0),  # urea, not carboxamide
+            ('amide_dehydration', 'COC(N)=O', 0),  # carbamate
+            ('grignard_formation', 'CC(=O)Cl', 0),  # acyl halide
+            ('claisen_condensation', 'CCOC(=O)C(C)C', 1),  # one alpha H only
+        )
+        for rule_id, smiles, template_index in counterexamples:
+            with self.subTest(rule=rule_id, substrate=smiles):
+                reaction = rdChemReactions.ReactionFromSmarts(rules[rule_id]['smirks'])
+                self.assertFalse(Chem.MolFromSmiles(smiles).HasSubstructMatch(
+                    reaction.GetReactantTemplate(template_index)))
+        for rule_id, example in (
+            ('epoxide_amine_opening', 'CC1CO1.CN'),
+            ('epoxide_grignard', 'CC1CO1.C[Mg]Br'),
+        ):
+            with self.subTest(rule=rule_id):
+                reaction = rdChemReactions.ReactionFromSmarts(rules[rule_id]['smirks'])
+                products = reaction.RunReactants(tuple(Chem.MolFromSmiles(part) for part in example.split('.')))
+                self.assertEqual(len(products), 1, 'terminal epoxide should have one attack site')
+
+    def test_mechanism_audit_classifies_representative_routes(self):
+        rules = {rule['id']: rule for rule in self.client.get('/api/reactions/library').json()['reactions']}
+        expected = {
+            'nitrile_hydration': 'nitrile_addition',
+            'benzylic_oxidation': 'redox_transfer',
+            'thiol_to_disulfide': 'redox_transfer',
+            'sandmeyer': 'catalytic_cycle',
+            'enol_ether_hydrolysis': 'electrophilic_addition',
+            'aldose_oxidation': 'redox_transfer',
+            'photo_2_2_cycloaddition': 'photochemical',
+            'amide_dehydration': 'amide_dehydration',
+            'gilman_coupling': 'organocuprate_coupling',
+        }
+        for rule_id, mechanism_class in expected.items():
+            with self.subTest(rule=rule_id):
+                self.assertEqual(rules[rule_id]['mechanism_class'], mechanism_class)
 
     def test_every_rule_cites_a_source(self):
         for rule in self.client.get('/api/reactions/library').json()['reactions']:
@@ -248,7 +292,7 @@ class ChemistryApiTests(unittest.TestCase):
         """Each mechanism type sits on the map with ordered ladders, and every rule belongs to one."""
         foundations = self.client.get('/api/reactions/map-data').json()['foundations']
         classes = {item['id']: item for item in foundations['classes']}
-        self.assertEqual(len(classes), 18)
+        self.assertEqual(len(classes), 21)
         self.assertEqual(sum(len(item['rules']) for item in classes.values()), 168)
         for item in classes.values():
             with self.subTest(mechanism=item['id']):
@@ -264,7 +308,7 @@ class ChemistryApiTests(unittest.TestCase):
         self.assertIn('I⁻', ladder('sn2', 'Leaving group')[0])
         self.assertEqual(ladder('acyl_substitution', 'Acyl derivative')[0], 'acid chloride')
         svg = self.client.get('/api/reactions/map').text
-        self.assertEqual(svg.count('class="foundation"'), 18)
+        self.assertEqual(svg.count('class="foundation"'), 21)
         self.assertIn('Mechanism foundations and priority orders', svg)
 
     def test_smirks_guide_examples(self):

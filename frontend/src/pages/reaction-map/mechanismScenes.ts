@@ -1,10 +1,10 @@
 export type DiagramLabel = { text: string; x: number; y: number; tone?: 'donor' | 'acceptor' | 'product' }
-export type DiagramBond = { from: [number, number]; to: [number, number]; order?: 1 | 2; partial?: boolean }
+export type DiagramBond = { from: [number, number]; to: [number, number]; order?: 1 | 2 | 3; partial?: boolean }
 export type ElectronArrow = { from: [number, number]; control: [number, number]; to: [number, number]; kind?: 'pair' | 'single' | 'light'; label?: string }
 export type DiagramFrame = { title: string; caption: string; labels: DiagramLabel[]; bonds: DiagramBond[]; arrows: ElectronArrow[] }
 
 const L = (text: string, x: number, y: number, tone?: DiagramLabel['tone']): DiagramLabel => ({ text, x, y, tone })
-const B = (x1: number, y1: number, x2: number, y2: number, order: 1 | 2 = 1, partial = false): DiagramBond => ({ from: [x1, y1], to: [x2, y2], order, partial })
+const B = (x1: number, y1: number, x2: number, y2: number, order: 1 | 2 | 3 = 1, partial = false): DiagramBond => ({ from: [x1, y1], to: [x2, y2], order, partial })
 const E = (x1: number, y1: number, cx: number, cy: number, x2: number, y2: number, label?: string, kind: ElectronArrow['kind'] = 'pair'): ElectronArrow => ({ from: [x1, y1], control: [cx, cy], to: [x2, y2], label, kind })
 const F = (title: string, caption: string, labels: DiagramLabel[], bonds: DiagramBond[], arrows: ElectronArrow[] = []): DiagramFrame => ({ title, caption, labels, bonds, arrows })
 
@@ -37,7 +37,7 @@ export const mechanismScenes: Record<string, DiagramFrame[]> = {
     F('첨가 생성물', 'H와 X가 원래 이중 결합의 양쪽 탄소에 붙습니다.', [L('H', 94, 101), L('C₁', 156, 101, 'product'), L('C₂', 278, 101, 'product'), L('X', 403, 101)], [B(110, 101, 136, 101), B(177, 101, 258, 101), B(298, 101, 386, 101)]),
   ],
   concerted_addition: [
-    F('한 단계의 산소 전달', '예: 과산으로 알켄 에폭시화. 말단 O가 두 C와 결합하는 동안 O–O가 끊어집니다. 점선은 전이상태입니다.', [L('C₁', 143, 135), L('C₂', 277, 135), L('O', 210, 55, 'acceptor'), L('O–C(O)R', 381, 55)], [B(162, 135, 258, 135, 2), B(229, 55, 336, 55), B(159, 120, 195, 72, 1, true), B(262, 120, 225, 72, 1, true)], [E(191, 122, 129, 28, 194, 50, 'π → O'), E(211, 70, 289, 8, 261, 120, 'O: → C'), E(274, 51, 310, 14, 349, 39, 'O–O → O')]),
+    F('한 단계의 산소 전달', '예: 과산으로 알켄 에폭시화. 말단 O가 두 C와 결합하며 O–O가 끊어집니다. 점선은 전이상태이며 산 생성의 H 이동은 생략했습니다.', [L('C₁', 143, 135), L('C₂', 277, 135), L('O', 210, 55, 'acceptor'), L('O–C(O)R', 381, 55)], [B(162, 135, 258, 135, 2), B(229, 55, 336, 55), B(159, 120, 195, 72, 1, true), B(262, 120, 225, 72, 1, true)], [E(191, 122, 130, 40, 194, 50, 'π → O'), E(219, 70, 315, 112, 263, 119, 'O: → C'), E(274, 51, 310, 23, 349, 39, 'O–O → O')]),
     F('에폭사이드', '독립된 카보양이온 중간체 없이 삼원 고리가 형성됩니다.', [L('C₁', 142, 135, 'product'), L('C₂', 278, 135, 'product'), L('O', 210, 55, 'product')], [B(162, 135, 258, 135), B(159, 120, 197, 73), B(261, 120, 223, 73)]),
   ],
   eas: [
@@ -62,6 +62,23 @@ export const mechanismScenes: Record<string, DiagramFrame[]> = {
     F('알콕사이드 형성', 'C는 sp²에서 sp³가 되고 O⁻가 남습니다.', [L('R', 114, 105), L('C', 247, 105), L('O⁻', 247, 39, 'donor'), L('R′', 351, 105)], [B(134, 105, 229, 105), B(247, 86, 247, 59), B(266, 105, 330, 105)]),
     F('양성자화', '후처리에서 O⁻의 비공유전자쌍이 H⁺를 받습니다.', [L('R', 114, 105), L('C', 247, 105), L('O⁻', 247, 39, 'donor'), L('R′', 351, 105), L('H⁺', 394, 39, 'acceptor')], [B(134, 105, 229, 105), B(247, 86, 247, 59), B(266, 105, 330, 105)], [E(270, 29, 325, 5, 378, 28, 'O: → H⁺')]),
     F('알코올 생성', 'O–H 결합이 생기고 카보닐 탄소는 sp³가 됩니다.', [L('R', 114, 105), L('C', 247, 105, 'product'), L('OH', 247, 39, 'product'), L('R′', 351, 105)], [B(134, 105, 229, 105), B(247, 86, 247, 59), B(266, 105, 330, 105)]),
+  ],
+  nitrile_addition: [
+    F('OH⁻의 나이트릴 공격', '염기성 수화의 한 경로: OH⁻가 나이트릴 탄소를 공격하고 C≡N 전자쌍이 질소로 이동합니다.', [L('R', 82, 107), L('C', 211, 107, 'acceptor'), L('N', 322, 107), L('OH⁻', 211, 36, 'donor')], [B(99, 107, 190, 107), B(230, 107, 301, 107, 3)], [E(223, 51, 160, 51, 204, 90, 'O: → C'), E(263, 95, 306, 48, 321, 89, 'π → N')]),
+    F('이미데이트 음이온', 'C–O 결합이 생기고 N에는 음전하가 놓입니다.', [L('R', 82, 107), L('C', 211, 107), L('N⁻', 322, 107, 'donor'), L('OH', 211, 38)], [B(99, 107, 190, 107), B(230, 107, 301, 107, 2), B(211, 88, 211, 56)]),
+    F('양성자 이동과 호변이성화', '질소의 양성자화 뒤 C=N의 π 전자가 N으로, O의 전자쌍이 C=O로 이동합니다.', [L('R', 82, 107), L('C', 211, 107), L('NH', 322, 107), L('OH', 211, 38, 'donor')], [B(99, 107, 190, 107), B(230, 107, 301, 107, 2), B(211, 88, 211, 56)], [E(225, 51, 255, 13, 220, 86, 'O: → C=O'), E(267, 99, 309, 57, 319, 89, 'π → N')]),
+    F('1차 아마이드', '양성자 교환이 끝나면 R–C(=O)–NH₂가 됩니다.', [L('R', 82, 107), L('C', 211, 107, 'product'), L('NH₂', 322, 107, 'product'), L('O', 211, 38, 'product')], [B(99, 107, 190, 107), B(230, 107, 300, 107), B(211, 88, 211, 56, 2)]),
+  ],
+  amide_dehydration: [
+    F('산소 활성화', '예: POCl₃. 아마이드 O의 전자쌍이 탈수 시약의 P에 결합해 이탈 가능한 O기를 만듭니다.', [L('R', 65, 107), L('C', 188, 107), L('NH₂', 302, 107), L('O', 188, 36, 'donor'), L('POCl₃', 405, 36, 'acceptor')], [B(82, 107, 170, 107), B(207, 107, 278, 107), B(188, 88, 188, 56, 2)], [E(205, 29, 280, 1, 383, 27, 'O: → P')]),
+    F('질소 탈양성자화', '염기가 N–H의 H를 받아 N의 전자쌍이 C–N π 결합을 형성할 준비를 합니다.', [L('R', 65, 107), L('C', 188, 107), L('NH₂', 302, 107), L('O–P', 188, 36), L('B:', 406, 151, 'donor')], [B(82, 107, 170, 107), B(207, 107, 278, 107), B(188, 88, 188, 56)], [E(391, 132, 371, 77, 316, 94, 'B: → H')]),
+    F('이탈과 삼중 결합 형성', '활성화된 O기가 이탈하고 추가 탈양성자화와 함께 C≡N 결합이 형성됩니다.', [L('R', 65, 107), L('C', 188, 107), L('NH', 302, 107, 'donor'), L('O–P', 188, 36, 'acceptor')], [B(82, 107, 170, 107), B(207, 107, 278, 107, 2), B(188, 88, 188, 56)], [E(289, 95, 254, 46, 217, 94, 'N: → C'), E(188, 71, 123, 17, 168, 39, 'C–O → O')]),
+    F('나이트릴', '탈수 결과 R–C≡N이 생성됩니다.', [L('R', 93, 107), L('C', 234, 107, 'product'), L('N', 367, 107, 'product')], [B(110, 107, 215, 107), B(252, 107, 348, 107, 3)]),
+  ],
+  organocuprate_coupling: [
+    F('유기구리 시약과 할로알케인', '1차 R′–X가 구리 결합 유기기 R과 반응합니다. 구리의 자세한 중간체는 조건에 따라 다릅니다.', [L('R–Cu', 110, 105, 'donor'), L('R′', 300, 105, 'acceptor'), L('X', 413, 105)], [B(321, 105, 393, 105)]),
+    F('C–X 결합 활성화', '구리 매개 경로에서 R′–X 결합이 활성화되고 X는 떠납니다.', [L('R–Cu', 110, 105, 'donor'), L('R′', 300, 105, 'acceptor'), L('X', 413, 105)], [B(321, 105, 393, 105)], [E(178, 88, 223, 23, 282, 88, 'Cu → C'), E(363, 97, 399, 43, 416, 87, 'C–X → X')]),
+    F('새 C–C 결합', '유기기가 전달되어 R–R′ 결합이 생기고 구리 종이 분리됩니다.', [L('R', 159, 105, 'product'), L('R′', 292, 105, 'product'), L('Cu / X', 413, 105)], [B(178, 105, 273, 105)]),
   ],
   enolate_chemistry: [
     F('α-수소 제거', '염기가 α-H를 뽑고 C–H 전자는 C–C π 결합으로, C=O π 전자는 O로 갑니다.', [L('B:', 41, 128, 'donor'), L('H', 115, 128), L('Cα', 188, 128), L('C', 299, 128), L('O', 299, 47)], [B(130, 128, 167, 128), B(210, 128, 279, 128), B(299, 109, 299, 65, 2)], [E(61, 108, 79, 64, 111, 108), E(149, 116, 199, 40, 249, 116), E(310, 92, 354, 23, 307, 49)]),

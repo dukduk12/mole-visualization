@@ -1,0 +1,9 @@
+.stereochemistry-cue{padding:14px;border:1px solid #d8e8ea;border-radius:10px;background:#f7fbfb;text-align:center}
+.stereochemistry-cue>strong{font-size:13px;color:#263b42}
+.stereochemistry-cue svg{display:block;width:min(100%,350px);height:auto;margin:4px auto}
+.stereochemistry-cue svg circle,.stereochemistry-cue svg path{fill:none;stroke:#53747c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stereochemistry-cue svg .stereo-dot,.stereochemistry-cue svg .stereo-wedge{fill:#15818a;stroke:none}
+.stereochemistry-cue svg .stereo-direction{stroke:#15818a;stroke-width:2.5}
+.stereochemistry-cue svg text{fill:#40535c;font-size:12px;font-family:inherit;font-weight:700;text-anchor:middle}
+.stereochemistry-cue p{margin:1px 0 4px;color:#40535c;font-size:12px;line-height:1.5}
+.stereochemistry-cue small{color:#73838d;font-size:11px;line-height:1.4}

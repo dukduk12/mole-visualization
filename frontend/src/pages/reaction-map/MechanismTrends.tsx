@@ -8,16 +8,9 @@ export function MechanismTrends({ item }: { item: MechanismClass }) {
   if (!guide) return null
   return <section className="mechanism-trends" aria-label="반응 경향">
     <h4>반응 경향</h4>
-    <dl>
-      <div><dt>속도</dt><dd>{guide.rate}</dd></div>
-      <div><dt>기질</dt><dd>{guide.substrate}</dd></div>
-      <div><dt>판별</dt><dd>{guide.recognition}</dd></div>
-      <div><dt>입체화학</dt><dd>{guide.stereo}</dd></div>
-    </dl>
-    {['sn1', 'sn2', 'e1', 'e2'].includes(item.id) && <SubstitutionCompetition />}
-    <div className="mechanism-trend-list">{guide.trends.map(trend => <div className="mechanism-trend-row" key={trend.label}>
-      <span>{trend.label}</span><div><strong>{trend.order}</strong><p>{trend.note}</p></div>
-    </div>)}</div>
-    <small>일반적인 경향입니다. 실제 생성물과 속도는 기질·시약·용매·온도에 따라 달라집니다.</small>
+    <div className="mechanism-trend-list">{guide.trends.map(trend => <details key={trend.label}>
+      <summary><span>{trend.label}</span><strong>{trend.order}</strong></summary><p>{trend.note}</p>
+    </details>)}</div>
+    {['sn1', 'sn2', 'e1', 'e2'].includes(item.id) && <details className="mechanism-competition-details"><summary>치환·제거 비교</summary><SubstitutionCompetition /></details>}
   </section>
 }

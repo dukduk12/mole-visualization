@@ -1,0 +1,11 @@
+.reaction-coordinate{padding:14px;border:1px solid #d8e8ea;border-radius:10px;background:#f7fbfb}
+.reaction-coordinate>strong{font-size:13px;color:#263b42}
+.reaction-coordinate svg{display:block;width:min(100%,420px);height:auto;margin:1px auto}
+.reaction-coordinate svg text{fill:#637982;font-size:10px;font-family:inherit}
+.reaction-coordinate svg .coordinate-axis-label{fill:#81929a;font-size:9px}
+.reaction-coordinate svg circle{fill:#126b75}
+.coordinate-axis{fill:none;stroke:#aebdc1;stroke-width:1.5}
+.coordinate-path{fill:none;stroke:#18818a;stroke-width:2.5;stroke-linecap:round}
+.reaction-coordinate>span,.reaction-coordinate>small{display:block;text-align:center;line-height:1.4}
+.reaction-coordinate>span{color:#40535c;font-size:12px}
+.reaction-coordinate>small{margin-top:5px;color:#73838d;font-size:11px}

@@ -1,7 +1,10 @@
 .mechanism-animation{margin:0 0 16px;padding:13px;border:1px solid #d8e8ea;border-radius:9px;background:#f7fbfb}
-.mechanism-animation-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}
-.mechanism-animation-head button{border:1px solid #a8d3d7;border-radius:7px;padding:5px 9px;background:#fff;color:#126b75;font-size:11px;font-weight:700;cursor:pointer}
+.mechanism-animation-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.mechanism-animation-head button{border:1px solid #a8d3d7;border-radius:7px;padding:5px 9px;background:#fff;color:#126b75;font-size:12px;font-weight:700;cursor:pointer}
 .mechanism-animation-head button:disabled{opacity:.55}
+.mechanism-playback-controls{display:flex;align-items:center;gap:7px}
+.mechanism-playback-speed{display:flex;align-items:center;gap:4px;color:#60737a;font-size:12px;white-space:nowrap}
+.mechanism-playback-speed select{border:1px solid #b8d2d6;border-radius:6px;padding:4px 5px;background:#fff;color:#126b75;font:inherit;cursor:pointer}
 .mechanism-animation-scene{position:relative;margin:10px 0 8px;border:1px solid #d2e6e8;border-radius:9px;background:#fff;animation:mechanism-scene-enter .35s ease-out}
 .mechanism-animation-scene-number{position:absolute;top:9px;left:11px;color:#7d8f98;font-size:10px;font-weight:700}
 .electron-diagram{display:block;width:min(100%,760px);height:auto;margin:0 auto}
@@ -11,7 +14,7 @@
 .electron-label.donor{fill:#087c86}
 .electron-label.acceptor{fill:#a46f2b}
 .electron-label.product{fill:#126b75}
-.electron-flow path{fill:none;stroke:#087c86;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:electron-draw .65s ease-out both}
+.electron-flow path{fill:none;stroke:#087c86;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:electron-draw calc(.65s / var(--rate, 1)) ease-out both}
 .electron-flow.single path{stroke:#a46f2b}
 .electron-flow.light path{stroke:#7458a7;stroke-dasharray:5 4;animation:none}
 .electron-flow text{fill:#087c86;font-family:inherit;font-size:10px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4;stroke-linejoin:round}
@@ -19,14 +22,14 @@
 .electron-flow.light text{fill:#7458a7}
 .mechanism-animation-explain{padding:0 15px 13px;text-align:center}
 .mechanism-animation-explain strong{color:#126b75;font-size:13px}
-.mechanism-animation-explain p{margin:4px 0 0;color:#52636e;font-size:12px;line-height:1.45}
+.mechanism-animation-explain p{margin:4px 0 0;color:#52636e;font-size:13px;line-height:1.5}
 .mechanism-animation-frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin:8px 0}
 .mechanism-animation-frame{display:flex;align-items:center;gap:7px;min-width:0;min-height:42px;padding:7px 9px;border:1px solid #d7e2e4;border-radius:7px;background:#fff;color:#5f7079;text-align:left;cursor:pointer}
 .mechanism-animation-frame.active{border-color:#67adb4;background:#e8f5f5;color:#126b75;font-weight:700}
 .mechanism-animation-frame.passed{border-color:#a8d3d7}
 .mechanism-animation-number{display:grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:#e9f0f1;font-size:10px;font-weight:700}
 .mechanism-animation-frame.active .mechanism-animation-number{background:#126b75;color:#fff}
-.mechanism-animation-caption{font-size:11px;line-height:1.3}
+.mechanism-animation-caption{font-size:12px;line-height:1.35}
 .mechanism-animation-legend{display:flex;gap:12px;color:#667782;font-size:10px}
 .mechanism-animation>small{display:block;margin-top:6px;color:#788993;font-size:11px;line-height:1.4}
 @keyframes electron-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}

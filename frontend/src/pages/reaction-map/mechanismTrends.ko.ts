@@ -4,6 +4,39 @@ const trend = (label: string, order: string, note: string): Trend => ({ label, o
 
 /** Educational tendencies, not a product or yield predictor. */
 export const mechanismGuideKo: Record<string, MechanismGuide> = {
+  nitrile_addition: {
+    rate: '산·염기 촉매와 물 농도에 따라 달라집니다.',
+    substrate: 'C≡N을 가진 나이트릴이 대상입니다.',
+    recognition: '나이트릴에 물이 첨가되어 아마이드가 되는 단계인지 확인합니다.',
+    stereo: '이 순변환에는 특정 입체 결과가 없습니다.',
+    trends: [
+      trend('반응 순서', '나이트릴 → 아마이드 → 카복실산', '두 번째 가수분해는 별도 단계이며 조건에 따라 더 진행됩니다.'),
+      trend('산·염기', '양성자 이동 경로가 다름', '같은 순생성물이라도 산성·염기성 조건의 세부 기전은 다릅니다.'),
+      trend('이탈기', '첫 수화 단계에는 없음', 'C≡N에 첨가하는 반응으로 아실 치환과 구분합니다.'),
+    ],
+  },
+  amide_dehydration: {
+    rate: '탈수 시약과 아마이드 구조에 따라 달라집니다.',
+    substrate: '1차 카복사마이드가 나이트릴로 바뀝니다.',
+    recognition: 'P₂O₅·POCl₃·SOCl₂ 등의 산소 활성화 후 C≡N 형성을 확인합니다.',
+    stereo: '새 입체중심을 만들지 않습니다.',
+    trends: [
+      trend('반응 중심', '산소 활성화 → 제거', '카보닐 탄소에서 친핵체가 들어와 이탈기를 바꾸는 아실 치환과 다릅니다.'),
+      trend('기질 범위', '1차 카복사마이드', '요소와 카바메이트의 순변환은 별도로 다뤄야 합니다.'),
+      trend('표현 범위', 'SMIRKS는 순 결합 변화', '개별 시약의 중간체를 SMIRKS 자체가 지정하지 않습니다.'),
+    ],
+  },
+  organocuprate_coupling: {
+    rate: '할라이드와 유기구리 시약의 구조·조건에 좌우됩니다.',
+    substrate: '1차 알킬 할라이드가 유리합니다.',
+    recognition: '리튬 다이알킬구리 시약이 C–C 결합을 만드는 반응입니다.',
+    stereo: '2차 중심에서는 반전 가능성이 있지만 현재 규칙은 1차 기질만 다룹니다.',
+    trends: [
+      trend('기질', '1차 유리 · 3차 제거 경쟁', '입체 장애가 커지면 치환이 어렵습니다.'),
+      trend('시약 표기', 'R–Cu는 간략 표기', '실제 반응 시약은 보통 R₂CuLi입니다.'),
+      trend('기전', '구리 매개 결합 형성', '자유 친핵체의 단일 단계 SN2와 동일하게 취급하지 않습니다.'),
+    ],
+  },
   alcohol_activation: {
     rate: 'TsCl·염기 조건에서 산소가 황에 결합합니다. SN2 속도식과는 다른 반응입니다.',
     substrate: '알코올의 OH를 OTs로 바꿔 후속 치환·제거에 사용합니다.',

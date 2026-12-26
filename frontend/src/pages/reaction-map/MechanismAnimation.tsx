@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { mechanismScenes, type DiagramFrame, type ElectronArrow } from './mechanismScenes'
+import { PlaybackSpeed, type PlaybackRate } from './PlaybackSpeed'
 import './MechanismAnimation.css'
 
 function ElectronDiagram({ frame }: { frame: DiagramFrame }) {
@@ -21,6 +22,7 @@ function ElectronDiagram({ frame }: { frame: DiagramFrame }) {
       return <g key={index} className={bond.partial ? 'electron-bond partial' : 'electron-bond'}>
         <line x1={x1} y1={y1} x2={x2} y2={y2} />
         {bond.order === 2 && <line x1={x1 + offsetX} y1={y1 + offsetY} x2={x2 + offsetX} y2={y2 + offsetY} />}
+        {bond.order === 3 && <><line x1={x1 + offsetX} y1={y1 + offsetY} x2={x2 + offsetX} y2={y2 + offsetY} /><line x1={x1 - offsetX} y1={y1 - offsetY} x2={x2 - offsetX} y2={y2 - offsetY} /></>}
       </g>
     })}
     {frame.arrows.map((arrow, index) => <g key={index} className={`electron-flow ${arrow.kind ?? 'pair'}`}>
@@ -34,28 +36,31 @@ function ElectronDiagram({ frame }: { frame: DiagramFrame }) {
 export function MechanismAnimation({ id }: { id: string }) {
   const [stage, setStage] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const [speed, setSpeed] = useState<PlaybackRate>(1)
   const sequence = mechanismScenes[id]
 
   useEffect(() => {
     if (!playing || !sequence) return
-    const timers = sequence.slice(1).map((_, index) => window.setTimeout(() => setStage(index + 1), (index + 1) * 1000))
-    timers.push(window.setTimeout(() => setPlaying(false), sequence.length * 1000))
-    return () => timers.forEach(clearTimeout)
-  }, [playing, sequence])
+    const timer = window.setTimeout(() => {
+      if (stage + 1 < sequence.length) setStage(stage + 1)
+      else setPlaying(false)
+    }, 2500 / speed)
+    return () => clearTimeout(timer)
+  }, [playing, sequence, speed, stage])
 
   if (!sequence) return null
   const frame = sequence[stage]
   return <section className="mechanism-animation" aria-label="기전의 전자 이동 도식">
-    <div className="mechanism-animation-head"><strong>기전 변화</strong><button type="button" onClick={() => { setStage(0); setPlaying(true) }} disabled={playing}>{playing ? '재생 중…' : '▶ 재생'}</button></div>
-    <div className="mechanism-animation-scene" key={stage}>
+    <div className="mechanism-animation-head"><strong>기전 변화</strong><div className="mechanism-playback-controls"><PlaybackSpeed value={speed} onChange={setSpeed} /><button type="button" onClick={() => { if (playing) setPlaying(false); else { if (stage === sequence.length - 1) setStage(0); setPlaying(true) } }}>{playing ? 'Ⅱ 일시정지' : '▶ 재생'}</button></div></div>
+    <div className="mechanism-animation-scene" key={stage} style={{ '--rate': speed } as React.CSSProperties}>
       <span className="mechanism-animation-scene-number">{stage + 1} / {sequence.length}</span>
       <ElectronDiagram frame={frame} />
-      <div className="mechanism-animation-explain"><strong>{frame.title}</strong><p>{frame.caption}</p></div>
+      <div className="mechanism-animation-explain" aria-live="polite"><strong>{frame.title}</strong><p>{frame.caption}</p></div>
     </div>
     <div className="mechanism-animation-frames" role="group" aria-label="기전 단계">
       {sequence.map((item, index) => <button type="button" key={index} className={`mechanism-animation-frame${stage === index ? ' active' : ''}${stage > index ? ' passed' : ''}`} onClick={() => { setPlaying(false); setStage(index) }} aria-pressed={stage === index}><span className="mechanism-animation-number">{index + 1}</span><span className="mechanism-animation-caption">{item.title}</span></button>)}
     </div>
     <div className="mechanism-animation-legend">{sequence.some(item => item.arrows.some(arrow => !arrow.kind || arrow.kind === 'pair')) && <span>↷ 전자쌍</span>}{sequence.some(item => item.arrows.some(arrow => arrow.kind === 'single')) && <span>↣ 홀전자</span>}{sequence.some(item => item.arrows.some(arrow => arrow.kind === 'light')) && <span>↝ 빛</span>}</div>
-    <small>{id === 'catalytic_cycle' ? '금속 결합 화살표는 스즈키 순환의 형식적 결합 변화입니다. 실제 전자 구조와 리간드별 경로를 뜻하지 않습니다.' : '대표 반응의 반응 중심을 단순화한 교육용 도식입니다. 조건별 실제 경로와 중간체는 달라질 수 있습니다.'}</small>
+    {id === 'catalytic_cycle' && <small>스즈키 반응의 결합 변화 개념도입니다.</small>}
   </section>
 }
