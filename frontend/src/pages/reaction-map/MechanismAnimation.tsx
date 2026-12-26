@@ -56,6 +56,6 @@ export function MechanismAnimation({ id }: { id: string }) {
       {sequence.map((item, index) => <button type="button" key={index} className={`mechanism-animation-frame${stage === index ? ' active' : ''}${stage > index ? ' passed' : ''}`} onClick={() => { setPlaying(false); setStage(index) }} aria-pressed={stage === index}><span className="mechanism-animation-number">{index + 1}</span><span className="mechanism-animation-caption">{item.title}</span></button>)}
     </div>
     <div className="mechanism-animation-legend">{sequence.some(item => item.arrows.some(arrow => !arrow.kind || arrow.kind === 'pair')) && <span>↷ 전자쌍</span>}{sequence.some(item => item.arrows.some(arrow => arrow.kind === 'single')) && <span>↣ 홀전자</span>}{sequence.some(item => item.arrows.some(arrow => arrow.kind === 'light')) && <span>↝ 빛</span>}</div>
-    <small>대표 반응의 반응 중심을 단순화한 교육용 도식입니다. 조건별 실제 경로와 중간체는 달라질 수 있습니다.</small>
+    <small>{id === 'catalytic_cycle' ? '금속 결합 화살표는 스즈키 순환의 형식적 결합 변화입니다. 실제 전자 구조와 리간드별 경로를 뜻하지 않습니다.' : '대표 반응의 반응 중심을 단순화한 교육용 도식입니다. 조건별 실제 경로와 중간체는 달라질 수 있습니다.'}</small>
   </section>
 }

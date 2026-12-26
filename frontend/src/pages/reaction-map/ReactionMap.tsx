@@ -59,7 +59,7 @@ export function ReactionMap() {
  const relevant = (edge: MapEdge) => (!group || edge.from === group) && (!category || edge.rules.some(rule => rule.category === category))
  const related = picked ? picked.rules : group ? map.edges.filter(edge => edge.from === group).flatMap(edge => edge.rules) : []
  const activeClass = map.foundations.classes.find(item => item.id === knowledge)
- const preferredExample: Record<string, string> = { radical_chain:'allylic_bromination', catalytic_cycle:'suzuki_coupling', carbonyl_addition:'grignard_addition', rearrangement:'pinacol_rearrangement' }
+ const preferredExample: Record<string, string> = { acyl_substitution:'saponification', radical_chain:'allylic_bromination', catalytic_cycle:'suzuki_coupling', carbonyl_addition:'grignard_addition', enolate_chemistry:'michael_addition', rearrangement:'pinacol_rearrangement', photochemical:'norrish_type_i' }
  const representativeId = activeClass?.rules.find(id => id === preferredExample[activeClass.id] && map.edges.some(edge => edge.rules.some(rule => rule.id === id))) ?? activeClass?.rules.find(id => map.edges.some(edge => edge.rules.some(rule => rule.id === id)))
  const representative = representativeId ? map.edges.flatMap(edge => edge.rules).find(rule => rule.id === representativeId) : null
  return <main className="reaction-map-page">
