@@ -1,0 +1,22 @@
+.status-screen{display:grid;place-items:center;min-height:100dvh;padding:24px;background:radial-gradient(circle at 50% 30%,#e9f5f4 0,#f5f7f7 55%);color:#17252d;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.status-screen-card{width:min(100%,480px);padding:42px 36px;border:1px solid #dce5e7;border-radius:20px;background:#fff;text-align:center;box-shadow:0 16px 48px #122c3512}
+.status-screen-symbol{position:relative;width:88px;height:74px;margin:0 auto 22px;color:#086c75}
+.status-atom{position:absolute;z-index:1;display:block;width:20px;height:20px;border:4px solid currentColor;border-radius:50%;background:#fff}
+.status-atom-a{left:5px;top:36px}.status-atom-b{left:35px;top:6px}.status-atom-c{left:65px;top:36px}
+.status-bond{position:absolute;display:block;width:49px;height:4px;border-radius:4px;background:currentColor;transform-origin:left center}
+.status-bond-a{left:20px;top:44px;transform:rotate(-45deg)}.status-bond-b{left:50px;top:19px;transform:rotate(45deg)}
+.status-screen-symbol.loading .status-atom-b{animation:status-pulse 1.3s ease-in-out infinite}
+.status-screen-symbol.error,.status-screen-symbol.not-found{color:#b46a3d}
+.status-screen-brand{display:block;margin-bottom:8px;color:#086c75;font-size:15px;font-weight:750;letter-spacing:.01em}
+.status-screen h1{margin:0;color:#17252d;font-size:28px;font-weight:750;line-height:1.25;letter-spacing:-.02em}
+.status-screen p{margin:12px auto 0;max-width:34ch;color:#4f606a;font-size:16px;line-height:1.55}
+.status-screen-progress{display:block;width:148px;height:5px;margin:28px auto 0;overflow:hidden;border-radius:99px;background:#e3eeee}
+.status-screen-progress i{display:block;width:42%;height:100%;border-radius:inherit;background:#086c75;animation:status-progress 1.4s ease-in-out infinite alternate}
+.status-screen-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px}
+.status-screen-actions button,.status-screen-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border:1px solid #086c75;border-radius:9px;background:#086c75;color:#fff;font-family:inherit;font-size:15px;font-weight:700;line-height:1.3;text-decoration:none;cursor:pointer}
+.status-screen-actions a{border-color:#b9d5d8;background:#fff;color:#086c75}
+.status-screen-actions button:hover{background:#055860}.status-screen-actions a:hover{background:#eaf5f4}
+@keyframes status-pulse{50%{transform:scale(1.24)}}
+@keyframes status-progress{to{transform:translateX(210%)}}
+@media(max-width:520px){.status-screen-card{padding:34px 22px}.status-screen h1{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.status-screen-symbol.loading .status-atom-b,.status-screen-progress i{animation:none}}

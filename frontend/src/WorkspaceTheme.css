@@ -66,3 +66,36 @@
 .page .reaction-library-detail dt,.page .similar th,.page .similar td button{font-size:13px}
 .page .molecule-info-card .basic-info>.property{min-height:44px}
 @media(max-width:620px){.page .inspector .card h2{font-size:18px}.page .molecule-info-tabs button{font-size:14px}.page .inspector .property{font-size:14px}}
+
+/* A bounded inspector keeps labels close to their values on wide displays. */
+.page .workspace{grid-template-columns:minmax(0,1fr) clamp(500px,42vw,660px)}
+.page .inspector{scrollbar-gutter:auto}
+.page .inspector .card{line-height:1.5}
+.page .inspector .card h2{font-size:20px}
+.page .inspector .property,.page .inspector .info-section .feature{font-size:16px}
+.page .inspector .property{gap:18px;padding-block:10px}
+.page .inspector .property strong{max-width:58%;line-height:1.45;overflow-wrap:anywhere}
+.page .molecule-info-card .basic-info>.property{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:14px}
+.page .molecule-info-card .basic-info>.property strong{max-width:none;text-align:left;font-size:17px}
+.page .molecule-info-tabs button{font-size:16px}
+.page .info-section h3,.page .group-family h4,.page .group-section h4{font-size:14px;letter-spacing:0}
+.page .info-filters button,.page .library-filter-group button{font-size:14px}
+.page .row button,.page .reaction-controls>button,.page .library-filters input{font-size:16px}
+.page .external-link,.page .reaction-library-row small{font-size:15px}
+.page .reaction-library-row strong{font-size:16px}
+.page .similar h3,.page .similar td button,.page .similar th{font-size:15px}
+.page .center-toggle,.page .library-count,.page .reaction-library-pages,.page .reaction-library-pages button{font-size:14px!important}
+.page .reaction-library-detail,.page .reaction-library-detail>p,.page .reaction-library-detail dd,.page .reaction-library-detail dt,.page .reaction-library-detail .reaction-knowledge summary,.page .mechanism-details,.page .mechanism-details p,.page .mechanism-details dl{font-size:15px!important}
+.page .reaction-references a,.page .change{font-size:13px}
+.reaction-map-page .reaction-map-legend button{font-size:14px;line-height:1.35;padding:8px 12px}
+.reaction-map-page .reaction-knowledge nav h3{font-size:13px}
+.reaction-map-page .reaction-knowledge nav button{font-size:16px;line-height:1.4}
+.reaction-map-page .reaction-learning-note{font-size:16px}
+.reaction-map-page .reaction-learning-note small,.reaction-map-page .reaction-learning-note a{font-size:14px}
+.reaction-map-page .mechanism-animation-head,.reaction-map-page .mechanism-animation-explain strong,.reaction-map-page .mechanism-trends h4,.reaction-map-page .stereochemistry-cue>strong{font-size:16px}
+.reaction-map-page .mechanism-animation-explain p,.reaction-map-page .mechanism-trend-list summary strong,.reaction-map-page .mechanism-trend-list p,.reaction-map-page .stereochemistry-cue p,.reaction-map-page .substitution-competition-grid p{font-size:15px;line-height:1.5}
+.reaction-map-page .mechanism-trend-list summary span,.reaction-map-page .mechanism-animation-caption,.reaction-map-page .substitution-competition-grid span,.reaction-map-page .substitution-competition-grid strong,.reaction-map-page .substitution-competition h5{font-size:14px}
+.reaction-map-page .mechanism-animation-legend,.reaction-map-page .mechanism-playback-speed,.reaction-map-page .mechanism-animation-head button,.reaction-map-page .mechanism-arrow-focus button,.reaction-map-page .substitution-competition-pick button,.reaction-map-page .substitution-competition>small,.reaction-map-page .stereochemistry-cue small{font-size:13px}
+.reaction-map-page .reaction-knowledge-source,.reaction-map-page .reaction-knowledge-example figcaption{font-size:14px}
+@media(max-width:1080px){.page .workspace{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.page .canvas-panel{height:clamp(480px,64vh,680px)}.page .inspector{overflow:visible}}
+@media(max-width:620px){.page .molecule-info-tabs button{font-size:15px}.page .inspector .property{font-size:15px}.page .inspector .card h2{font-size:19px}}

@@ -8,6 +8,7 @@ import { MechanismTrends } from './MechanismTrends'
 import { Sn2Mechanism } from './Sn2Mechanism'
 import { MapReactionPreview } from './MapReactionPreview'
 import { categoryNotes, learningNotes } from './reactionMapLearning'
+import { StatusScreen } from '../../shared/ui/StatusScreen'
 import './ReactionMap.css'
 
 const classNames: Record<string, string> = { sn2:'SN2 · Nucleophilic substitution', alcohol_activation:'Alcohol activation', sn1:'SN1 · Cationic substitution', e2:'E2 · Bimolecular elimination', e1:'E1 · Cationic elimination', electrophilic_addition:'Electrophilic addition', concerted_addition:'Concerted addition', eas:'EAS · Electrophilic aromatic substitution', snar:'SNAr · Nucleophilic aromatic substitution', acyl_substitution:'Nucleophilic acyl substitution', carbonyl_addition:'Nucleophilic carbonyl addition', nitrile_addition:'Nucleophilic nitrile addition', amide_dehydration:'Primary amide dehydration', organocuprate_coupling:'Organocuprate coupling', enolate_chemistry:'Enolate chemistry', radical_chain:'Radical chain', pericyclic:'Pericyclic reaction', catalytic_cycle:'Transition metal catalysis', rearrangement:'1,2-Shift rearrangement', redox_transfer:'Oxidation & reduction', photochemical:'Photochemistry' }
@@ -16,6 +17,7 @@ const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '-')
 export function ReactionMap() {
  const [map, setMap] = useState<ReactionMapData | null>(null)
  const [error, setError] = useState('')
+ const [retry, setRetry] = useState(0)
  const [zoom, setZoom] = useState(1.15)
  const [group, setGroup] = useState<string | null>(null)
  const [category, setCategory] = useState<string | null>(null)
@@ -23,9 +25,9 @@ export function ReactionMap() {
  const [hover, setHover] = useState<{ edge: MapEdge; nodeId?: string } | null>(null)
  const [knowledge, setKnowledge] = useState<string | null>('snar')
  const mapScrollRef = useRef<HTMLDivElement>(null)
- useEffect(() => { chemistryApi.reactionMap().then(setMap).catch(() => setError('반응 지도를 불러오지 못했습니다.')) }, [])
- if (error) return <p role="alert">{error}</p>
- if (!map) return <p>반응 지도를 불러오는 중입니다…</p>
+ useEffect(() => { let active = true; chemistryApi.reactionMap().then(result => { if (active) setMap(result) }).catch(() => { if (active) setError('반응 지도 데이터를 가져오지 못했습니다.') }); return () => { active = false } }, [retry])
+ if (error) return <StatusScreen kind="error" title="Reaction map unavailable" message={error} onRetry={() => { setError(''); setMap(null); setRetry(value => value + 1) }} />
+ if (!map) return <StatusScreen kind="loading" title="Loading reaction map" message="반응과 기전 데이터를 불러오고 있습니다…" />
  const label = (id: string) => map.nodes.find(node => node.id === id)?.label ?? id
  const relevant = (edge: MapEdge) => (!group || edge.from === group) && (!category || edge.rules.some(rule => rule.category === category))
  const related = picked ? picked.rules : group ? map.edges.filter(edge => edge.from === group).flatMap(edge => edge.rules) : []
