@@ -25,3 +25,11 @@
 
 .page .workspace-switch{margin-left:auto;margin-right:0}
 @media(max-width:620px){.page .workspace-switch{margin:0 0 7px}}
+
+/* Keep the editor, input, and results in reading order at every viewport width. */
+.page .workspace{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,1200px);height:auto;min-height:0;gap:16px;padding:20px 24px 48px}
+.page .canvas-panel{height:clamp(500px,64vh,760px);min-height:0}
+.page .inspector{display:flex;flex-direction:column;overflow:visible;min-width:0;gap:16px;padding:0;scrollbar-gutter:auto}
+.page .inspector>.card{min-width:0;width:100%}
+@media(max-width:900px){.page .workspace{padding:12px;gap:12px}.page .canvas-panel{height:clamp(480px,64vh,680px)}}
+@media(max-width:620px){.page .workspace{padding:8px;gap:10px}.page .canvas-panel{height:62vh;min-height:440px}.page .inspector{gap:10px}}
