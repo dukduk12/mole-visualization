@@ -34,3 +34,17 @@
 .page .workspace-switch button{min-width:92px;padding:9px 18px;font-size:17px;font-weight:750}
 @media(max-width:1080px){.page .workspace{grid-template-columns:minmax(0,1fr);height:auto;min-height:0;padding:12px}.page .canvas-panel{height:clamp(480px,64vh,680px)}.page .inspector{overflow:visible;padding:0;scrollbar-gutter:auto}}
 @media(max-width:620px){.page .workspace{padding:8px;gap:10px}.page .canvas-panel{height:62vh;min-height:440px}.page .workspace-switch button{min-width:0;font-size:16px;padding:8px 12px}}
+
+/* Balance the drawing surface and the inspector without adding empty chrome. */
+.page .topbar{height:68px;padding-inline:16px}
+.page .workspace{grid-template-columns:minmax(0,1.15fr) minmax(460px,.85fr);height:calc(100dvh - 68px);gap:12px;padding:12px}
+.page .panel-head{min-height:56px;padding:10px 16px}
+.page .inspector{gap:10px;padding-right:0}
+.page .inspector .card{padding:15px 16px}
+.page .card textarea.smiles-input,.page .reaction-input-wrap textarea{min-height:72px}
+.page .inspector .molecule-info-card.basic-fill{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.page .molecule-info-card .property-list.basic-info{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.page .molecule-info-card .basic-info>.property{min-height:42px;align-items:center}
+.page .drawing-save{display:grid;place-items:center;min-width:36px;width:36px;height:36px;min-height:36px;padding:0;border-radius:9px}
+@media(max-width:1080px){.page .workspace{grid-template-columns:minmax(0,1fr);height:auto;padding:12px}.page .inspector .molecule-info-card.basic-fill{flex:none;overflow:visible}.page .molecule-info-card .property-list.basic-info{display:block}}
+@media(max-width:620px){.page .topbar{height:auto;padding-inline:12px}.page .workspace{padding:8px}.page .inspector .card{padding:15px}.page .drawing-save{width:34px;height:34px;min-width:34px;min-height:34px}}
