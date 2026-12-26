@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useReactionMapText } from './useReactionMapText'
+import { useT } from '../../shared/i18n/language'
 import './SubstitutionCompetition.css'
 
 type Outcome = { reagent: string; path: string; why: string }
@@ -31,18 +33,20 @@ const matrix: Record<string, Outcome[]> = {
 }
 
 export function SubstitutionCompetition() {
+  const translate=useReactionMapText()
+  const t=useT()
   const [substrate, setSubstrate] = useState('2차')
   const substrateLabels: Record<string, string> = { '메틸': 'Methyl', '1차': 'Primary', '2차': 'Secondary', '3차': 'Tertiary' }
   return <section className="substitution-competition" aria-label="치환과 제거 반응의 경쟁">
-    <h5>Substitution vs elimination</h5>
+    <h5>{t('Substitution vs elimination','치환과 제거의 경쟁')}</h5>
     <div className="substitution-competition-pick" role="group" aria-label="이탈기가 붙은 탄소 종류">
       {Object.keys(matrix).map(name => <button key={name} type="button" className={substrate === name ? 'active' : ''} aria-pressed={substrate === name} onClick={() => setSubstrate(name)}>{substrateLabels[name]}</button>)}
     </div>
     <div className="substitution-competition-grid">
       {matrix[substrate].map(outcome => <div key={outcome.reagent}>
-        <span>{outcome.reagent}</span><strong>{outcome.path}</strong><p>{outcome.why}</p>
+        <span>{translate(outcome.reagent)}</span><strong>{translate(outcome.path)}</strong><p>{translate(outcome.why)}</p>
       </div>)}
     </div>
-    <small>기질·용매·온도에 따라 달라지는 교육용 경향입니다. Brown 9판 §9.8–9.9.</small>
+    <small>{translate('기질·용매·온도에 따라 달라지는 교육용 경향입니다. Brown 9판 §9.8–9.9.')}</small>
   </section>
 }

@@ -10,6 +10,8 @@ import { InorganicPanel } from '../../widgets/inorganic/InorganicPanel'
 import { InorganicWorkspace } from '../../widgets/inorganic/InorganicWorkspace'
 import { QuantumPanel } from '../../widgets/quantum/QuantumPanel'
 import { ReactionPanel } from '../../widgets/reaction/ReactionPanel'
+import { LanguageSwitch } from '../../shared/i18n/LanguageSwitch'
+import { useT } from '../../shared/i18n/language'
 import './MoleculePage.css'
 const starter='CC(=O)Oc1ccccc1C(=O)O'
 const functionalGroups: {feature:FunctionalGroup;label:string}[] = [
@@ -52,6 +54,7 @@ const oxygenSubtypes: FunctionalGroup[] = ['fg_hydroxyl','fg_phenol','fg_ether']
 const nitrogenSubtypes: FunctionalGroup[] = ['fg_amine','fg_nitrile','fg_imine','fg_nitro']
 const sulfurSubtypes: FunctionalGroup[] = ['fg_thiol','fg_thioether','fg_sulfoxide','fg_sulfonamide','fg_sulfone']
 export function MoleculePage(){
+ const t=useT()
  const [editor,setEditor]=useState<KetcherInstance|null>(null)
  const [smiles,setSmiles]=useState(starter),[input,setInput]=useState(starter)
  const [propertyResult,setPropertyResult]=useState<{smiles:string;properties:Properties}|null>(null)
@@ -146,10 +149,11 @@ export function MoleculePage(){
      <button className={mode === 'molecule' ? 'active' : ''} aria-label="Molecule workspace" title="Molecule" onClick={() => { if(editor&&mode==='reaction'&&smiles)void editor.setMolecule(smiles).catch(()=>setError('Could not restore the molecule.')); modeRef.current='molecule'; setMode('molecule'); setShowInorganicView(false); setSelectedFeature(null); setError('') }}>Mol</button>
      <button className={mode === 'reaction' ? 'active' : ''} aria-label="Reaction workspace" title="Reaction" onClick={() => { modeRef.current='reaction'; setMode('reaction'); setShowInorganicView(false); setSelectedFeature(null); if(editor)void hideNumbers(editor); setError('') }}>Rxn</button>
     </nav>
+    <LanguageSwitch />
    </header>
    <main className="workspace">
     <section className="canvas-panel">
-     <div className="panel-head"><h1>{showInorganicView ? 'Inorganic 3D structure' : 'Editor'}</h1><div className="panel-actions">{mode === 'molecule' && showInorganicView ? <button className="return-to-editor" type="button" onClick={() => setShowInorganicView(false)}>← Back to 2D</button> : <button className="drawing-save" type="button" aria-label={mode === 'molecule' ? 'Save drawing as KET' : 'Save reaction as RXN'} title={mode === 'molecule' ? 'Save drawing (.ket)' : 'Save reaction (.rxn)'} onClick={() => void download(mode === 'molecule' ? 'ket' : 'rxn')}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3" /></svg></button>}</div></div>
+     <div className="panel-head"><h1>{showInorganicView ? t('Inorganic 3D structure','무기 3D 구조') : t('Editor','편집기')}</h1><div className="panel-actions">{mode === 'molecule' && showInorganicView ? <button className="return-to-editor" type="button" onClick={() => setShowInorganicView(false)}>← {t('Back to 2D','2D로 돌아가기')}</button> : <button className="drawing-save" type="button" aria-label={mode === 'molecule' ? 'Save drawing as KET' : 'Save reaction as RXN'} title={mode === 'molecule' ? 'Save drawing (.ket)' : 'Save reaction (.rxn)'} onClick={() => void download(mode === 'molecule' ? 'ket' : 'rxn')}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3" /></svg></button>}</div></div>
      <div className="editor-visible" style={{display:mode === 'molecule' && showInorganicView ? 'none' : undefined}}><MoleculeEditor onInit={setEditor} />{editor&&atomIds&&<AtomIdOverlay editor={editor} ids={atomIds} />}</div>
      {mode === 'molecule' && showInorganicView && inorganicView && <InorganicWorkspace structure={inorganicView} onDonorsChange={async(metal,donors)=>{if(!inorganicSource)throw new Error('Open a structure first.');const next={...donorOverrides};if(donors===null)delete next[metal];else next[metal]=donors;const result=await chemistryApi.inorganicStructure(inorganicSource.content,inorganicSource.format,next);setDonorOverrides(next);setInorganicView(result)}} />}
     </section>
@@ -158,21 +162,21 @@ export function MoleculePage(){
       <section className="card"><h2>SMILES</h2>
        <SmilesInput value={input} onChange={value=>{setInput(value);if(editor&&atomIds)void hideNumbers(editor)}} onCopy={()=>void navigator.clipboard.writeText(input)} />
        {atomIds && <SmilesAtomMap smiles={input.trim()} />}
-       <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>Load</button><button onClick={()=>void toggleNumbering()} disabled={!editor||numberingBusy} aria-pressed={!!atomIds} aria-label={atomIds?'Hide atom IDs':'Show atom IDs'} title={atomIds?'Hide atom IDs':'Show atom IDs'}>#</button></div>
+       <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>{t('Load','불러오기')}</button><button onClick={()=>void toggleNumbering()} disabled={!editor||numberingBusy} aria-pressed={!!atomIds} aria-label={atomIds?'Hide atom IDs':'Show atom IDs'} title={atomIds?'Hide atom IDs':'Show atom IDs'}>#</button></div>
        {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">PubChem Search ↗</a>}
       </section>
-      <section className={`card molecule-info-card${activeInfoTab==='basic'?' basic-fill':''}`}><h2>Molecule information</h2><div className="info-tabs molecule-info-tabs" aria-label="Molecule information tabs"><button className={activeInfoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');setShowInorganicView(false);editor?.editor.selection(null);setSelectedFeature(null)}}>Basic</button><button className={activeInfoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setShowInorganicView(false);setInfoFilter('groups')}}>Structure</button>{!isOrganic&&<button className={activeInfoTab==='inorganic'?'active':''} onClick={()=>{setInfoTab('inorganic');editor?.editor.selection(null);setSelectedFeature(null)}}>Inorganic</button>}<button className={activeInfoTab==='quantum'?'active':''} onClick={()=>{setInfoTab('quantum');setShowInorganicView(false);editor?.editor.selection(null);setSelectedFeature(null)}}>Quantum</button></div>{activeInfoTab==='structure' && <StructureFilters selected={infoFilter} onSelect={key=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} />}{properties ? <div className={`property-list${activeInfoTab==='basic'?' basic-info':''}`}>
+      <section className={`card molecule-info-card${activeInfoTab==='basic'?' basic-fill':''}`}><h2>{t('Molecule information','분자 정보')}</h2><div className="info-tabs molecule-info-tabs" aria-label="Molecule information tabs"><button className={activeInfoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');setShowInorganicView(false);editor?.editor.selection(null);setSelectedFeature(null)}}>{t('Basic','기본')}</button><button className={activeInfoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setShowInorganicView(false);setInfoFilter('groups')}}>{t('Structure','구조')}</button>{!isOrganic&&<button className={activeInfoTab==='inorganic'?'active':''} onClick={()=>{setInfoTab('inorganic');editor?.editor.selection(null);setSelectedFeature(null)}}>{t('Inorganic','무기')}</button>}<button className={activeInfoTab==='quantum'?'active':''} onClick={()=>{setInfoTab('quantum');setShowInorganicView(false);editor?.editor.selection(null);setSelectedFeature(null)}}>{t('Quantum','양자')}</button></div>{activeInfoTab==='structure' && <StructureFilters selected={infoFilter} onSelect={key=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} />}{properties ? <div className={`property-list${activeInfoTab==='basic'?' basic-info':''}`}>
        {activeInfoTab==='basic' ? <>
         <div className="property iupac-property"><span>IUPAC name</span><strong aria-live="polite">{currentIupac?.status==='found'&&currentIupac.result?<a href={currentIupac.result.url} target="_blank" rel="noopener noreferrer">{currentIupac.result.name} ↗</a>:currentIupac?.status==='missing'?'Not found':currentIupac?.status==='error'?'Unavailable':'Looking up…'}</strong></div>
-        <Property label="Molecular formula" value={properties.formula} />
-        <Property label="Molecular weight" value={`${properties.molecular_weight.toFixed(2)} g/mol`} />
-        <Property label="Exact mass" value={`${properties.exact_mass.toFixed(4)} Da`} />
-        <ExplainedProperty label="DBE" value={properties.dbe===null?'—':String(properties.dbe)} explanation="Degrees of unsaturation: rings and π bonds. Shown for neutral CHNO/halogen molecules." />
-        <ExplainedProperty label="LogP" value={properties.logp.toFixed(2)} explanation="Estimated octanol/water partition coefficient. Higher values mean greater lipophilicity." />
-        <ExplainedProperty label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} explanation="Topological polar surface area estimated from the molecule's polar atoms." />
-        <Property label="H-bond donors / acceptors" value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
+        <Property label={t("Molecular formula","분자식")} value={properties.formula} />
+        <Property label={t("Molecular weight","분자량")} value={`${properties.molecular_weight.toFixed(2)} g/mol`} />
+        <Property label={t("Exact mass","정확 질량")} value={`${properties.exact_mass.toFixed(4)} Da`} />
+        <ExplainedProperty label="DBE" value={properties.dbe===null?'—':String(properties.dbe)} explanation={t('Degrees of unsaturation: rings and π bonds. Shown for neutral CHNO/halogen molecules.','불포화도: 고리와 π 결합의 합입니다. 중성 CHNO/할로젠 분자에 표시합니다.')} />
+        <ExplainedProperty label="LogP" value={properties.logp.toFixed(2)} explanation={t("Estimated octanol/water partition coefficient. Higher values mean greater lipophilicity.","???/? ???? ??????. ??? ???? ????.")} />
+        <ExplainedProperty label="TPSA" value={`${properties.tpsa.toFixed(2)} Å²`} explanation={t("Topological polar surface area estimated from the molecule's polar atoms.","?? ??? ???? ??? ?? ?? ??????.")} />
+        <Property label={t("H-bond donors / acceptors","?? ?? ?? / ??")} value={`${properties.h_bond_donors} / ${properties.h_bond_acceptors}`} />
        </> : activeInfoTab==='inorganic' ? <InorganicPanel profile={properties.inorganic_profile} analysis={inorganicView} onView={(result,source)=>{setInorganicSource(source);setDonorOverrides({});setInorganicView(result);setShowInorganicView(true)}} /> : activeInfoTab==='quantum' ? null : <>
-        {visible('rings') && <section className="info-section"><h3>Ring types</h3>
+        {visible('rings') && <section className="info-section"><h3>{t("Ring types","고리 유형")}</h3>
         <FeatureRows items={[
          {label:'Aromatic rings',value:properties.aromatic_ring_count,feature:'aromatic_rings'},
          {label:'Total rings',value:properties.ring_count,feature:'rings'},
@@ -183,7 +187,7 @@ export function MoleculePage(){
          {label:'Bridgehead atoms',value:properties.bridgehead_atom_count,feature:'bridgehead_atoms'},
         ]} selected={selectedFeature} onClick={showFeature} />
         </section>}
-        {visible('other') && <section className="info-section"><h3>Other structure</h3>
+        {visible('other') && <section className="info-section"><h3>{t("Other structure","기타 구조")}</h3>
         {properties.qed_applicable&&<div className="property" title="RDKit quantitative estimate of drug-likeness (0–1)"><span>QED</span><strong>{properties.qed.toFixed(3)}</strong></div>}
         <FeatureRows items={[
          {label:'Aromatic atoms',value:properties.aromatic_atom_count,feature:'aromatic_atoms'},
@@ -195,7 +199,7 @@ export function MoleculePage(){
         ]} selected={selectedFeature} onClick={showFeature} />
         </section>}
         {visible('groups') && <FunctionalGroupsPanel properties={properties} showAll={showAllGroups} onToggle={()=>setShowAllGroups(value=>!value)} selected={selectedFeature} onClick={showFeature} />}
-        {visible('stereo') && <section className="info-section"><h3>Stereochemistry</h3>
+        {visible('stereo') && <section className="info-section"><h3>{t("Stereochemistry","입체화학")}</h3>
         <FeatureRows items={[
          {label:'R centers',value:properties.stereocenters.r,feature:'stereo_r'},
          {label:'S centers',value:properties.stereocenters.s,feature:'stereo_s'},
@@ -204,12 +208,12 @@ export function MoleculePage(){
          {label:'Z double bonds',value:properties.double_bond_stereo.z,feature:'stereo_z'},
         ]} selected={selectedFeature} onClick={showFeature} />
         </section>}
-        {visible('scaffold') && <section className="info-section"><h3>Core scaffold</h3>
+        {visible('scaffold') && <section className="info-section"><h3>{t("Core scaffold","핵심 골격")}</h3>
         <Feature label="Murcko scaffold" value={properties.scaffold_smiles || 'None'} feature="core_scaffold" selected={selectedFeature} onClick={showFeature} />
         </section>}
        </>}
        <QuantumPanel smiles={properties.canonical_smiles} charge={properties.formal_charge} active={activeInfoTab==='quantum'} />
-      </div> : <p className="muted">Molecule properties are unavailable.</p>}</section>
+      </div> : <p className="muted">{t("Molecule properties are unavailable.","?? ??? ??? ? ????.")}</p>}</section>
      </>}
      {mode === 'reaction' && <ReactionPanel editor={editor} smirks={smirks} moleculeSmiles={smiles} onSmirksChange={setSmirks} onError={setError} />}
      {error && <div className="error" role="alert">{error}</div>}
@@ -226,6 +230,7 @@ function groupItems(features:FunctionalGroup[],properties:Properties,showAll:boo
 function CarbonylNitrogenGroup({properties,showAll,selected,onClick}:{properties:Properties;showAll:boolean;selected:StructureFeature|null;onClick:(feature:StructureFeature)=>void}){const count=properties.functional_groups.fg_carbonyl_nitrogen;return <div className="group-family group-family-nested"><Feature label="Amide-related (C=O–N)" value={String(count)} zero={count===0} feature="fg_carbonyl_nitrogen" selected={selected} onClick={onClick} /><div className="group-children"><FeatureRows items={groupItems(carbonylNitrogenSubtypes,properties,showAll)} selected={selected} onClick={onClick} /></div></div>}
 function GroupRows({title,features,properties,showAll,selected,onClick}:{title:string;features:FunctionalGroup[];properties:Properties;showAll:boolean;selected:StructureFeature|null;onClick:(feature:StructureFeature)=>void}){const items=groupItems(features,properties,showAll);if(!items.length)return null;return <div className="group-section"><h4>{title}</h4><FeatureRows items={items} selected={selected} onClick={onClick} /></div>}
 function FunctionalGroupsPanel({properties,showAll,onToggle,selected,onClick}:{properties:Properties;showAll:boolean;onToggle:()=>void;selected:StructureFeature|null;onClick:(feature:StructureFeature)=>void}){
+ const t=useT()
  const groups=properties.functional_groups
  const sections=[
   {key:'carbonyl',active:groups.fg_carbonyl>0,content:<div className="group-family"><h4>Oxygen · carbonyl</h4>
@@ -245,9 +250,9 @@ function FunctionalGroupsPanel({properties,showAll,onToggle,selected,onClick}:{p
    ['halogens','Halogens',['fg_halide']],
   ] as [string,string,FunctionalGroup[]][]).map(([key,title,features])=>({key,active:features.some(feature=>groups[feature]>0),content:<GroupRows title={title} features={features} properties={properties} showAll={showAll} selected={selected} onClick={onClick} />})),
  ]
- return <section className="info-section"><div className="property-group-head"><h3>Functional groups</h3><button className="group-toggle" onClick={onToggle}>{showAll?'Show detected':`Show all ${functionalGroups.length}`}</button></div>
+ return <section className="info-section"><div className="property-group-head"><h3>{t('Functional groups','작용기')}</h3><button className="group-toggle" onClick={onToggle}>{showAll?t('Show detected','감지된 항목만') : t(`Show all ${functionalGroups.length}`,`전체 ${functionalGroups.length}개 보기`)}</button></div>
   <div className="group-sections">{sections.filter(section=>showAll||section.active).toSorted((a,b)=>Number(b.active)-Number(a.active)).map(section=><Fragment key={section.key}>{section.content}</Fragment>)}</div>
-  {!showAll && sections.every(section=>!section.active) && <p className="muted">None detected</p>}
+  {!showAll && sections.every(section=>!section.active) && <p className="muted">{t('None detected','감지된 항목 없음')}</p>}
  </section>
 }
 function FeatureRows({items,selected,onClick}:{items:FeatureItem[];selected:StructureFeature|null;onClick:(feature:StructureFeature)=>void}){return <>{items.toSorted((a,b)=>Number(a.value===0)-Number(b.value===0)).map(item=><Feature key={item.feature} label={item.label} value={item.display??String(item.value)} zero={item.value===0} feature={item.feature} selected={selected} onClick={onClick} description={item.description} />)}</>}

@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useLanguage } from '../../../shared/i18n/language'
 
-const filters = [['groups', 'Groups'], ['rings', 'Rings'], ['other', 'Details'], ['stereo', 'Stereo'], ['scaffold', 'Scaffold']] as const
+const filters = [['groups', 'Groups', '작용기'], ['rings', 'Rings', '고리'], ['other', 'Details', '세부'], ['stereo', 'Stereo', '입체'], ['scaffold', 'Scaffold', '골격']] as const
 
 export function StructureFilters({ selected, onSelect }: { selected: string; onSelect: (filter: string) => void }) {
+  const { language } = useLanguage()
   const barRef = useRef<HTMLDivElement>(null)
   const measureRef = useRef<HTMLDivElement>(null)
   const [visibleCount, setVisibleCount] = useState<number>(filters.length)
@@ -32,12 +34,12 @@ export function StructureFilters({ selected, onSelect }: { selected: string; onS
     const observer = new ResizeObserver(update)
     observer.observe(bar)
     return () => observer.disconnect()
-  }, [])
+  }, [language])
 
   const choose = (key: string) => { onSelect(key); setOpen(false) }
   return <div className="info-filters" ref={barRef} aria-label="Information filter">
-    {filters.slice(0, visibleCount).map(([key, label]) => <button key={key} className={selected === key ? 'active' : ''} onClick={() => choose(key)} aria-pressed={selected === key}>{label}</button>)}
-    {visibleCount < filters.length && <div className="more-filters"><button className={filters.slice(visibleCount).some(([key]) => key === selected) ? 'active' : ''} onClick={() => setOpen(value => !value)} aria-expanded={open} aria-label="More structure filters">+</button>{open && <div className="more-filters-menu">{filters.slice(visibleCount).map(([key, label]) => <button key={key} onClick={() => choose(key)} aria-pressed={selected === key}>{label}</button>)}</div>}</div>}
-    <div className="filter-measure" ref={measureRef} aria-hidden="true">{filters.map(([key, label]) => <button key={key} tabIndex={-1}>{label}</button>)}<button tabIndex={-1}>+</button></div>
+    {filters.slice(0, visibleCount).map(([key, english, korean]) => <button key={key} className={selected === key ? 'active' : ''} onClick={() => choose(key)} aria-pressed={selected === key}>{language === 'ko' ? korean : english}</button>)}
+    {visibleCount < filters.length && <div className="more-filters"><button className={filters.slice(visibleCount).some(([key]) => key === selected) ? 'active' : ''} onClick={() => setOpen(value => !value)} aria-expanded={open} aria-label="More structure filters">+</button>{open && <div className="more-filters-menu">{filters.slice(visibleCount).map(([key, english, korean]) => <button key={key} onClick={() => choose(key)} aria-pressed={selected === key}>{language === 'ko' ? korean : english}</button>)}</div>}</div>}
+    <div className="filter-measure" ref={measureRef} aria-hidden="true">{filters.map(([key, english, korean]) => <button key={key} tabIndex={-1}>{language === 'ko' ? korean : english}</button>)}<button tabIndex={-1}>+</button></div>
   </div>
 }

@@ -1,0 +1,5 @@
+.language-switch{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid #d6e3e5;border-radius:9px;background:#f5f9f9}
+.language-switch button{border:0;border-radius:6px;background:transparent;padding:5px 8px;color:#52666e;font-family:inherit;font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap;cursor:pointer}
+.language-switch button[aria-pressed="true"]{background:#fff;color:#086c75;box-shadow:0 1px 4px #152d321c}
+.page .topbar>.language-switch{margin-left:auto}
+.reaction-map-page .reaction-map-header>.language-switch{margin-left:auto}

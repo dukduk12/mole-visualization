@@ -1,0 +1,129 @@
+{
+  "learning": {
+    "sn2": {
+      "analogy": "Just as an umbrella flips over when pushed from behind, the nucleophile enters the other side of the leaving group.",
+      "chemistry": "Bond formation and leaving-group departure occur in one step, inverting the spatial arrangement at the reaction center.",
+      "caution": "Even if the arrangement is reversed, the R/S characters may remain the same if the CIP priority changes."
+    },
+    "sn1": {
+      "analogy": "After an empty chair is created, the customer sits down. The leaving group leaves first, followed by the nucleophile.",
+      "chemistry": "A nucleophile can attack either face of the nearly planar cationic intermediate.",
+      "caution": "Ion pairing and rearrangement mean the stereoisomer ratio need not be 1:1. Acetals can follow an oxocarbenium pathway."
+    },
+    "e2": {
+      "analogy": "In one relay, the base grabs H, the C–H electron forms a π bond, and the leaving group leaves.",
+      "chemistry": "All three changes occur in one step. An anti-periplanar arrangement of H and the leaving group is favored.",
+      "caution": "In the ring, the possible conformations limit the products."
+    },
+    "e1": {
+      "analogy": "The leaving group departs first; a neighboring H is removed afterward.",
+      "chemistry": "It is a two-step elimination via cations and can compete with SN1.",
+      "caution": "Cation rearrangement and solvent and temperature conditions must be considered together."
+    },
+    "alcohol_activation": {
+      "analogy": "Attach handles to luggage that is difficult to hold. Turns OH into OTs that are good to leave.",
+      "chemistry": "Because tosylation occurs in oxygen, the configuration of the alcohol carbon is maintained.",
+      "caution": "The reversal may occur in the following SN2 phase."
+    },
+    "electrophilic_addition": {
+      "analogy": "Electron-rich π bonds reach out to guests first.",
+      "chemistry": "After the electrophile binds, the nucleophile enters the remaining positive charge or bridging intermediate.",
+      "caution": "The pathways and regio- and stereoselectivity of HBr, Br₂, and peroxide conditions are different."
+    },
+    "concerted_addition": {
+      "analogy": "The two bonds form together like a stamp on one side.",
+      "chemistry": "The one-step addition of peracid epoxidation preserves the relative conformations of the alkenes.",
+      "caution": "Catalytic hydrogenation is also syn addition, but not by the same cooperative mechanism."
+    },
+    "eas": {
+      "analogy": "The aromatic ring loses order for a moment while receiving guests, but returns order by sending out H⁺.",
+      "chemistry": "Electrophile addition produces a σ-complex, and deprotonation restores aromaticity.",
+      "caution": "The position of substitution is determined by the electronic effect of the substituent and the σ-complex resonance."
+    },
+    "snar": {
+      "analogy": "The nucleophile enters the activated ring, then the leaving group departs.",
+      "chemistry": "In strongly activated aryl halides, nucleophile addition may be followed by loss of the leaving group.",
+      "caution": "Not every SNAr is stepwise. Some substrates react through a concerted pathway."
+    },
+    "acyl_substitution": {
+      "analogy": "When a new customer enters the revolving door, the original customer leaves.",
+      "chemistry": "After the addition of the nucleophile creates a tetrahedral intermediate, the leaving group is removed and C=O is restored.",
+      "caution": "We look at the leaving group ability and the resonance electron donor effect on the carbonyl together."
+    },
+    "carbonyl_addition": {
+      "analogy": "The carbon of C=O is a site that attracts electron-rich nucleophiles.",
+      "chemistry": "Aldehydes and ketones usually have no group to leave, so they lead to products with nucleophiles attached.",
+      "caution": "The addition of water, alcohol, and amines can be reversible."
+    },
+    "nitrile_addition": {
+      "analogy": "It creates a gap to enter the carbon of the tight triple bond first.",
+      "chemistry": "Water or hydride is added to C≡N, and depending on the subsequent steps, it becomes an amide, amine, etc.",
+      "caution": "The acid hydrolysis of nitrile goes through a further amide step."
+    },
+    "amide_dehydration": {
+      "analogy": "By removing the water, we change the C–N bond into a tighter triple bond.",
+      "chemistry": "The oxygen in the primary amide is activated and then removed to create nitrile.",
+      "caution": "A single SMIRKS does not specify a single intermediate for each reagent."
+    },
+    "organocuprate_coupling": {
+      "analogy": "Copper carries a piece of carbon to form a new C–C bond.",
+      "chemistry": "Primary substrates are advantageous for bond formation between organocopper reagents and alkyl halides.",
+      "caution": "It is not assumed to be a simple SN2-like process for the free nucleophile."
+    },
+    "enolate_chemistry": {
+      "analogy": "Carbonyl is a guarantor that shares the negative charge of the carbon next to it.",
+      "chemistry": "The enolate formed by missing α-H can react on both C and O.",
+      "caution": "The site of the reaction varies depending on the base, solvent, and temperature."
+    },
+    "radical_chain": {
+      "analogy": "Like a relay passing the baton, radicals take over in the propagation phase.",
+      "chemistry": "Distinguish between initiation, propagation, and termination, and draw the movement of one electron with a fishhook arrow.",
+      "caution": "NBS is responsible for maintaining low Br₂ concentrations."
+    },
+    "pericyclic": {
+      "analogy": "This is Ganggangsullae where pairs of electrons change places together along a circle.",
+      "chemistry": "In Diels–Alder, two new σ bonds and one new π bond arise in one step.",
+      "caution": "Even if it is a one-step reaction, each bond does not need to change at exactly the same rate."
+    },
+    "catalytic_cycle": {
+      "analogy": "Pd is a courier hub that receives the two carbon pieces, bundles them up, and sends them off again.",
+      "chemistry": "Suzuki coupling can be explained by oxidative addition, intermetallic migration, and reductive elimination.",
+      "caution": "The actual intermediate varies depending on the ligand and base."
+    },
+    "rearrangement": {
+      "analogy": "A neighboring group moves to the next site, carrying a pair of bonding electrons.",
+      "chemistry": "1,2-Movement changes the position of the carbon skeleton or positive charge.",
+      "caution": "The transfer conditions for Pinacol, Beckmann, and Baeyer–Villiger are different."
+    },
+    "redox_transfer": {
+      "analogy": "If you look at the oxidation level of carbon as a step, it goes up when C–O increases and goes down when C–H increases.",
+      "chemistry": "Compare formal oxidation and reduction through changes in product bonding.",
+      "caution": "The actual mechanism, such as hydride or single electron transfer, cannot be determined based on the oxidation level alone."
+    },
+    "photochemical": {
+      "analogy": "Light lifts molecules into an excited layer, opening a different path from thermal reactions.",
+      "chemistry": "After photon absorption, bond scission or cycloaddition may occur in the excited state.",
+      "caution": "The products and steric results vary depending on the singlet or triplet state."
+    }
+  },
+  "categories": {
+    "Hydrolysis": {
+      "description": "Water acts like scissors to break bonds. Actual steps vary depending on acid/base conditions."
+    },
+    "Oxidation": {
+      "description": "The oxidation level of carbon rises. C–H is reduced or C–O·C–N·C–halogen bond is increased."
+    },
+    "Reduction": {
+      "description": "The oxidation level of carbon goes down. C–H increases or C–O·C–N·C–halogen bonds decrease."
+    },
+    "Substitution": {
+      "description": "Like a player exchange, one player leaves and another player enters the same position."
+    },
+    "Addition & elimination": {
+      "description": "Open the π bond zipper to add two groups, or remove two groups to close the zipper."
+    },
+    "Condensation & rearrangement": {
+      "description": "Condensation causes small molecules to join together, while rearrangement changes the order of the connections."
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import './StereochemistryCue.css'
+import { useReactionMapText } from './useReactionMapText'
 
 const cues: Record<string, { title: string; detail: string }> = {
   sn1: { title: 'Planar cation · attack from both faces', detail: '두 면에서 공격할 수 있습니다. 아세탈에서는 산소가 안정화한 옥소카베늄 이온을 거치며, 이온쌍 때문에 정확한 1:1 생성비는 보장되지 않습니다.' },
@@ -25,7 +26,8 @@ function StereoSketch({ id }: { id: string }) {
 }
 
 export function StereochemistryCue({ id }: { id: string }) {
+  const translate=useReactionMapText()
   const cue = cues[id]
   if (!cue) return null
-  return <section className="stereochemistry-cue" aria-label="입체화학 도식"><strong>{cue.title}</strong><StereoSketch id={id} /><p>{cue.detail}</p><small>입력 분자의 입체 예측은 아닙니다.</small></section>
+  return <section className="stereochemistry-cue" aria-label="입체화학 도식"><strong>{cue.title}</strong><StereoSketch id={id} /><p>{translate(cue.detail)}</p><small>{translate('입력 분자의 입체 예측은 아닙니다.')}</small></section>
 }
