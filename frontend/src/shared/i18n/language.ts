@@ -3,7 +3,7 @@ import uiKorean from './ui.ko.json'
 
 export type Language = 'ko' | 'en'
 export const STORAGE_KEY = 'mole-studio.language'
-export const LanguageContext = createContext<{ language: Language; setLanguage: (value: Language) => void }>({ language: 'ko', setLanguage: () => {} })
+export const LanguageContext = createContext<{ language: Language; setLanguage: (value: Language) => void }>({ language: 'en', setLanguage: () => {} })
 
 export function useLanguage() { return useContext(LanguageContext) }
 export function useT() {

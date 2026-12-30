@@ -134,7 +134,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
     <button className="reaction-library-row" onClick={() => setExpanded(expanded === rule.id ? null : rule.id)} aria-expanded={expanded === rule.id}><span><strong>{rule.name}</strong><small>{rule.transformation}</small></span><span className="reaction-library-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></button>
     {expanded === rule.id && <ReactionLibraryDetail rule={rule} mechanism={classes.find(item => item.id === rule.mechanism_class)} onLoad={() => select(rule.smirks)} />}
    </article>)}</div>
-   {!rules.length && !libraryError && <p className="muted">{t("No reactions match the current search and filters.","???? ??? ?? ??? ????.")}</p>}
+   {!rules.length && !libraryError && <p className="muted">{t("No reactions match the current search and filters.")}</p>}
    {pageCount > 1 && <nav className="reaction-library-pages" aria-label="Reaction library pages"><button onClick={() => { setPage(current - 1); listTop.current?.scrollIntoView({ block:'start' }) }} disabled={current === 1}>{t("Previous","이전")}</button><span>{current} / {pageCount}</span><button onClick={() => { setPage(current + 1); listTop.current?.scrollIntoView({ block:'start' }) }} disabled={current === pageCount}>{t("Next","다음")}</button></nav>}
   </section>
  </>
