@@ -65,7 +65,11 @@ class ApiRateLimits:
 
         async def log_response(message: Message) -> None:
             if message['type'] == 'http.response.start' and message['status'] in (429, 503):
-                route = getattr(scope.get('route'), 'path', bucket)
+                route = getattr(scope.get('route'), 'path', None)
+                if route is None:
+                    route = bucket
+                elif not route.startswith('/api/'):
+                    route = '/api' + route
                 logger.info('api_response method=%s route=%s status=%d', method, route, message['status'])
             await send(message)
 
