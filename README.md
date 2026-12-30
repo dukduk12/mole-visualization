@@ -2,6 +2,14 @@
 
 # Mole Studio
 
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![RDKit](https://img.shields.io/badge/RDKit-285568?style=flat-square)
+![React](https://img.shields.io/badge/React-19-20232a?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+
 **v1.0.0** &nbsp; · &nbsp; [English](README.md) &nbsp; / &nbsp; [한국어](README.ko.md)
 
 [Demo · MP4 · 39 s](https://github.com/dukduk12/mole-visualization/releases/download/v1.0.0/Mole-Studio-v1.0.0.mp4) &nbsp; · &nbsp; [Release notes](https://github.com/dukduk12/mole-visualization/releases/tag/v1.0.0)
