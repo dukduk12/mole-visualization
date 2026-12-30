@@ -14,6 +14,16 @@ docker compose up --build
 
 브라우저 요청은 8081의 Nginx를 통해 각 API로 전달됩니다. Docker Desktop이 필요합니다. 종료는 `docker compose down`입니다. 서버 DB와 DB 볼륨은 없습니다.
 
+호스트의 8000 포트를 다른 앱이 사용 중이라면 Compose override로 **백엔드의 호스트 포트만** 바꾸세요. 프론트엔드가 사용하는 컨테이너 내부 API 포트는 8000으로 유지합니다.
+
+## 포트폴리오 배포와 비용
+
+현재 저장소는 **로컬 Docker 실행까지 검증**했습니다. Vercel 배포 설정과 실제 배포 검증은 아직 하지 않았습니다. `docker-compose.yml`을 Vercel에 그대로 올릴 수는 없지만, [Vercel Services](https://vercel.com/docs/services)와 [Container Runtime](https://vercel.com/kb/guide/docker)을 사용하면 Vite 화면, RDKit API, xTB Quantum API를 한 Vercel 프로젝트의 서비스로 구성할 수 있습니다. 두 기능 모두 현재 베타입니다. 배포하려면 `/api` 라우팅, 각 컨테이너의 수신 포트, 이미지 크기와 Quantum 응답 시간을 확인해야 합니다.
+
+개인·비상업적 포트폴리오는 [무료 Hobby 플랜](https://vercel.com/docs/plans/hobby)의 대상입니다. **Hobby 한도를 넘겨도 자동으로 사용량이 과금되지는 않습니다.** 대신 해당 기능이나 배포가 중단될 수 있으며, 대부분의 한도는 다시 사용하기까지 30일을 기다려야 합니다. 일시 중단된 배포는 자동으로 재개되지 않을 수도 있습니다. [Pro 플랜은 초과 사용량이 별도로 청구될 수 있으므로](https://vercel.com/docs/plans), 비용을 원치 않으면 Hobby를 유지하고 Vercel 대시보드의 Usage를 확인하세요.
+
+이 앱은 서버 DB가 없어 데이터베이스 운영은 필요하지 않습니다. 다만 공개 API와 Quantum 계산을 그대로 열면 방문자의 계산 요청이 무료 CPU·메모리 한도를 사용할 수 있습니다. 현재 인증·요청 제한·작업 큐가 없으므로, 공개 전에 Quantum을 예시 계산 중심으로 제한하거나 요청 제한을 추가하는 편이 안전합니다. 배포 후에는 의존성 업데이트, PubChem 이름 조회 상태, 사용량을 가끔 확인해야 합니다. 임의의 분자 계산 없이 화면만 보여 주는 정적 데모라면 유지 부담은 더 작지만 RDKit·Quantum 실시간 기능은 제공할 수 없습니다.
+
 상단의 한국어/EN 선택은 `mole-studio.language` 로컬 스토리지 키에 저장됩니다. 반응명, 화학식, SMIRKS, 시약명과 같은 화학 식별자는 영어 표기를 유지합니다. 반응 규칙 168개의 한국어 설명은 영어 원문에서 번역한 초안이므로, 교육 자료로 사용할 때에는 연결된 출처와 영어 원문도 대조하세요.
 
 ## 현재 기능
