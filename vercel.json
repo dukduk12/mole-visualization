@@ -9,14 +9,12 @@
     "chemistry": {
       "root": "backend",
       "runtime": "container",
-      "entrypoint": "Dockerfile",
-      "command": ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "80"]
+      "entrypoint": "Dockerfile"
     },
     "quantum": {
       "root": "backend",
       "runtime": "container",
-      "entrypoint": "Dockerfile.quantum",
-      "command": ["uvicorn", "app.quantum.main:app", "--host", "0.0.0.0", "--port", "80"]
+      "entrypoint": "Dockerfile.quantum"
     }
   },
   "rewrites": [
