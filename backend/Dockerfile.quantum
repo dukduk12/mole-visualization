@@ -4,6 +4,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
 COPY requirements-quantum.txt .
 RUN pip install --no-cache-dir -r requirements-quantum.txt
 COPY app/__init__.py app/__init__.py
+COPY app/api/__init__.py app/api/rate_limits.py app/api/
 COPY app/domain/__init__.py app/domain/errors.py app/domain/
 COPY app/infrastructure/__init__.py app/infrastructure/inorganic_profile.py app/infrastructure/xtb_quantum.py app/infrastructure/
 COPY app/quantum/ app/quantum/

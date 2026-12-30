@@ -1,6 +1,8 @@
 import subprocess
 import shutil
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -36,7 +38,7 @@ class FakeXtb(XtbQuantumCalculator):
 
 class QuantumTests(unittest.TestCase):
     def setUp(self):
-        self.client = TestClient(app)
+        self.client = TestClient(app, client=(self.id(), 50000))
 
     def test_eligibility_matches_calculation_input_rules(self):
         cases = [
@@ -101,6 +103,38 @@ class QuantumTests(unittest.TestCase):
                     response = self.client.post('/api/molecules/quantum',
                                                 json={'smiles': smiles, 'unpaired_electrons': spin})
                     self.assertEqual(response.status_code, 422)
+
+    def test_parallel_calculation_is_rejected_and_slot_is_released_on_failure(self):
+        started = Event()
+        release = Event()
+
+        def fail_calculation(smiles, unpaired_electrons):
+            started.set()
+            if not release.wait(timeout=5):
+                raise AssertionError('Test did not release the calculation')
+            raise RuntimeError('Calculation failed')
+
+        with self.assertLogs('uvicorn.error.quantum', level='INFO') as logs:
+            with patch.object(service, 'calculate', side_effect=fail_calculation) as calculate, \
+                 ThreadPoolExecutor(max_workers=1) as executor:
+                first = executor.submit(self.client.post, '/api/molecules/quantum', json={'smiles': 'O'})
+                try:
+                    self.assertTrue(started.wait(timeout=5))
+                    second = self.client.post('/api/molecules/quantum', json={'smiles': 'CCO'})
+                    self.assertEqual(second.status_code, 429)
+                    self.assertEqual(second.headers['Retry-After'], '5')
+                    calculate.assert_called_once_with('O', 0)
+                finally:
+                    release.set()
+                self.assertEqual(first.result(timeout=5).status_code, 503)
+
+            with patch.object(service, 'calculator', FakeXtb()):
+                retry = self.client.post('/api/molecules/quantum', json={'smiles': 'O'})
+                self.assertEqual(retry.status_code, 200)
+
+        self.assertTrue(any('quantum_rejected status=429 reason=busy' in line for line in logs.output))
+        self.assertTrue(any('quantum_finished status=503 duration_ms=' in line for line in logs.output))
+        self.assertTrue(any('quantum_finished status=200 duration_ms=' in line for line in logs.output))
 
     def test_timeout_and_missing_output_are_reported(self):
         calculator = XtbQuantumCalculator()

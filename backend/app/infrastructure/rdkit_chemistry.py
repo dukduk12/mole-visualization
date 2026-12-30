@@ -148,6 +148,9 @@ class RdkitChemistry:
             raise InvalidStructure('Invalid SMILES')
         return molecule
 
+    def canonical_smiles(self, smiles: str) -> str:
+        return Chem.MolToSmiles(self._molecule(smiles), isomericSmiles=True)
+
     def properties(self, smiles: str) -> dict:
         molecule = self._molecule(smiles)
         stereocenters = self._stereocenters(molecule)
