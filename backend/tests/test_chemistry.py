@@ -8,7 +8,7 @@ from app.main import app
 
 class ChemistryApiTests(unittest.TestCase):
     def setUp(self):
-        self.client = TestClient(app)
+        self.client = TestClient(app, client=(self.id(), 50000))
 
     def test_properties_and_invalid_smiles(self):
         valid = self.client.post('/api/molecules/properties', json={'smiles': 'CCO'})
