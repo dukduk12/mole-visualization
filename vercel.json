@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "frontend",
+      "framework": "vite",
+      "rewrites": [{ "source": "/reaction-map", "destination": "/index.html" }]
+    },
+    "chemistry": {
+      "root": "backend",
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
+    },
+    "quantum": {
+      "root": "backend",
+      "runtime": "container",
+      "entrypoint": "Dockerfile.quantum"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/molecules/quantum", "destination": { "service": "quantum" } },
+    { "source": "/api/molecules/quantum/eligibility", "destination": { "service": "quantum" } },
+    { "source": "/api/(.*)", "destination": { "service": "chemistry" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}
