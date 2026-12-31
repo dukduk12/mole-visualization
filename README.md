@@ -42,12 +42,13 @@ The [168 rules](backend/app/domain/reactions.json) encode net structural changes
 
 ## Architecture
 
-| Component | Technology |
-| --- | --- |
-| [Editor](frontend/src) | React 19 · TypeScript · Vite · Ketcher · 3Dmol.js |
-| [Chemistry API](backend/app) | Python 3.12 · FastAPI · RDKit · Gemmi |
-| [Quantum API](backend/app/quantum) | Python 3.12 · FastAPI · GFN2-xTB · PySCF |
-| [Local deployment](docker-compose.yml) | Docker Compose · Nginx |
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![RDKit](https://img.shields.io/badge/RDKit-285568?style=flat-square)](https://www.rdkit.org/)
+[![React](https://img.shields.io/badge/React-19-20232a?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
 
 ```mermaid
 flowchart TD

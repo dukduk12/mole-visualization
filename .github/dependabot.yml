@@ -3,12 +3,12 @@ updates:
   - package-ecosystem: npm
     directory: /frontend
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Seoul
     groups:
       frontend-minor-patch:
+        patterns: ["*"]
         update-types:
           - minor
           - patch
@@ -16,12 +16,12 @@ updates:
   - package-ecosystem: pip
     directory: /backend
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Seoul
     groups:
       backend-minor-patch:
+        patterns: ["*"]
         update-types:
           - minor
           - patch
@@ -31,12 +31,12 @@ updates:
       - /frontend
       - /backend
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Seoul
     groups:
       docker-minor-patch:
+        patterns: ["*"]
         update-types:
           - minor
           - patch
@@ -44,12 +44,12 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Seoul
     groups:
       actions-minor-patch:
+        patterns: ["*"]
         update-types:
           - minor
           - patch
