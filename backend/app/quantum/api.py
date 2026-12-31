@@ -5,6 +5,7 @@ from time import monotonic
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from app.api.notices import license_file
 from app.domain.errors import InvalidStructure
 from app.infrastructure.xtb_quantum import XtbQuantumCalculator
 from app.quantum.application import QuantumUseCase
@@ -24,6 +25,9 @@ class QuantumInput(BaseModel):
 @router.get('/health')
 def health():
     return {'status': 'ok'}
+
+
+router.add_api_route('/molecules/quantum/licenses', license_file, methods=['GET'], include_in_schema=False)
 
 
 @router.post('/molecules/quantum/eligibility')

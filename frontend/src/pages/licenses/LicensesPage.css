@@ -1,0 +1,34 @@
+.licenses {
+  max-width: 840px;
+  margin: auto;
+  padding: 24px 20px 64px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.licenses header, .license-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.licenses header { justify-content: space-between; }
+.licenses h1 { margin: 36px 0 8px; font-size: 28px; }
+.licenses h2 { margin: 32px 0 8px; font-size: 19px; }
+.licenses p { margin: 4px 0 10px; color: var(--muted); }
+.licenses a { color: var(--accent); text-underline-offset: 3px; }
+.licenses input, .licenses details {
+  width: 100%;
+  margin-bottom: 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.licenses input, .licenses summary { padding: 10px 14px; }
+.licenses summary { cursor: pointer; }
+.licenses small { color: var(--muted); margin-left: 6px; }
+.licenses pre, .licenses details div {
+  padding: 0 14px 14px;
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 13px;
+}
