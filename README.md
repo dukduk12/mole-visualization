@@ -2,20 +2,17 @@
 
 # Mole Studio
 
-[![License MIT](https://img.shields.io/badge/license-MIT-006E72)](LICENSE) · [Third-party licenses](https://mole-visualization.vercel.app/open-source)
+**Draw chemical structures, identify functional groups and trace how bonds change during a reaction.**
 
-The MIT license covers original Mole Studio code. Third-party components retain their respective licenses.
+[English](README.md) · [한국어](README.ko.md) · [v1.0.0](https://github.com/dukduk12/mole-visualization/releases/tag/v1.0.0) · [MIT License](LICENSE)
 
-**Draw a molecule, locate its functional groups and follow the bonds that change in a reaction.**
-
-[![Open Mole Studio](https://img.shields.io/badge/Open_Mole_Studio-006E72?style=for-the-badge&logo=vercel&logoColor=white)](https://mole-visualization.vercel.app)
+[![Open editor](https://img.shields.io/badge/Open_Editor-006E72?style=for-the-badge)](https://mole-visualization.vercel.app)
 [![Reaction map](https://img.shields.io/badge/Reaction_Map-19334A?style=for-the-badge)](https://mole-visualization.vercel.app/reaction-map)
-
-[English](README.md) · [한국어](README.ko.md) &nbsp; | &nbsp; [v1.0.0](https://github.com/dukduk12/mole-visualization/releases/tag/v1.0.0) · [Download video · MP4 · 39 s](https://github.com/dukduk12/mole-visualization/releases/download/v1.0.0/Mole-Studio-v1.0.0.mp4)
+[![Download demo video, MP4, 39 seconds](https://img.shields.io/badge/Demo_MP4_·_39s-475D70?style=for-the-badge)](https://github.com/dukduk12/mole-visualization/releases/download/v1.0.0/Mole-Studio-v1.0.0.mp4)
 
 [![Aspirin functional groups, water orbitals, reaction center and reaction map](assets/mole-studio-demo.gif)](https://mole-visualization.vercel.app)
 
-[Try it](#try-it) · [Methods](#methods) · [Architecture](#architecture) · [Local setup](#local-setup) · [Tests](#tests)
+[Try it](#try-it) · [Methods](#methods) · [Architecture](#architecture) · [Local setup](#local-setup) · [Tests](#tests) · [License](#license)
 
 </div>
 
@@ -45,13 +42,12 @@ The [168 rules](backend/app/domain/reactions.json) encode net structural changes
 
 ## Architecture
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
-![RDKit](https://img.shields.io/badge/RDKit-285568?style=flat-square)
-![React](https://img.shields.io/badge/React-19-20232a?style=flat-square&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+| Component | Technology |
+| --- | --- |
+| [Editor](frontend/src) | React 19 · TypeScript · Vite · Ketcher · 3Dmol.js |
+| [Chemistry API](backend/app) | Python 3.12 · FastAPI · RDKit · Gemmi |
+| [Quantum API](backend/app/quantum) | Python 3.12 · FastAPI · GFN2-xTB · PySCF |
+| [Local deployment](docker-compose.yml) | Docker Compose · Nginx |
 
 ```mermaid
 flowchart TD
@@ -97,10 +93,14 @@ python -m unittest discover -s tests
 
 Tests that run xTB are skipped when the executable is unavailable. The Quantum Docker image includes xTB.
 
+## License
+
+Original Mole Studio code is available under the [MIT License](LICENSE). Libraries and fonts retain their own licenses. See [third-party licenses and notices](https://mole-visualization.vercel.app/open-source).
+
 ---
 
 <div align="center">
 
-**Mole Studio** &nbsp; · &nbsp; [Live app](https://mole-visualization.vercel.app) · [CI](https://github.com/dukduk12/mole-visualization/actions/workflows/ci.yml) · [Issues](https://github.com/dukduk12/mole-visualization/issues) · [↑ Back to top](#mole-studio)
+[Live app](https://mole-visualization.vercel.app) · [CI](https://github.com/dukduk12/mole-visualization/actions/workflows/ci.yml) · [Issues](https://github.com/dukduk12/mole-visualization/issues) · [↑ Back to top](#mole-studio)
 
 </div>
