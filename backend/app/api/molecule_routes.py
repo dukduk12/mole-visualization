@@ -1,7 +1,8 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from app.api.errors import run
+from app.api.errors import run, translate_errors
+from app.application.name_lookup import LookupLimitExceeded
 from app.application.use_cases import MoleculeUseCases
 from app.infrastructure.pubchem_names import PubChemNameLookup
 from app.infrastructure.rdkit_chemistry import RdkitChemistry
@@ -31,8 +32,16 @@ def properties(body: SmilesInput):
 
 
 @router.post('/molecules/iupac-name')
-def iupac_name(body: SmilesInput):
-    return run(lambda: service.iupac_name(body.smiles))
+async def iupac_name(body: SmilesInput):
+    try:
+        with translate_errors():
+            return await service.iupac_name(body.smiles)
+    except LookupLimitExceeded as exc:
+        raise HTTPException(
+            status_code=429,
+            detail='Too many name lookup requests. Try again shortly.',
+            headers={'Retry-After': str(exc.retry_after)},
+        ) from exc
 
 
 @router.post('/molecules/highlight')

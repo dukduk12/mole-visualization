@@ -2,6 +2,10 @@
 
 # Mole Studio
 
+[![MIT 라이선스](https://img.shields.io/badge/license-MIT-006E72)](LICENSE) · [오픈소스 라이선스](https://mole-visualization.vercel.app/open-source)
+
+Mole Studio 자체 코드에는 MIT 라이선스가 적용됩니다. 외부 구성 요소에는 각각의 라이선스가 적용됩니다.
+
 **분자를 그리고 작용기를 찾은 뒤 반응에서 어떤 결합이 바뀌는지 살펴보세요.**
 
 [![Open Mole Studio](https://img.shields.io/badge/Open_Mole_Studio-006E72?style=for-the-badge&logo=vercel&logoColor=white)](https://mole-visualization.vercel.app)

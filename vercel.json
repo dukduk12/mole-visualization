@@ -4,7 +4,10 @@
     "web": {
       "root": "frontend",
       "framework": "vite",
-      "rewrites": [{ "source": "/reaction-map", "destination": "/index.html" }]
+      "rewrites": [
+        { "source": "/reaction-map", "destination": "/index.html" },
+        { "source": "/open-source", "destination": "/index.html" }
+      ]
     },
     "chemistry": {
       "root": "backend",
@@ -18,6 +21,7 @@
     }
   },
   "rewrites": [
+    { "source": "/api/molecules/quantum/licenses", "destination": { "service": "quantum" } },
     { "source": "/api/molecules/quantum", "destination": { "service": "quantum" } },
     { "source": "/api/molecules/quantum/eligibility", "destination": { "service": "quantum" } },
     { "source": "/api/(.*)", "destination": { "service": "chemistry" } },

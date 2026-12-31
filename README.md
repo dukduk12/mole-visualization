@@ -2,6 +2,10 @@
 
 # Mole Studio
 
+[![License MIT](https://img.shields.io/badge/license-MIT-006E72)](LICENSE) · [Third-party licenses](https://mole-visualization.vercel.app/open-source)
+
+The MIT license covers original Mole Studio code. Third-party components retain their respective licenses.
+
 **Draw a molecule, locate its functional groups and follow the bonds that change in a reaction.**
 
 [![Open Mole Studio](https://img.shields.io/badge/Open_Mole_Studio-006E72?style=for-the-badge&logo=vercel&logoColor=white)](https://mole-visualization.vercel.app)
