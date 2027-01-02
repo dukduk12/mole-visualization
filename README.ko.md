@@ -4,7 +4,7 @@
 
 **화학 구조를 그리고 작용기를 찾으며 반응 전후의 결합 변화를 살펴보세요.**
 
-[English](README.md) · [한국어](README.ko.md) · [v1.0.0](https://github.com/dukduk12/mole-visualization/releases/tag/v1.0.0) · [MIT 라이선스](LICENSE)
+[English](README.md) · [한국어](README.ko.md) · [최신 릴리스](https://github.com/dukduk12/molecule-visualization/releases/latest) · [MIT 라이선스](LICENSE)
 
 [![편집기 열기](https://img.shields.io/badge/편집기_열기-006E72?style=for-the-badge)](https://mole-visualization.vercel.app)
 [![반응 지도](https://img.shields.io/badge/반응_지도-19334A?style=for-the-badge)](https://mole-visualization.vercel.app/reaction-map)
