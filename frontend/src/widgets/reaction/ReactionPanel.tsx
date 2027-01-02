@@ -29,7 +29,7 @@ function highlightCenter(editor: KetcherInstance, center: ReactionCenter): boole
  return true
 }
 
-export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, onError }: { editor: KetcherInstance | null; smirks: string; moleculeSmiles: string; onSmirksChange: (value: string) => void; onError: (message: string) => void }) {
+export function ReactionPanel({ editor, smirks, moleculeSmiles, preserveDrawing, onSmirksChange, onError }: { editor: KetcherInstance | null; smirks: string; moleculeSmiles: string; preserveDrawing: boolean; onSmirksChange: (value: string) => void; onError: (message: string) => void }) {
  const t = useT()
  const [preview, setPreview] = useState<ReactionPreview | null>(null)
  const [example, setExample] = useState<Example | null>(null)
@@ -48,18 +48,22 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  const [libraryError, setLibraryError] = useState('')
  const [custom, setCustom] = useState<CustomRule[]>(loadCustom)
  const initialSmirks = useRef(smirks)
+ const initialDraft = useRef(preserveDrawing)
  const listTop = useRef<HTMLDivElement>(null)
  const filterRef = useRef<HTMLElement>(null)
  useEffect(() => {
   chemistryApi.reactionLibrary().then(data => {
    setLibrary(data.reactions); setCategories(data.categories); setStresses(data.stresses); setClasses(data.classes)
+   if (initialDraft.current) return
    const requested = new URLSearchParams(window.location.search).get('rule')
    const selected = data.reactions.find(rule => rule.id === requested)
    if (selected) onSmirksChange(selected.smirks)
    else if (!initialSmirks.current.trim() && data.reactions[0]) onSmirksChange(data.reactions[0].smirks)
   }).catch(() => setLibraryError('Could not load the reaction library.'))
  }, [onSmirksChange])
- useEffect(() => { localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)) }, [custom])
+ useEffect(() => {
+  try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)) } catch { /* custom rules remain available in memory */ }
+ }, [custom])
  useEffect(() => {
   if (!filterOpen) return
   const closeOutside = (event: PointerEvent) => { if (!filterRef.current?.contains(event.target as Node)) setFilterOpen(false) }
@@ -90,7 +94,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
  }, [smirks, library, moleculeSmiles, onError])
  useEffect(() => {
   const target = example?.outcome ?? preview
-  if (!editor || !target) return
+  if (!editor || !target || preserveDrawing) return
   let cancelled = false
   void (async () => {
    editor.editor.highlights.clear()
@@ -98,7 +102,7 @@ export function ReactionPanel({ editor, smirks, moleculeSmiles, onSmirksChange, 
    if (!cancelled && showCenter) highlightCenter(editor, target.center)
   })()
   return () => { cancelled = true }
- }, [editor, preview, example, showCenter, onError])
+ }, [editor, preview, example, showCenter, onError, preserveDrawing])
  useEffect(() => {
   const value = smirks.trim()
   if (!value) { setSimilar([]); return }
