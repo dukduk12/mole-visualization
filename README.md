@@ -4,7 +4,7 @@
 
 **Draw chemical structures, identify functional groups and trace how bonds change during a reaction.**
 
-[English](README.md) · [한국어](README.ko.md) · [v1.0.0](https://github.com/dukduk12/mole-visualization/releases/tag/v1.0.0) · [MIT License](LICENSE)
+[English](README.md) · [한국어](README.ko.md) · [Latest release](https://github.com/dukduk12/molecule-visualization/releases/latest) · [MIT License](LICENSE)
 
 [![Open editor](https://img.shields.io/badge/Open_Editor-006E72?style=for-the-badge)](https://mole-visualization.vercel.app)
 [![Reaction map](https://img.shields.io/badge/Reaction_Map-19334A?style=for-the-badge)](https://mole-visualization.vercel.app/reaction-map)
