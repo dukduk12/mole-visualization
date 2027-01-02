@@ -27,5 +27,10 @@
     "oxlint": "^1.98.0",
     "typescript": "~7.1.2",
     "vite": "^8.4.6"
+  },
+  "overrides": {
+    "dpdm": {
+      "glob": "15.0.21"
+    }
   }
 }
