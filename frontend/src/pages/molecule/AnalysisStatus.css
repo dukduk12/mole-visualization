@@ -1,0 +1,94 @@
+.analysis-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.analysis-status-error {
+  background: #fff7ed;
+  color: #873b0f;
+}
+
+.analysis-status-warning {
+  display: grid;
+  place-items: center;
+  flex: 0 0 18px;
+  height: 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.analysis-status-empty {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.analysis-status-spinner {
+  flex: 0 0 17px;
+  height: 17px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: analysis-status-spin 0.8s linear infinite;
+}
+
+.analysis-retry {
+  position: relative;
+  margin-inline-start: auto;
+}
+
+.analysis-retry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 1px solid #dfb896;
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.analysis-retry-button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.analysis-retry-tooltip {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 0;
+  top: calc(100% + 4px);
+  display: none;
+  width: max-content;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.analysis-retry-button:hover + .analysis-retry-tooltip,
+.analysis-retry-button:focus-visible + .analysis-retry-tooltip {
+  display: block;
+}
+
+@keyframes analysis-status-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .analysis-status-spinner { animation: none; }
+}

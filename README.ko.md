@@ -2,20 +2,17 @@
 
 # Mole Studio
 
-[![MIT 라이선스](https://img.shields.io/badge/license-MIT-006E72)](LICENSE) · [오픈소스 라이선스](https://mole-visualization.vercel.app/open-source)
+**화학 구조를 그리고 작용기를 찾으며 반응 전후의 결합 변화를 살펴보세요.**
 
-Mole Studio 자체 코드에는 MIT 라이선스가 적용됩니다. 외부 구성 요소에는 각각의 라이선스가 적용됩니다.
+[English](README.md) · [한국어](README.ko.md) · [v1.0.0](https://github.com/dukduk12/mole-visualization/releases/tag/v1.0.0) · [MIT 라이선스](LICENSE)
 
-**분자를 그리고 작용기를 찾은 뒤 반응에서 어떤 결합이 바뀌는지 살펴보세요.**
-
-[![Open Mole Studio](https://img.shields.io/badge/Open_Mole_Studio-006E72?style=for-the-badge&logo=vercel&logoColor=white)](https://mole-visualization.vercel.app)
-[![Reaction map](https://img.shields.io/badge/Reaction_Map-19334A?style=for-the-badge)](https://mole-visualization.vercel.app/reaction-map)
-
-[English](README.md) · [한국어](README.ko.md) &nbsp; | &nbsp; [v1.0.0](https://github.com/dukduk12/mole-visualization/releases/tag/v1.0.0) · [영상 다운로드 · MP4 · 39 s](https://github.com/dukduk12/mole-visualization/releases/download/v1.0.0/Mole-Studio-v1.0.0.mp4)
+[![편집기 열기](https://img.shields.io/badge/편집기_열기-006E72?style=for-the-badge)](https://mole-visualization.vercel.app)
+[![반응 지도](https://img.shields.io/badge/반응_지도-19334A?style=for-the-badge)](https://mole-visualization.vercel.app/reaction-map)
+[![시연 영상 다운로드, MP4, 39초](https://img.shields.io/badge/시연_MP4_·_39초-475D70?style=for-the-badge)](https://github.com/dukduk12/mole-visualization/releases/download/v1.0.0/Mole-Studio-v1.0.0.mp4)
 
 [![아스피린 작용기, 물의 분자 궤도, 반응 중심과 반응 지도 시연](assets/mole-studio-demo.gif)](https://mole-visualization.vercel.app)
 
-[따라 해보기](#따라-해보기) · [계산 방법](#계산-방법) · [기술 구성](#기술-구성) · [로컬 실행](#로컬-실행) · [테스트](#테스트)
+[따라 해보기](#따라-해보기) · [계산 방법](#계산-방법) · [기술 구성](#기술-구성) · [로컬 실행](#로컬-실행) · [테스트](#테스트) · [라이선스](#라이선스)
 
 </div>
 
@@ -45,13 +42,13 @@ Mole Studio 자체 코드에는 MIT 라이선스가 적용됩니다. 외부 구�
 
 ## 기술 구성
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
-![RDKit](https://img.shields.io/badge/RDKit-285568?style=flat-square)
-![React](https://img.shields.io/badge/React-19-20232a?style=flat-square&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![RDKit](https://img.shields.io/badge/RDKit-285568?style=flat-square)](https://www.rdkit.org/)
+[![React](https://img.shields.io/badge/React-19-20232a?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
 
 ```mermaid
 flowchart TD
@@ -97,10 +94,14 @@ python -m unittest discover -s tests
 
 xTB 실행 파일이 없으면 실제 양자 계산 테스트는 건너뜁니다. Quantum Docker 이미지에는 xTB가 포함됩니다.
 
+## 라이선스
+
+Mole Studio 자체 코드에는 [MIT 라이선스](LICENSE)가 적용됩니다. 외부 라이브러리와 글꼴의 사용 조건은 [오픈소스 라이선스 및 저작권 고지](https://mole-visualization.vercel.app/open-source)에서 확인할 수 있습니다.
+
 ---
 
 <div align="center">
 
-**Mole Studio** &nbsp; · &nbsp; [Live app](https://mole-visualization.vercel.app) · [CI](https://github.com/dukduk12/mole-visualization/actions/workflows/ci.yml) · [Issues](https://github.com/dukduk12/mole-visualization/issues) · [↑ 맨 위로](#mole-studio)
+[편집기](https://mole-visualization.vercel.app) · [CI](https://github.com/dukduk12/mole-visualization/actions/workflows/ci.yml) · [이슈](https://github.com/dukduk12/mole-visualization/issues) · [↑ 맨 위로](#mole-studio)
 
 </div>
