@@ -1,5 +1,5 @@
-fastapi>=0.169.1,<1
+fastapi>=0.170.1,<1
 uvicorn[standard]>=0.58.0,<1
 pydantic>=2.14.4,<3
 rdkit>=2026.9.3,<2027
-pyscf>=2.10,<3
+pyscf>=2.15.1,<3
