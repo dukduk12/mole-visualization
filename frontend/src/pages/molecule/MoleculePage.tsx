@@ -12,6 +12,8 @@ import { QuantumPanel } from '../../widgets/quantum/QuantumPanel'
 import { ReactionPanel } from '../../widgets/reaction/ReactionPanel'
 import { LanguageSwitch } from '../../shared/i18n/LanguageSwitch'
 import { useT } from '../../shared/i18n/language'
+import { useDraftAutosave } from './useDraftAutosave'
+import { readWorkspaceDraft, type WorkspaceMode } from './workspaceDraft'
 import './MoleculePage.css'
 const starter='CC(=O)Oc1ccccc1C(=O)O'
 const functionalGroups: {feature:FunctionalGroup;label:string}[] = [
@@ -56,7 +58,12 @@ const sulfurSubtypes: FunctionalGroup[] = ['fg_thiol','fg_thioether','fg_sulfoxi
 export function MoleculePage(){
  const t=useT()
  const [editor,setEditor]=useState<KetcherInstance|null>(null)
- const [smiles,setSmiles]=useState(starter),[input,setInput]=useState(starter)
+ const [editorReady,setEditorReady]=useState(false)
+ const snapshot=useRef<(() => string) | null>(null)
+ const [hasDraft,setHasDraft]=useState(false)
+ const [draftError,setDraftError]=useState<'restore'|'save'|'discard'|null>(null)
+ const [preserveReaction,setPreserveReaction]=useState(false)
+ const [smiles,setSmiles]=useState(''),[input,setInput]=useState('')
  const [propertyResult,setPropertyResult]=useState<{smiles:string;properties:Properties}|null>(null)
  const properties=propertyResult?.smiles===smiles?propertyResult.properties:null
  const [iupacLookup,setIupacLookup]=useState<{smiles:string;status:'found'|'missing'|'error';result?:IupacName}|null>(null)
@@ -79,12 +86,111 @@ export function MoleculePage(){
  const numberedMolfile=useRef<string|null>(null)
  const [smirks,setSmirks]=useState('')
  const [error,setError]=useState(''),[busy,setBusy]=useState(false)
- const [mode,setMode]=useState<'molecule'|'reaction'>(new URLSearchParams(window.location.search).get('mode') === 'reaction' || new URLSearchParams(window.location.search).has('rule') ? 'reaction' : 'molecule')
+ const [{requestedReaction,reactionRule}]=useState(()=>{
+   const params=new URLSearchParams(window.location.search)
+   return {
+    requestedReaction:params.get('mode')==='reaction'||params.has('rule'),
+    reactionRule:params.get('rule')??undefined,
+   }
+ })
+ const [mode,setMode]=useState<WorkspaceMode>(requestedReaction?'reaction':'molecule')
  const modeRef=useRef(mode)
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null)
  const hideNumbers=useCallback(async(instance:KetcherInstance)=>{numberedMolfile.current=null;setAtomIds(null);await instance.settingsService?.updateSettings({showAtomIds:false})},[])
  const refresh=useCallback(async(instance:KetcherInstance)=>{try{const value=await instance.getSmiles();if(/[\r\n]/.test(value)||(!value.trim()&&instance.editor.struct().atoms.size>0))return;if(numberedMolfile.current&&numberedMolfile.current===await instance.getMolfile())return;setSmiles(value);setInput(value);setSelectedFeature(null);await hideNumbers(instance);setError('')}catch{setError('This drawing cannot be converted to SMILES. Save reactions as RXN files.')}},[hideNumbers])
- useEffect(()=>{if(!editor)return;let active=true;const subscription=editor.editor.subscribe('change',()=>{if(modeRef.current==='reaction'||suppressChange.current)return;if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(async()=>{if(numberedMolfile.current){try{if(await editor.getMolfile()===numberedMolfile.current)return}catch{}}await refresh(editor)},400)});suppressChange.current=true;void editor.setMolecule(starter).then(()=>{if(active)return refresh(editor)}).catch(()=>{if(active)setError('Could not load the initial molecule.')}).finally(()=>{if(active)suppressChange.current=false});return()=>{active=false;if(timer.current)clearTimeout(timer.current);editor.editor.unsubscribe('change',subscription)}},[editor,refresh])
+ useEffect(()=>{
+  if(!editor)return
+  let active=true
+  const subscription=editor.editor.subscribe('change',()=>{
+   if(modeRef.current==='reaction'||suppressChange.current)return
+   if(timer.current)clearTimeout(timer.current)
+   timer.current=setTimeout(()=>void refresh(editor),400)
+  })
+  async function initialize(instance:KetcherInstance){
+   suppressChange.current=true
+   try{
+    const draft=readWorkspaceDraft()
+    // A link to a different reaction example opens that example.
+    if(draft&&(!requestedReaction||(draft.mode==='reaction'&&(!reactionRule||draft.reactionRule===reactionRule)))){
+     await instance.setMolecule(draft.ket)
+     if(!active)return
+     modeRef.current=draft.mode
+     setMode(draft.mode)
+     setHasDraft(true)
+     if(draft.mode==='reaction'){
+      setPreserveReaction(true)
+      setSmirks(draft.smirks)
+      setSmiles(draft.moleculeSmiles)
+      setInput(draft.moleculeSmiles)
+      return
+     }
+    }else{
+     await instance.setMolecule(starter)
+    }
+    if(active)await refresh(instance)
+   }catch{
+    if(!active)return
+    setDraftError('restore')
+    setHasDraft(true)
+    try{
+     await instance.setMolecule(starter)
+     if(active)await refresh(instance)
+    }catch{
+     if(active)setError('Could not load the initial molecule.')
+    }
+   }finally{
+    if(active){
+     suppressChange.current=false
+     setEditorReady(true)
+    }
+   }
+  }
+  void initialize(editor)
+  return()=>{
+   active=false
+   if(timer.current)clearTimeout(timer.current)
+   editor.editor.unsubscribe('change',subscription)
+  }
+ },[editor,refresh,requestedReaction,reactionRule])
+ const discardDraft=useDraftAutosave(editorReady?editor:null,()=>{
+  if(!snapshot.current)throw new Error('Editor is unavailable')
+  return {version:1,mode,ket:snapshot.current(),moleculeSmiles:smiles,smirks,reactionRule}
+ },()=>{
+  setHasDraft(true)
+  setDraftError(null)
+ },()=>setDraftError('save'),mode,smirks)
+ const initializeEditor=useCallback((instance:KetcherInstance,capture:()=>string)=>{
+  snapshot.current=capture
+  setEditor(instance)
+ },[])
+ const changeSmirks=useCallback((value:string)=>{
+  setPreserveReaction(false)
+  setSmirks(value)
+ },[])
+ async function switchMode(next:WorkspaceMode){
+  if(!editor||!editorReady||next===mode||busy||numberingBusy)return
+  setBusy(true)
+  suppressChange.current=true
+  if(timer.current)clearTimeout(timer.current)
+  try{
+   if(next==='molecule'){
+    await editor.setMolecule(smiles||'{"root":{"nodes":[]}}')
+    await refresh(editor)
+   }else{
+    await refresh(editor)
+    setPreserveReaction(false)
+   }
+   modeRef.current=next
+   setMode(next)
+   setShowInorganicView(false)
+   setSelectedFeature(null)
+  }catch{
+   setError('Could not switch workspaces.')
+  }finally{
+   suppressChange.current=false
+   setBusy(false)
+  }
+ }
  useEffect(()=>{if(!smiles)return;let active=true;chemistryApi.properties(smiles).then(data=>{if(active)setPropertyResult({smiles,properties:data})}).catch(()=>{if(active)setPropertyResult(null)});return()=>{active=false}},[smiles])
  const canonicalSmiles=properties?.canonical_smiles??''
  useEffect(()=>{
@@ -146,18 +252,24 @@ export function MoleculePage(){
    <header className="topbar">
     <div className="brand"><span className="brand-mark" aria-hidden="true">⬡</span><span className="brand-name">Mole Studio</span></div>
     <nav className="segmented workspace-switch" aria-label="Workspace mode">
-     <button className={mode === 'molecule' ? 'active' : ''} aria-label="Molecule workspace" title="Molecule" onClick={() => { if(editor&&mode==='reaction'&&smiles)void editor.setMolecule(smiles).catch(()=>setError('Could not restore the molecule.')); modeRef.current='molecule'; setMode('molecule'); setShowInorganicView(false); setSelectedFeature(null); setError('') }}>Mol</button>
-     <button className={mode === 'reaction' ? 'active' : ''} aria-label="Reaction workspace" title="Reaction" onClick={() => { modeRef.current='reaction'; setMode('reaction'); setShowInorganicView(false); setSelectedFeature(null); if(editor)void hideNumbers(editor); setError('') }}>Rxn</button>
+     <button className={mode === 'molecule' ? 'active' : ''} aria-label="Molecule workspace" title="Molecule" disabled={!editorReady||busy||numberingBusy} onClick={()=>void switchMode('molecule')}>Mol</button>
+     <button className={mode === 'reaction' ? 'active' : ''} aria-label="Reaction workspace" title="Reaction" disabled={!editorReady||busy||numberingBusy} onClick={()=>void switchMode('reaction')}>Rxn</button>
     </nav>
     <LanguageSwitch />
    </header>
    <main className="workspace">
     <section className="canvas-panel">
-     <div className="panel-head"><h1>{showInorganicView ? t('Inorganic 3D structure','무기 3D 구조') : t('Editor','편집기')}</h1><div className="panel-actions">{mode === 'molecule' && showInorganicView ? <button className="return-to-editor" type="button" onClick={() => setShowInorganicView(false)}>← {t('Back to 2D','2D로 돌아가기')}</button> : <button className="drawing-save" type="button" aria-label={mode === 'molecule' ? 'Save drawing as KET' : 'Save reaction as RXN'} title={mode === 'molecule' ? 'Save drawing (.ket)' : 'Save reaction (.rxn)'} onClick={() => void download(mode === 'molecule' ? 'ket' : 'rxn')}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3" /></svg></button>}</div></div>
-     <div className="editor-visible" style={{display:mode === 'molecule' && showInorganicView ? 'none' : undefined}}><MoleculeEditor onInit={setEditor} />{editor&&atomIds&&<AtomIdOverlay editor={editor} ids={atomIds} />}</div>
+     <div className="panel-head"><h1>{showInorganicView ? t('Inorganic 3D structure','무기 3D 구조') : t('Editor','편집기')}</h1><div className="panel-actions">{hasDraft&&<button className="draft-discard" type="button" disabled={!editorReady||busy} onClick={()=>{try{discardDraft();setHasDraft(false);setDraftError(null)}catch{setDraftError('discard')}}}>{t('Discard local draft','?? ?? ??')}</button>}{mode === 'molecule' && showInorganicView ? <button className="return-to-editor" type="button" onClick={() => setShowInorganicView(false)}>← {t('Back to 2D','2D로 돌아가기')}</button> : <button className="drawing-save" type="button" aria-label={mode === 'molecule' ? 'Save drawing as KET' : 'Save reaction as RXN'} title={mode === 'molecule' ? 'Save drawing (.ket)' : 'Save reaction (.rxn)'} disabled={!editorReady} onClick={() => void download(mode === 'molecule' ? 'ket' : 'rxn')}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3" /></svg></button>}</div></div>
+     <div className="editor-visible" inert={!editorReady} style={{display:mode === 'molecule' && showInorganicView ? 'none' : undefined}}><MoleculeEditor onInit={initializeEditor} />{editor&&atomIds&&<AtomIdOverlay editor={editor} ids={atomIds} />}</div>
      {mode === 'molecule' && showInorganicView && inorganicView && <InorganicWorkspace structure={inorganicView} onDonorsChange={async(metal,donors)=>{if(!inorganicSource)throw new Error('Open a structure first.');const next={...donorOverrides};if(donors===null)delete next[metal];else next[metal]=donors;const result=await chemistryApi.inorganicStructure(inorganicSource.content,inorganicSource.format,next);setDonorOverrides(next);setInorganicView(result)}} />}
     </section>
-    <aside className="inspector">
+    <aside className="inspector" inert={!editorReady}>
+     {!editorReady&&<p role="status">{t('Opening editor?','??? ?? ??')}</p>}
+     {draftError&&<p className="error" role="status">{
+      draftError==='restore'?t('Could not restore the local draft.','?? ??? ???? ????.'):
+      draftError==='discard'?t('Could not delete the local draft.','?? ??? ???? ????.'):
+      t('Could not save the local draft. Export the drawing to keep a copy.','?? ??? ???? ????. ??? ??? ??? ?????.')
+     }</p>}
      {mode === 'molecule' && <>
       <section className="card"><h2>SMILES</h2>
        <SmilesInput value={input} onChange={value=>{setInput(value);if(editor&&atomIds)void hideNumbers(editor)}} onCopy={()=>void navigator.clipboard.writeText(input)} />
@@ -215,7 +327,7 @@ export function MoleculePage(){
        <QuantumPanel smiles={properties.canonical_smiles} charge={properties.formal_charge} active={activeInfoTab==='quantum'} />
       </div> : <p className="muted">{t("Molecule properties are unavailable.")}</p>}</section>
      </>}
-     {mode === 'reaction' && <ReactionPanel editor={editor} smirks={smirks} moleculeSmiles={smiles} onSmirksChange={setSmirks} onError={setError} />}
+     {mode === 'reaction' && <ReactionPanel editor={editorReady?editor:null} smirks={smirks} moleculeSmiles={smiles} preserveDrawing={preserveReaction} onSmirksChange={changeSmirks} onError={setError} />}
      {error && <div className="error" role="alert">{error}</div>}
     </aside>
    </main>
