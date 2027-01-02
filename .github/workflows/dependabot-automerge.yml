@@ -1,8 +1,8 @@
 name: Dependabot patch auto-merge
 
 on:
-  # Run the trusted base workflow without checking out or executing PR code.
-  pull_request_target:
+  # Public repositories restrict pull_request_target. This job never checks out PR code.
+  pull_request:
     branches: [develop]
     types: [opened, reopened, synchronize, ready_for_review]
 
