@@ -66,6 +66,7 @@ export function MoleculePage(){
  const [draftError,setDraftError]=useState<'restore'|'save'|'discard'|null>(null)
  const [preserveReaction,setPreserveReaction]=useState(false)
  const [smiles,setSmiles]=useState(''),[input,setInput]=useState('')
+ const startupInputEdited=useRef(false)
  const {analysis,retry}=useMoleculeAnalysis(smiles)
  const properties=analysis.kind==='ready'?analysis.properties:null
  const [iupacLookup,setIupacLookup]=useState<{smiles:string;status:'found'|'missing'|'error';result?:IupacName}|null>(null)
@@ -99,7 +100,20 @@ export function MoleculePage(){
  const modeRef=useRef(mode)
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null)
  const hideNumbers=useCallback(async(instance:KetcherInstance)=>{numberedMolfile.current=null;setAtomIds(null);await instance.settingsService?.updateSettings({showAtomIds:false})},[])
- const refresh=useCallback(async(instance:KetcherInstance)=>{try{const value=await instance.getSmiles();if(/[\r\n]/.test(value)||(!value.trim()&&instance.editor.struct().atoms.size>0))return;if(numberedMolfile.current&&numberedMolfile.current===await instance.getMolfile())return;setSmiles(value);setInput(value);setSelectedFeature(null);await hideNumbers(instance);setError('')}catch{setError('This drawing cannot be converted to SMILES. Save reactions as RXN files.')}},[hideNumbers])
+ const refresh=useCallback(async(instance:KetcherInstance,duringStartup=false)=>{
+  try{
+   const value=await instance.getSmiles()
+   if(/[\r\n]/.test(value)||(!value.trim()&&instance.editor.struct().atoms.size>0))return
+   if(numberedMolfile.current&&numberedMolfile.current===await instance.getMolfile())return
+   setSmiles(value)
+   if(!duringStartup||!startupInputEdited.current)setInput(value)
+   setSelectedFeature(null)
+   await hideNumbers(instance)
+   setError('')
+  }catch{
+   setError('This drawing cannot be converted to SMILES. Save reactions as RXN files.')
+  }
+ },[hideNumbers])
  useEffect(()=>{
   if(!editor)return
   let active=true
@@ -123,20 +137,20 @@ export function MoleculePage(){
       setPreserveReaction(true)
       setSmirks(draft.smirks)
       setSmiles(draft.moleculeSmiles)
-      setInput(draft.moleculeSmiles)
+      if(!startupInputEdited.current)setInput(draft.moleculeSmiles)
       return
      }
     }else{
      await instance.setMolecule(starter)
     }
-    if(active)await refresh(instance)
+    if(active)await refresh(instance,true)
    }catch{
     if(!active)return
     setDraftError('restore')
     setHasDraft(true)
     try{
      await instance.setMolecule(starter)
-     if(active)await refresh(instance)
+     if(active)await refresh(instance,true)
     }catch{
      if(active)setError('Could not load the initial molecule.')
     }
@@ -260,22 +274,26 @@ export function MoleculePage(){
    </header>
    <main className="workspace">
     <section className="canvas-panel">
-     <div className="panel-head"><h1>{showInorganicView ? t('Inorganic 3D structure','무기 3D 구조') : t('Editor','편집기')}</h1><div className="panel-actions">{hasDraft&&<button className="draft-discard" type="button" disabled={!editorReady||busy} onClick={()=>{try{discardDraft();setHasDraft(false);setDraftError(null)}catch{setDraftError('discard')}}}>{t('Discard local draft','?? ?? ??')}</button>}{mode === 'molecule' && showInorganicView ? <button className="return-to-editor" type="button" onClick={() => setShowInorganicView(false)}>← {t('Back to 2D','2D로 돌아가기')}</button> : <button className="drawing-save" type="button" aria-label={mode === 'molecule' ? 'Save drawing as KET' : 'Save reaction as RXN'} title={mode === 'molecule' ? 'Save drawing (.ket)' : 'Save reaction (.rxn)'} disabled={!editorReady} onClick={() => void download(mode === 'molecule' ? 'ket' : 'rxn')}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3" /></svg></button>}</div></div>
+     <div className="panel-head"><h1>{showInorganicView ? t('Inorganic 3D structure','무기 3D 구조') : t('Editor','편집기')}</h1><div className="panel-actions">{hasDraft&&<button className="draft-discard" type="button" disabled={!editorReady||busy} onClick={()=>{try{discardDraft();setHasDraft(false);setDraftError(null)}catch{setDraftError('discard')}}}>{t('Discard local draft','로컬 초안 삭제')}</button>}{mode === 'molecule' && showInorganicView ? <button className="return-to-editor" type="button" onClick={() => setShowInorganicView(false)}>← {t('Back to 2D','2D로 돌아가기')}</button> : <button className="drawing-save" type="button" aria-label={mode === 'molecule' ? 'Save drawing as KET' : 'Save reaction as RXN'} title={mode === 'molecule' ? 'Save drawing (.ket)' : 'Save reaction (.rxn)'} disabled={!editorReady} onClick={() => void download(mode === 'molecule' ? 'ket' : 'rxn')}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3" /></svg></button>}</div></div>
      <div className="editor-visible" inert={!editorReady} style={{display:mode === 'molecule' && showInorganicView ? 'none' : undefined}}><MoleculeEditor onInit={initializeEditor} />{editor&&atomIds&&<AtomIdOverlay editor={editor} ids={atomIds} />}</div>
      {mode === 'molecule' && showInorganicView && inorganicView && <InorganicWorkspace structure={inorganicView} onDonorsChange={async(metal,donors)=>{if(!inorganicSource)throw new Error('Open a structure first.');const next={...donorOverrides};if(donors===null)delete next[metal];else next[metal]=donors;const result=await chemistryApi.inorganicStructure(inorganicSource.content,inorganicSource.format,next);setDonorOverrides(next);setInorganicView(result)}} />}
     </section>
-    <aside className="inspector" inert={!editorReady}>
-     {!editorReady&&<p role="status">{t('Opening editor?','??? ?? ??')}</p>}
+    <aside className="inspector">
+     {!editorReady&&<p role="status">{t('Opening editor…','편집기 여는 중…')}</p>}
      {draftError&&<p className="error" role="status">{
-      draftError==='restore'?t('Could not restore the local draft.','?? ??? ???? ????.'):
-      draftError==='discard'?t('Could not delete the local draft.','?? ??? ???? ????.'):
-      t('Could not save the local draft. Export the drawing to keep a copy.','?? ??? ???? ????. ??? ??? ??? ?????.')
+      draftError==='restore'?t('Could not restore the local draft.','로컬 초안을 복구하지 못했어요.'):
+      draftError==='discard'?t('Could not delete the local draft.','로컬 초안을 삭제하지 못했어요.'):
+      t('Could not save the local draft. Export the drawing to keep a copy.','로컬 초안을 저장하지 못했어요. 그림을 내보내 사본을 보관하세요.')
      }</p>}
      {mode === 'molecule' && <>
       <section className="card"><h2>SMILES</h2>
-       <SmilesInput value={input} onChange={value=>{setInput(value);if(editor&&atomIds)void hideNumbers(editor)}} onCopy={()=>void navigator.clipboard.writeText(input)} />
+       <SmilesInput value={input} onChange={value=>{
+        if(!editorReady)startupInputEdited.current=true
+        setInput(value)
+        if(editor&&atomIds)void hideNumbers(editor)
+       }} onCopy={()=>void navigator.clipboard.writeText(input)} />
        {atomIds && <SmilesAtomMap smiles={input.trim()} />}
-       <div className="row"><button className="primary" onClick={() => void load()} disabled={!editor || busy}>{t('Load','불러오기')}</button><button onClick={()=>void toggleNumbering()} disabled={!editor||numberingBusy} aria-pressed={!!atomIds} aria-label={atomIds?'Hide atom IDs':'Show atom IDs'} title={atomIds?'Hide atom IDs':'Show atom IDs'}>#</button></div>
+       <div className="row"><button className="primary" onClick={() => void load()} disabled={!editorReady||busy}>{t('Load','불러오기')}</button><button onClick={()=>void toggleNumbering()} disabled={!editorReady||numberingBusy} aria-pressed={!!atomIds} aria-label={atomIds?'Hide atom IDs':'Show atom IDs'} title={atomIds?'Hide atom IDs':'Show atom IDs'}>#</button></div>
        {input.trim() && <a className="external-link" href={`https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(input.trim())}&input_type=smiles`} target="_blank" rel="noopener noreferrer">PubChem Search ↗</a>}
       </section>
       <section className={`card molecule-info-card${activeInfoTab==='basic'?' basic-fill':''}`}><h2>{t('Molecule information','분자 정보')}</h2><div className="info-tabs molecule-info-tabs" aria-label="Molecule information tabs"><button className={activeInfoTab==='basic'?'active':''} onClick={()=>{setInfoTab('basic');setShowInorganicView(false);editor?.editor.selection(null);setSelectedFeature(null)}}>{t('Basic','기본')}</button><button className={activeInfoTab==='structure'?'active':''} onClick={()=>{setInfoTab('structure');setShowInorganicView(false);setInfoFilter('groups')}}>{t('Structure','구조')}</button>{!isOrganic&&<button className={activeInfoTab==='inorganic'?'active':''} onClick={()=>{setInfoTab('inorganic');editor?.editor.selection(null);setSelectedFeature(null)}}>{t('Inorganic','무기')}</button>}<button className={activeInfoTab==='quantum'?'active':''} onClick={()=>{setInfoTab('quantum');setShowInorganicView(false);editor?.editor.selection(null);setSelectedFeature(null)}}>{t('Quantum','양자')}</button></div>{activeInfoTab==='structure' && <StructureFilters selected={infoFilter} onSelect={key=>{setInfoFilter(key);editor?.editor.selection(null);setSelectedFeature(null)}} />}{properties ? <div className={`property-list${activeInfoTab==='basic'?' basic-info':''}`}>
@@ -328,7 +346,7 @@ export function MoleculePage(){
        <QuantumPanel smiles={properties.canonical_smiles} charge={properties.formal_charge} active={activeInfoTab==='quantum'} />
       </div> : <AnalysisStatus analysis={analysis} onRetry={retry}/>}</section>
      </>}
-     {mode === 'reaction' && <ReactionPanel editor={editorReady?editor:null} smirks={smirks} moleculeSmiles={smiles} preserveDrawing={preserveReaction} onSmirksChange={changeSmirks} onError={setError} />}
+     {mode === 'reaction' && editorReady && <ReactionPanel editor={editor} smirks={smirks} moleculeSmiles={smiles} preserveDrawing={preserveReaction} onSmirksChange={changeSmirks} onError={setError} />}
      {error && <div className="error" role="alert">{error}</div>}
     </aside>
    </main>
