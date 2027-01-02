@@ -12,7 +12,9 @@ import { QuantumPanel } from '../../widgets/quantum/QuantumPanel'
 import { ReactionPanel } from '../../widgets/reaction/ReactionPanel'
 import { LanguageSwitch } from '../../shared/i18n/LanguageSwitch'
 import { useT } from '../../shared/i18n/language'
+import { AnalysisStatus } from './AnalysisStatus'
 import { useDraftAutosave } from './useDraftAutosave'
+import { useMoleculeAnalysis } from './useMoleculeAnalysis'
 import { readWorkspaceDraft, type WorkspaceMode } from './workspaceDraft'
 import './MoleculePage.css'
 const starter='CC(=O)Oc1ccccc1C(=O)O'
@@ -64,8 +66,8 @@ export function MoleculePage(){
  const [draftError,setDraftError]=useState<'restore'|'save'|'discard'|null>(null)
  const [preserveReaction,setPreserveReaction]=useState(false)
  const [smiles,setSmiles]=useState(''),[input,setInput]=useState('')
- const [propertyResult,setPropertyResult]=useState<{smiles:string;properties:Properties}|null>(null)
- const properties=propertyResult?.smiles===smiles?propertyResult.properties:null
+ const {analysis,retry}=useMoleculeAnalysis(smiles)
+ const properties=analysis.kind==='ready'?analysis.properties:null
  const [iupacLookup,setIupacLookup]=useState<{smiles:string;status:'found'|'missing'|'error';result?:IupacName}|null>(null)
  const iupacCache=useRef(new Map<string,IupacName|null>())
  const [infoTab,setInfoTab]=useState<'basic'|'structure'|'inorganic'|'quantum'>('basic')
@@ -191,7 +193,6 @@ export function MoleculePage(){
    setBusy(false)
   }
  }
- useEffect(()=>{if(!smiles)return;let active=true;chemistryApi.properties(smiles).then(data=>{if(active)setPropertyResult({smiles,properties:data})}).catch(()=>{if(active)setPropertyResult(null)});return()=>{active=false}},[smiles])
  const canonicalSmiles=properties?.canonical_smiles??''
  useEffect(()=>{
   if(!canonicalSmiles)return
@@ -325,7 +326,7 @@ export function MoleculePage(){
         </section>}
        </>}
        <QuantumPanel smiles={properties.canonical_smiles} charge={properties.formal_charge} active={activeInfoTab==='quantum'} />
-      </div> : <p className="muted">{t("Molecule properties are unavailable.")}</p>}</section>
+      </div> : <AnalysisStatus analysis={analysis} onRetry={retry}/>}</section>
      </>}
      {mode === 'reaction' && <ReactionPanel editor={editorReady?editor:null} smirks={smirks} moleculeSmiles={smiles} preserveDrawing={preserveReaction} onSmirksChange={changeSmirks} onError={setError} />}
      {error && <div className="error" role="alert">{error}</div>}
